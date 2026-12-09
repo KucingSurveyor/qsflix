@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../lab.css?v=3">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body data-lab="sc">
@@ -94,11 +94,13 @@
 <script type="module">
 import { startLab } from '../engine.js';
 import { startUI } from '../ui.js';
+import { startStudy } from '../study.js';
 import sc1 from '../scenarios/sc-1-taman-tar.js';
 import sc2 from '../scenarios/sc-2-jalan-bunga-raya.js';
 import { generate } from '../scenarios/sc-random.js';
 startLab({ lab: 'sc', scenarios: [sc1, sc2], generate });
 startUI();
+startStudy();
 </script>
 </body>
 </html>

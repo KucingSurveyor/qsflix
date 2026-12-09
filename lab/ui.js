@@ -84,6 +84,10 @@ export function startUI() {
     const tgt = $(st.el); $('#tour').hidden = false;
     $('#tourN').textContent = `How to play · ${i + 1} of ${TOUR.length}`; $('#tourT').textContent = st.t; $('#tourP').textContent = st.p;
     $('#tourNext').textContent = i === TOUR.length - 1 ? 'Start playing' : 'Next';
+    let back = $('#tourBack'); if (!back) { back = document.createElement('button'); back.id = 'tourBack'; back.className = 'bev'; back.textContent = '← Back'; back.addEventListener('click', () => tour(Math.max(0, tstep - 1))); $('#tourSkip').after(back); }
+    back.disabled = i === 0;
+    const tr = tgt && tgt.offsetParent !== null ? tgt.getBoundingClientRect() : null;
+    $('#tour').style.placeItems = tr && tr.top + tr.height / 2 < innerHeight / 2 && tr.height < innerHeight * .6 ? 'end center' : (tr && tr.top > innerHeight / 2 ? 'start center' : 'center');
     if (!ring) { ring = document.createElement('div'); Object.assign(ring.style, { position: 'fixed', zIndex: 39, pointerEvents: 'none', borderRadius: '8px', boxShadow: '0 0 0 3px #ffcc4d, 0 0 0 9999px rgba(5,8,12,.55)', transition: 'all .3s' }); document.body.appendChild(ring); }
     if (tgt && tgt.offsetParent !== null) { const r = tgt.getBoundingClientRect(); Object.assign(ring.style, { display: 'block', left: r.left - 4 + 'px', top: r.top - 4 + 'px', width: r.width + 8 + 'px', height: Math.min(r.height, innerHeight - r.top) + 8 + 'px' }); }
     else ring.style.display = 'none';
@@ -93,7 +97,7 @@ export function startUI() {
   function endTour() { $('#tour').hidden = true; if (ring) ring.style.display = 'none'; }
   $('#tourNext').addEventListener('click', () => tour(tstep + 1));
   $('#tourSkip').addEventListener('click', endTour);
-  $('#tour').addEventListener('keydown', e => { if (e.key === 'Escape') endTour(); });
+  $('#tour').addEventListener('keydown', e => { if (e.key === 'Escape') endTour(); else if (e.key === 'ArrowLeft' && tstep > 0) tour(tstep - 1); else if (e.key === 'ArrowRight') tour(tstep + 1); });
   $('#helpB').addEventListener('click', () => tour(0));
 
   /* ---- live HUD: quest title, progress, XP, selection ---- */
