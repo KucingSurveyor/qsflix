@@ -43,6 +43,8 @@ a{color:inherit}
     <div class="mark"><b>QSflix</b><span>Visualise before you measure</span></div>
     <nav class="topnav">
       <a href="#takeoff">The take-off</a>
+      <a href="lab/site-clearance/">Site Clearance Lab</a>
+      <a href="lab/wblff/">WBLFF Lab</a>
       <a href="#module">Inside a module</a>
       <a href="#semester">Part 1</a>
       <a href="#roadmap">Roadmap</a>
@@ -93,7 +95,7 @@ a{color:inherit}
 .tohead{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
 .tohead h2{font-size:clamp(24px,2.6vw,32px)}
 .tohead p{color:var(--muted);font-size:15px;max-width:52ch;margin-top:8px}
-.tabs{display:flex;gap:0;border:1px solid var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--ink)}
 .tabs button{appearance:none;background:none;border:0;border-right:1px solid var(--ink);padding:11px 16px;font:500 13px/1 var(--bdy);color:var(--ink);cursor:pointer}
 .tabs button:last-child{border-right:0}
 .tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
@@ -107,6 +109,10 @@ table.sheet td.sq{font-weight:500;color:var(--accent)}
 table.sheet td.desc{font-family:var(--bdy);font-size:14px;line-height:1.5;min-width:260px}
 table.sheet tr.aside td{color:var(--muted)}
 table.sheet tr:last-child td{border-bottom:0}
+.labbtn{display:inline-block;margin-top:14px;padding:10px 16px;background:var(--ink);color:var(--paper);text-decoration:none;font:500 14px/1 var(--bdy)}
+.labbtn:hover{background:var(--accent)}
+.labbtn[hidden]{display:none}
+table.sheet td.desc .hd{display:block;font:700 11.5px/1.3 var(--bdy);text-transform:uppercase;text-decoration:underline;letter-spacing:.02em;margin-bottom:2px}
 .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:12px;font:400 12px/1.5 var(--mono);color:var(--muted)}
 </style>
 <section class="takeoff" id="takeoff">
@@ -121,6 +127,8 @@ table.sheet tr:last-child td{border-bottom:0}
         <button role="tab" id="t-pad" aria-selected="true" data-key="pad">Pad footing</button>
         <button role="tab" id="t-strip" aria-selected="false" data-key="strip">Strip footing</button>
         <button role="tab" id="t-col" aria-selected="false" data-key="col">Column</button>
+        <button role="tab" id="t-sc" aria-selected="false" data-key="sc">Site Clearance (Pembersihan Tapak)</button>
+        <button role="tab" id="t-wb" aria-selected="false" data-key="wb">WBLFF</button>
       </div>
     </div>
     <div class="sheetwrap">
@@ -135,8 +143,10 @@ table.sheet tr:last-child td{border-bottom:0}
         </tbody>
       </table>
     </div>
+    <a class="labbtn" id="labbtn" href="lab/site-clearance/" hidden>Open 3D lab →</a>
     <div class="foot">
       <span id="elnote">Pad footing · 1.50 × 1.50 × 0.30 m base, 6 nr, on 100 mm blinding</span>
+      <span id="labgo" hidden></span>
       <span>Worked example for teaching · descriptions abridged</span>
     </div>
   </div>
@@ -159,6 +169,10 @@ table.sheet tr:last-child td{border-bottom:0}
       <div class="card"><div class="n">01</div><h3>You can't measure what you can't picture</h3><p>Most marks are lost on items nobody could see: the blinding, the working space, the thickening under a column. Show the element and those items stop being surprises.</p></div>
       <div class="card"><div class="n">02</div><h3>Rotate it, then rate it</h3><p>Every element arrives as a model you turn with your finger. Hidden faces, thicknesses and the concrete you keep forgetting become obvious in about four seconds.</p></div>
       <div class="card"><div class="n">03</div><h3>Built on your lecturer's notes</h3><p>Each module follows the notes and the sequence you were actually given, so the practice matches the paper you sit &mdash; not a syllabus from somewhere else.</p></div>
+    </div>
+    <div class="cards" style="margin-top:1px;grid-template-columns:repeat(2,minmax(0,1fr))">
+      <a class="card" href="lab/site-clearance/" style="text-decoration:none"><div class="n">LAB · SITE CLEARANCE</div><h3>Take off one tree at a time</h3><p>Undergrowth, trees, stumps and hedges on a 3D site. Count girths into 300 mm stages, book each piece as 1/, then merge like descriptions until 1/ + 1/ becomes 2/. SMM2 D.2–D.5.</p></a>
+      <a class="card" href="lab/wblff/" style="text-decoration:none"><div class="n">LAB · WBLFF</div><h3>Dig it, then merge it</h3><p>Topsoil, reduce level, trench runs, blinding, foundation, formwork, brickwork, hardcore, DPM and bed. Trench runs add up in the waste column into one girth. Three versions from the notes.</p></a>
     </div>
   </div>
 </section>
@@ -279,11 +293,16 @@ table.sheet tr:last-child td{border-bottom:0}
     return {v:[[-x,y0,-z],[x,y0,-z],[x,y0,z],[-x,y0,z],[-x,y1,-z],[x,y1,-z],[x,y1,z],[-x,y1,z]],
       e:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]};
   }
+  function boxAt(cx,cz,w,d,h,y0){var b=box(w,d,h,y0);b.v=b.v.map(function(p){return [p[0]+cx,p[1],p[2]+cz];});return b;}
   var MODELS={
     pad:{parts:[box(1.5,1.5,0.10,0),box(1.5,1.5,0.30,0.10)],
       dims:[{t:"1.50",p:[0,0,0.78]},{t:"1.50",p:[0.78,0,0]},{t:"0.30",p:[-0.80,0.25,-0.80]},{t:"100 blinding",p:[0.80,0.05,0.80]}]},
     strip:{parts:[box(3.0,0.6,0.05,0),box(3.0,0.6,0.225,0.05)],
       dims:[{t:"0.60",p:[1.6,0,0]},{t:"0.225",p:[-1.62,0.16,-0.34]},{t:"run 24.00",p:[0,0.30,0.42]}]},
+    sc:{parts:[box(3.2,2.4,0.05,0),boxAt(-0.9,-0.5,0.08,0.08,0.9,0.05),boxAt(-0.9,-0.5,0.5,0.5,0.45,0.95),boxAt(0.4,0.3,0.1,0.1,1.1,0.05),boxAt(0.4,0.3,0.6,0.6,0.55,1.15),boxAt(1.1,-0.7,0.18,0.18,0.15,0.05),boxAt(0,1.05,2.2,0.12,0.35,0.05)],
+      dims:[{t:"T1 n.e 300 gth",p:[-0.9,1.5,-0.5]},{t:"T4 600–900",p:[0.4,1.8,0.3]},{t:"S1 stump",p:[1.1,0.3,-0.7]},{t:"H4 hedge 15.00",p:[0,0.5,1.2]}]},
+    wb:{parts:[boxAt(0,-0.9,2.8,0.45,0.5,0),boxAt(0,0.9,2.8,0.45,0.5,0),boxAt(-1.4,0,0.45,1.35,0.5,0),boxAt(1.4,0,0.45,1.35,0.5,0),box(2.6,1.6,0.12,0.55)],
+      dims:[{t:"trench 1.73 deep",p:[1.7,0.3,-0.9]},{t:"girth 42.10",p:[0,0.6,1.3]},{t:"bed 150",p:[-1.4,0.8,0]}]},
     col:{parts:[box(0.9,0.9,0.25,0),box(0.3,0.3,3.0,0.25)],
       dims:[{t:"0.30",p:[0,3.32,0]},{t:"3.00",p:[0.30,1.7,0.30]},{t:"base 0.90",p:[0,0,0.60]}]}
   };
@@ -300,6 +319,19 @@ table.sheet tr:last-child td{border-bottom:0}
       ["","24.00|0.60|0.225","3.24 m³","Reinforced in-situ concrete grade 25 in strip foundations"],
       ["2/","24.00|0.225","10.80 m²","Formwork to sides of strip foundations, height not exceeding 0.50 m"],
       ["","12.96|− 3.96","9.00 m³","Return, fill and ram selected excavated material to trenches (excavation less concrete and blinding)"]]},
+    sc:{lab:"lab/site-clearance/",note:"Site clearance · SC-1 Taman Tar Ampang · each piece taken off on its own, then merged",rows:[
+      ["½/","90.00|10.00","450.00 m²","<span class=\"hd\">Clearing undergrowth</span>Clearing site of undergrowth, bushes, scrub and the like and grubbing up their roots including disposal (Area A"],
+      ["½/","100.00|50.00","2500.00 m²","(Area B · same description, one bracket"],
+      ["1/·1/·1/","1","3 nr","<span class=\"hd\">Cutting down trees</span>Cutting down trees n.e 300mm girth at the height of 1.00m above ground and grubbing up their roots including filling in voids with materials arising from excavation (T1, T2, T3 dotted on"],
+      ["2/","15.00","30.00 m","<span class=\"hd\">Cutting down hedges</span>Cutting down hibiscus hedges av. 1200mm height and grubbing up their roots (H4, H5 · 1/ + 1/ = 2/"],
+      ["","15.00","15.00 m","Ditto av. 1500mm height ditto (H3"]]},
+    wb:{lab:"lab/wblff/",note:"WBLFF · WB-2 U-shaped plan · 225 walls on 675 × 225 strip foundation",rows:[
+      ["","7.45|10.95","81.58 m²","<span class=\"hd\">Excavate topsoil</span>Excavate topsoil to be preserved, average 150mm deep (Area A"],
+      ["","6.05|2.00","−12.10 m²","Ddt. ditto (recess"],
+      ["","1.55|2.00","−3.10 m²","Ddt. ditto (notch"],
+      ["","42.10|0.68|1.73","49.53 m³","<span class=\"hd\">Excavate trench</span>Excavate trench to receive foundation, starting from reduced level, maximum depth n.e 2.00m & Filling to excavation with material arising from the excavation (12 runs added in waste: 43.00 less corners 0.90 = 42.10"],
+      ["2/","42.10","84.20 m","<span class=\"hd\">Formwork</span>Formwork to edges and faces of foundation n.e 250mm high"],
+      ["","42.10|1.80","75.78 m²","<span class=\"hd\">Brickwork in foundation</span>225mm thick brickwall in common bricks in cement and sand (1:3) mortar laid in English bond in foundation"]]},
     col:{note:"Column · 0.30 × 0.30 m, 3.00 m high, 8 nr, above base level",rows:[
       ["8/","0.30|0.30|3.00","2.16 m³","Reinforced in-situ concrete grade 25 in isolated columns"],
       ["8/","1.20|3.00","28.80 m²","Formwork to sides of isolated columns, height exceeding 1.00 m"],
@@ -436,6 +468,8 @@ table.sheet tr:last-child td{border-bottom:0}
     }
     tbody.innerHTML=html;
     note.textContent=s.note;
+    var lb=document.getElementById("labbtn");
+    if(s.lab){lb.hidden=false;lb.href=s.lab;lb.textContent=(key==="sc"?"Open the Site Clearance 3D lab →":"Open the WBLFF 3D lab →");}else{lb.hidden=true;}
   }
   var tabs=document.querySelectorAll('.tabs button');
   Array.prototype.forEach.call(tabs,function(b){
