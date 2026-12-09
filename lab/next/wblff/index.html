@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WBLFF Lab · QSflix</title>
+<meta name="description" content="Interactive 3D work below lowest floor finish take-off game to SMM2: topsoil, reduce level, trenches, concrete, formwork, brickwork, hardcore, DPM and bed, merged on dimension paper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lab.css?v=4">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body data-lab="wb">
+<header class="hud">
+  <a class="logo" href="../../#takeoff" title="Back to QSflix"><b>QS</b>flix</a>
+  <button class="lvl" id="levelB" title="Choose a level"><span class="lvl-k">Level</span><span class="lvl-t" id="lvlTitle">WBLFF Lab</span><small id="jobLine"></small><i aria-hidden="true">▾</i></button>
+  <select id="version" class="sr" aria-label="Level"></select>
+  <div class="stats" aria-label="Score">
+    <span class="stat" title="Points: 10 for every correct answer"><i>★</i><b id="sXP">0</b><em>XP</em></span>
+    <span class="stat" title="Accuracy"><i>◎</i><b id="sAcc">—</b><em>Accuracy</em></span>
+    <span class="stat" title="Streak of correct answers in a row"><i>🔥</i><b id="sStreak">0</b><em>Streak</em></span>
+    <span class="stat" title="Best streak"><i>♛</i><b id="sBest">0</b><em>Best</em></span>
+    <span class="stat" title="Time in this round"><i>⏱</i><b id="sTime">0:00</b><em>Time</em></span>
+  </div>
+  <div class="hud-r">
+    <button class="ico" id="helpB" title="How to play" aria-label="How to play">?</button>
+    <button class="ico" id="setB" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button>
+    <a class="bev ghost" href="../site-clearance/">Site Clearance Lab →</a>
+  </div>
+  <div class="pop-set" id="setPop" hidden>
+    <h4>Settings</h4>
+    <label>Animation speed <select class="sel" id="speed"><option value="0.5">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option><option value="0">Instant</option></select></label>
+    
+    <label class="chk"><input type="checkbox" id="optSort"> Sort round (optional)</label>
+    
+  </div>
+</header>
+<div class="mtabs" role="tablist"><button class="on" data-tab="site">🗺 Site</button><button data-tab="paper">📜 Paper</button></div>
+<main class="lab" data-tab="site">
+  <section class="stagecol" aria-label="3D site">
+    <canvas id="cv" aria-label="3D site. Use the piece tray at the bottom for keyboard access."></canvas>
+    <div class="labels" id="labels"></div>
+
+    <div class="quest" aria-live="polite">
+      <div class="steps" id="steps"></div>
+      <div class="q-title" id="qTitle">Round</div>
+      <p class="msg" id="msg"></p>
+      <div class="prog"><div class="bar"><i id="progBar"></i></div><span id="progTxt">0 / 0</span></div>
+      <button class="bev hot big" id="nextB">Next</button>
+      <div class="q-sub"><button class="bev" id="demoB">▶ Watch demo</button><button class="bev" id="resetB">↺ Restart</button></div>
+    </div>
+
+    <div class="legend" id="legendBox"><button class="leg-h" id="legT" aria-expanded="true">Layers <i>▾</i></button><div id="legend"></div></div>
+
+    <div class="rail" aria-label="View tools">
+      <button class="ico" id="planB" title="Plan view (P)">Plan view</button>
+      <button class="ico" id="fitB" title="Fit the whole site">Fit site</button>
+      <button class="ico" id="lblB" title="Show labels">Labels: All</button>
+      <button class="ico" id="xrayB" title="See through the ground">X-ray ground</button>
+      <button class="ico" id="secB" title="Cut a section">Section cut</button>
+    </div>
+
+    <div class="tray" id="tray">
+      <button class="tray-h" id="todoT" aria-expanded="true"><span>🎒 Pieces to take off</span><b id="todoN">0</b><i>▾</i></button>
+      <ul id="todoList"></ul>
+    </div>
+  </section>
+
+  <aside class="side" aria-label="Dimension paper and rounds">
+    <div class="side-tabs" role="tablist">
+      <button class="on" data-st="paper" role="tab">📜 Dimension paper</button>
+      <button data-st="cards" role="tab">🃏 Piece cards <b id="cardN">0</b></button>
+    </div>
+    <div class="scroll">
+      <div class="rpanel" id="rpanel" hidden></div>
+      <div class="shelf" id="shelf" aria-label="Piece cards" hidden></div>
+      <div class="viewseg"><div class="seg" role="group" aria-label="Paper view"><button id="vBefore">Before merging</button><button id="vAfter" class="on">After merging</button></div><span class="tipline">Tap lines with the same description, then <b>Merge</b>.</span></div>
+      <div class="paper" id="paper" aria-label="Dimension paper"></div>
+    </div>
+    <div class="actbar" id="actbar">
+      <span id="selInfo" class="selinfo"></span>
+      <button class="bev hot" id="mergeB" disabled title="Merge selected lines (M)">⇊ Merge</button>
+      <button class="bev" id="wasteB" disabled title="Add the lengths in the waste column">Σ Add in waste</button>
+      <button class="bev" id="dotB" disabled title="Switch 1/·1/ and 2/">1/·1/ ⇄ 2/</button>
+      <button class="bev" id="splitB" disabled title="Undo a merge">✂ Split</button>
+    </div>
+  </aside>
+</main>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="box"><h2 id="mTitle"></h2><div id="mBody"></div><div class="mfoot"><button class="bev hot" id="mGo">Close</button></div></div></div>
+<div class="levels" id="levels" hidden role="dialog" aria-modal="true" aria-labelledby="lvTitle"><div class="lv-box"><p class="lv-k">WBLFF Lab · Kerja di bawah kemasan lantai terendah</p><h2 id="lvTitle">Choose a level</h2><div class="lv-grid" id="lvGrid"></div><p class="lv-foot">Each level is a site from your notes. Take off every piece one at a time, then merge lines with the same description.</p></div></div>
+<div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tourT"><div class="tour-box"><div class="tour-n" id="tourN"></div><h3 id="tourT"></h3><p id="tourP"></p><div class="tour-f"><button class="bev" id="tourSkip">Skip</button><button class="bev hot" id="tourNext">Next</button></div></div></div>
+
+<script type="module">
+import { startLab } from '../engine.js?v=4';
+import { startUI } from '../ui.js?v=4';
+import { startStudy } from '../study.js';
+import wb1 from '../scenarios/wb-1-villa.js';
+import wb2 from '../scenarios/wb-2-u-plan.js';
+import wb3 from '../scenarios/wb-3-thickening.js';
+startLab({ lab: 'wb', scenarios: [wb1, wb2, wb3] });
+startUI();
+startStudy();
+</script>
+</body>
+</html>
