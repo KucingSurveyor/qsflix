@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QSflix</title>
+<meta name="claude:search" content="QSflix is a landing page for an interactive visual learning platform for quantity surveying students, with the tagline Visualise Before You Measure. The page centres on a draggable 3D wireframe of a construction element beside a dimension-paper take-off sheet that updates when you switch between a pad footing, a strip footing and a column. It also sets out what a lesson module contains and which Part 1 courses are being built. Technical drafting look: ruled paper, mono figures, vermilion annotations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Drafting-sheet direction: ruled paper, mono figures, one vermilion annotation accent. Single column of stacked bands, 1120px measure. */
+:root{--paper:#eceff4;--panel:#fbfcfd;--ink:#111821;--muted:#5c6a79;--rule:#ccd6e1;--accent:#c33d20;color-scheme:light;--dsp:"Archivo",system-ui,sans-serif;--bdy:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0d1217;--panel:#151c24;--ink:#e4eaf1;--muted:#8e9daf;--rule:#28333f;--accent:#ff6b45;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0d1217;--panel:#151c24;--ink:#e4eaf1;--muted:#8e9daf;--rule:#28333f;--accent:#ff6b45;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--bdy);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--dsp);font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1120px;margin-inline:auto;padding-inline:clamp(16px,4vw,40px)}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.topbar{border-bottom:1px solid var(--rule);background:var(--paper)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.mark{display:flex;align-items:baseline;gap:10px}
+.mark b{font-family:var(--dsp);font-weight:800;font-size:21px;letter-spacing:-.03em}
+.mark span{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.topnav{display:flex;gap:22px;font-size:14px;color:var(--muted)}
+.topnav a{text-decoration:none}
+.topnav a:hover{color:var(--ink)}
+@media (max-width:560px){.topnav{display:none}}
+</style>
+<header class="topbar">
+  <div class="wrap">
+    <div class="mark"><b>QSflix</b><span>Visualise before you measure</span></div>
+    <nav class="topnav">
+      <a href="#takeoff">The take-off</a>
+      <a href="#module">Inside a module</a>
+      <a href="#semester">Part 1</a>
+      <a href="#roadmap">Roadmap</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.hero{padding:clamp(40px,7vw,84px) 0 clamp(28px,4vw,44px)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1{font-size:clamp(38px,6.2vw,66px)}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lede{margin-top:20px;font-size:clamp(16px,1.35vw,18.5px);color:var(--muted);max-width:46ch}
+.hero .eyebrow{margin-bottom:18px}
+.cta{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 20px;border:1px solid var(--ink);text-decoration:none;font:500 14px/1 var(--bdy);letter-spacing:.01em;transition:background .18s,color .18s}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn.solid:hover{background:var(--accent);border-color:var(--accent)}
+.btn.ghost:hover{background:var(--panel)}
+.stage{position:relative;border:1px solid var(--rule);background:var(--panel);background-image:repeating-linear-gradient(90deg,transparent 0,transparent 31px,color-mix(in srgb,var(--rule) 55%,transparent) 31px,color-mix(in srgb,var(--rule) 55%,transparent) 32px)}
+.stage canvas{display:block;width:100%;height:100%}
+.stage .holder{aspect-ratio:1/0.82}
+.stage .tag{position:absolute;top:0;left:0;padding:7px 10px;font:500 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--paper);background:var(--ink)}
+.stage .hint{position:absolute;bottom:9px;right:11px;font:400 11.5px/1 var(--mono);color:var(--muted)}
+@media (max-width:880px){.hero .grid{grid-template-columns:1fr}.hero .lede{max-width:none}}
+</style>
+<section class="hero">
+  <div class="wrap grid">
+    <div>
+      <p class="eyebrow">Quantity surveying · UiTM</p>
+      <h1>Visualise <em>before</em> you measure.</h1>
+      <p class="lede">Your notes describe a pad footing in three lines of text. QSflix shows you the footing, the blinding under it and the pit around it &mdash; then walks you through taking it off, dimension by dimension.</p>
+      <div class="cta">
+        <a class="btn solid" href="#takeoff">Try the take-off</a>
+        <a class="btn ghost" href="#semester">See Part 1</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="tag">Element viewer</div>
+      <div class="holder"><canvas id="view"></canvas></div>
+      <div class="hint">drag to rotate</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.takeoff{padding:clamp(32px,5vw,56px) 0 clamp(44px,6vw,72px);border-top:1px solid var(--rule)}
+.tohead{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
+.tohead h2{font-size:clamp(24px,2.6vw,32px)}
+.tohead p{color:var(--muted);font-size:15px;max-width:52ch;margin-top:8px}
+.tabs{display:flex;gap:0;border:1px solid var(--ink)}
+.tabs button{appearance:none;background:none;border:0;border-right:1px solid var(--ink);padding:11px 16px;font:500 13px/1 var(--bdy);color:var(--ink);cursor:pointer}
+.tabs button:last-child{border-right:0}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.sheetwrap{border:1px solid var(--rule);background:var(--panel);overflow-x:auto}
+table.sheet{width:100%;min-width:640px;border-collapse:collapse;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13.5px}
+table.sheet thead th{text-align:left;font:500 10.5px/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--muted);padding:11px 12px;border-bottom:1px solid var(--rule);background:var(--paper)}
+table.sheet th.r,table.sheet td.r{text-align:right}
+table.sheet td{padding:11px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.sheet td.times,table.sheet td.dims,table.sheet td.sq{border-right:1px solid var(--rule);white-space:nowrap}
+table.sheet td.sq{font-weight:500;color:var(--accent)}
+table.sheet td.desc{font-family:var(--bdy);font-size:14px;line-height:1.5;min-width:260px}
+table.sheet tr.aside td{color:var(--muted)}
+table.sheet tr:last-child td{border-bottom:0}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:12px;font:400 12px/1.5 var(--mono);color:var(--muted)}
+</style>
+<section class="takeoff" id="takeoff">
+  <div class="wrap">
+    <div class="tohead">
+      <div>
+        <p class="eyebrow">The core of a lesson</p>
+        <h2>Turn it over, then take it off.</h2>
+        <p>Switch element and the sheet switches with it &mdash; same order, same units, same squaring you write on dimension paper.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Element">
+        <button role="tab" id="t-pad" aria-selected="true" data-key="pad">Pad footing</button>
+        <button role="tab" id="t-strip" aria-selected="false" data-key="strip">Strip footing</button>
+        <button role="tab" id="t-col" aria-selected="false" data-key="col">Column</button>
+      </div>
+    </div>
+    <div class="sheetwrap">
+      <table class="sheet">
+        <thead><tr><th>Times</th><th>Dimensions</th><th class="r">Squaring</th><th>Description</th></tr></thead>
+        <tbody id="rows">
+          <tr><td class="times">6/</td><td class="dims">1.50<br>1.50<br>1.30</td><td class="sq r">17.55 m³</td><td class="desc">Excavating pits for isolated bases, maximum depth not exceeding 2.00 m, commencing at ground level</td></tr>
+          <tr><td class="times">6/</td><td class="dims">1.50<br>1.50</td><td class="sq r">13.50 m²</td><td class="desc">Plain in-situ concrete blinding bed, 100 mm thick, poured against earth</td></tr>
+          <tr><td class="times">6/</td><td class="dims">1.50<br>1.50<br>0.30</td><td class="sq r">4.05 m³</td><td class="desc">Reinforced in-situ concrete grade 25 in isolated bases</td></tr>
+          <tr><td class="times">6/</td><td class="dims">6.00<br>0.30</td><td class="sq r">10.80 m²</td><td class="desc">Formwork to sides of isolated bases, height not exceeding 0.50 m</td></tr>
+          <tr><td class="times"></td><td class="dims">17.55<br>&minus;&nbsp;5.40</td><td class="sq r">12.15 m³</td><td class="desc">Return, fill and ram selected excavated material around bases (excavation less concrete and blinding)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="foot">
+      <span id="elnote">Pad footing · 1.50 × 1.50 × 0.30 m base, 6 nr, on 100 mm blinding</span>
+      <span>Worked example for teaching · descriptions abridged</span>
+    </div>
+  </div>
+</section>
+
+<style>
+.why{padding:clamp(44px,6vw,76px) 0;border-top:1px solid var(--rule);background:var(--panel)}
+.why h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:34px;max-width:28ch}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.card{background:var(--panel);padding:26px 24px 28px}
+.card .n{font:500 11px/1 var(--mono);color:var(--accent);letter-spacing:.1em}
+.card h3{font-size:19px;font-weight:700;margin:14px 0 10px}
+.card p{font-size:14.5px;color:var(--muted)}
+@media (max-width:760px){.cards{grid-template-columns:1fr}}
+</style>
+<section class="why">
+  <div class="wrap">
+    <h2>Measurement is a drawing problem first.</h2>
+    <div class="cards">
+      <div class="card"><div class="n">01</div><h3>You can't measure what you can't picture</h3><p>Most marks are lost on items nobody could see: the blinding, the working space, the thickening under a column. Show the element and those items stop being surprises.</p></div>
+      <div class="card"><div class="n">02</div><h3>Rotate it, then rate it</h3><p>Every element arrives as a model you turn with your finger. Hidden faces, thicknesses and the concrete you keep forgetting become obvious in about four seconds.</p></div>
+      <div class="card"><div class="n">03</div><h3>Built on your lecturer's notes</h3><p>Each module follows the notes and the sequence you were actually given, so the practice matches the paper you sit &mdash; not a syllabus from somewhere else.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.module{padding:clamp(44px,6vw,76px) 0;border-top:1px solid var(--rule)}
+.module h2{font-size:clamp(24px,2.6vw,32px);max-width:26ch}
+.module .intro{color:var(--muted);margin-top:10px;max-width:56ch;font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:38px}
+.step{border-top:2px solid var(--ink);padding-top:16px}
+.step .k{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.step h3{font-size:17px;font-weight:700;margin:12px 0 8px}
+.step p{font-size:14px;color:var(--muted)}
+.step:nth-child(3){border-top-color:var(--accent)}
+@media (max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.steps{grid-template-columns:1fr}}
+</style>
+<section class="module" id="module">
+  <div class="wrap">
+    <p class="eyebrow">Anatomy</p>
+    <h2>What one module contains.</h2>
+    <p class="intro">Four parts, always in the same order. A module is one topic from one course &mdash; not a whole subject in one sitting.</p>
+    <div class="steps">
+      <div class="step"><div class="k">Part one</div><h3>The notes</h3><p>Your lecturer's own notes, kept intact and broken into readable pieces with the terms linked.</p></div>
+      <div class="step"><div class="k">Part two</div><h3>The model</h3><p>The element in 3D where a model exists for that topic: rotate it, strip it back layer by layer, read the dimensions off it.</p></div>
+      <div class="step"><div class="k">Part three</div><h3>The guided take-off</h3><p>Dimension paper on screen. You enter times, dims and description; the order follows the method you were taught.</p></div>
+      <div class="step"><div class="k">Part four</div><h3>The check</h3><p>Squaring checked, missed items named, and the usual slips flagged &mdash; wrong depth band, forgotten formwork, double-counted corners.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sem{padding:clamp(44px,6vw,76px) 0;border-top:1px solid var(--rule);background:var(--panel)}
+.sem h2{font-size:clamp(24px,2.6vw,32px)}
+.sem .intro{color:var(--muted);margin-top:10px;max-width:58ch;font-size:15px}
+.courses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}
+.course{border:1px solid var(--rule);background:var(--paper);padding:22px 22px 24px;display:flex;flex-direction:column;gap:12px}
+.course .code{font:500 15px/1 var(--mono);letter-spacing:.04em}
+.course h3{font-size:18px;font-weight:700}
+.course p{font-size:14px;color:var(--muted);flex:1}
+.chip{align-self:flex-start;font:500 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:6px 9px;border:1px solid var(--rule);color:var(--muted)}
+.chip.live{border-color:var(--accent);color:var(--accent)}
+.note{margin-top:22px;font-size:13.5px;color:var(--muted);border-left:2px solid var(--accent);padding-left:14px;max-width:62ch}
+@media (max-width:760px){.courses{grid-template-columns:1fr}}
+</style>
+<section class="sem" id="semester">
+  <div class="wrap">
+    <p class="eyebrow">Scope</p>
+    <h2>Starting at Part 1.</h2>
+    <p class="intro">Part 1 first, because that is where the picture is missing and everything after it compounds. Three courses, one at a time, built from the notes as they stand.</p>
+    <div class="courses">
+      <div class="course"><div class="code">QSA101</div><h3>First modules in build</h3><p>Notes supplied and being broken into modules, starting with the topics that carry a model.</p><span class="chip live">In build</span></div>
+      <div class="course"><div class="code">QSA102</div><h3>Queued</h3><p>Notes collected. Modules drafted once QSA101 has a full topic running end to end.</p><span class="chip">Queued</span></div>
+      <div class="course"><div class="code">QSA107</div><h3>Queued</h3><p>Notes collected. Topics with tasks attached go first, since the take-off step is already written for them.</p><span class="chip">Queued</span></div>
+    </div>
+    <p class="note">Older note sets still carry the DQS course codes. Modules are labelled with both, so a note headed with the old code still finds its module.</p>
+  </div>
+</section>
+
+<style>
+.band{padding:clamp(44px,6vw,72px) 0;border-top:1px solid var(--rule)}
+.band .inner{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,56px);align-items:start}
+.band h2{font-size:clamp(23px,2.4vw,30px);max-width:22ch}
+.band p{color:var(--muted);font-size:15.5px;max-width:58ch}
+.band p + p{margin-top:14px}
+@media (max-width:820px){.band .inner{grid-template-columns:1fr}}
+</style>
+<section class="band">
+  <div class="wrap inner">
+    <h2>A companion to the lecture, not a replacement.</h2>
+    <div>
+      <p>Nothing here competes with a lecturer. The notes stay theirs, the sequence stays theirs, and the measurement standard stays SMM2. QSflix only adds the part a page of text can't carry: the thing itself, turned over, before you put a figure against it.</p>
+      <p>The test for every module is simple. If a student can sit the same question afterwards and know which items exist without being told, the module works. If not, it gets rebuilt.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.road{padding:clamp(44px,6vw,72px) 0 clamp(52px,7vw,84px);border-top:1px solid var(--rule);background:var(--panel)}
+.road h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:32px}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.lane{background:var(--panel);padding:24px 22px 26px}
+.lane .k{font:500 11px/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.lane ul{margin:0;padding-left:18px;font-size:14.5px;color:var(--muted)}
+.lane li + li{margin-top:9px}
+@media (max-width:760px){.lanes{grid-template-columns:1fr}}
+</style>
+<section class="road" id="roadmap">
+  <div class="wrap">
+    <p class="eyebrow">Where it goes</p>
+    <h2>Build order.</h2>
+    <div class="lanes">
+      <div class="lane"><div class="k">Now</div><ul><li>QSA101 notes split into modules</li><li>Element viewer for the topics that have a model</li><li>Guided take-off on dimension paper</li></ul></div>
+      <div class="lane"><div class="k">Next</div><ul><li>Squaring check with named errors</li><li>Tasks from the notes turned into attempts you can mark</li><li>QSA102 and QSA107 modules</li></ul></div>
+      <div class="lane"><div class="k">Later</div><ul><li>Later parts of the diploma, same module shape</li><li>A model library covering the common elements</li><li>Progress a student can show a lecturer</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.end{border-top:1px solid var(--rule);padding:30px 0 44px}
+.end .inner{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:baseline}
+.end b{font-family:var(--dsp);font-weight:800;font-size:17px;letter-spacing:-.02em}
+.end p{font-size:13px;color:var(--muted);font-family:var(--mono)}
+</style>
+<footer class="end">
+  <div class="wrap inner">
+    <b>QSflix</b>
+    <p>In development · built by a UiTM quantity surveying student · measured to SMM2</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  function box(w,d,h,y0){
+    var x=w/2,z=d/2,y1=y0+h;
+    return {v:[[-x,y0,-z],[x,y0,-z],[x,y0,z],[-x,y0,z],[-x,y1,-z],[x,y1,-z],[x,y1,z],[-x,y1,z]],
+      e:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]};
+  }
+  var MODELS={
+    pad:{parts:[box(1.5,1.5,0.10,0),box(1.5,1.5,0.30,0.10)],
+      dims:[{t:"1.50",p:[0,0,0.78]},{t:"1.50",p:[0.78,0,0]},{t:"0.30",p:[-0.80,0.25,-0.80]},{t:"100 blinding",p:[0.80,0.05,0.80]}]},
+    strip:{parts:[box(3.0,0.6,0.05,0),box(3.0,0.6,0.225,0.05)],
+      dims:[{t:"0.60",p:[1.6,0,0]},{t:"0.225",p:[-1.62,0.16,-0.34]},{t:"run 24.00",p:[0,0.30,0.42]}]},
+    col:{parts:[box(0.9,0.9,0.25,0),box(0.3,0.3,3.0,0.25)],
+      dims:[{t:"0.30",p:[0,3.32,0]},{t:"3.00",p:[0.30,1.7,0.30]},{t:"base 0.90",p:[0,0,0.60]}]}
+  };
+  var SHEETS={
+    pad:{note:"Pad footing · 1.50 × 1.50 × 0.30 m base, 6 nr, on 100 mm blinding",rows:[
+      ["6/","1.50|1.50|1.30","17.55 m³","Excavating pits for isolated bases, maximum depth not exceeding 2.00 m, commencing at ground level"],
+      ["6/","1.50|1.50","13.50 m²","Plain in-situ concrete blinding bed, 100 mm thick, poured against earth"],
+      ["6/","1.50|1.50|0.30","4.05 m³","Reinforced in-situ concrete grade 25 in isolated bases"],
+      ["6/","6.00|0.30","10.80 m²","Formwork to sides of isolated bases, height not exceeding 0.50 m"],
+      ["","17.55|− 5.40","12.15 m³","Return, fill and ram selected excavated material around bases (excavation less concrete and blinding)"]]},
+    strip:{note:"Strip footing · 0.60 m wide × 0.225 m thick, 24.00 m total run, on 50 mm blinding",rows:[
+      ["","24.00|0.60|0.90","12.96 m³","Excavating trenches width exceeding 0.30 m, maximum depth not exceeding 2.00 m, commencing at ground level"],
+      ["","24.00|0.60","14.40 m²","Plain in-situ concrete blinding bed, 50 mm thick, poured against earth"],
+      ["","24.00|0.60|0.225","3.24 m³","Reinforced in-situ concrete grade 25 in strip foundations"],
+      ["2/","24.00|0.225","10.80 m²","Formwork to sides of strip foundations, height not exceeding 0.50 m"],
+      ["","12.96|− 3.96","9.00 m³","Return, fill and ram selected excavated material to trenches (excavation less concrete and blinding)"]]},
+    col:{note:"Column · 0.30 × 0.30 m, 3.00 m high, 8 nr, above base level",rows:[
+      ["8/","0.30|0.30|3.00","2.16 m³","Reinforced in-situ concrete grade 25 in isolated columns"],
+      ["8/","1.20|3.00","28.80 m²","Formwork to sides of isolated columns, height exceeding 1.00 m"],
+      ["8/","1.20|3.00","28.80 m²","Cement and sand render to column faces, 15 mm thick in two coats, to receive paint"],
+      ["","—","—","High yield bar reinforcement, taken off separately from the bar bending schedule",1]]}
+  };
+
+  var cv=document.getElementById("view"),ctx=cv.getContext("2d");
+  var key="pad",yaw=0.62,tilt=0.52,drag=null,dpr=1,W=0,H=0;
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var col={};
+  function readColors(){
+    var s=getComputedStyle(document.documentElement);
+    col.ink=s.getPropertyValue("--ink").trim();
+    col.rule=s.getPropertyValue("--rule").trim();
+    col.accent=s.getPropertyValue("--accent").trim();
+    col.muted=s.getPropertyValue("--muted").trim();
+  }
+  readColors();
+  try{
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",readColors);
+    new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  }catch(e){}
+
+  function resize(){
+    var r=cv.parentNode.getBoundingClientRect();
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    W=Math.max(1,Math.round(r.width));H=Math.max(1,Math.round(r.height));
+    cv.width=W*dpr;cv.height=H*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  try{new ResizeObserver(resize).observe(cv.parentNode);}catch(e){window.addEventListener("resize",resize);}
+  resize();
+
+  function metrics(m){
+    var r=0,lo=Infinity,hi=-Infinity,i,j,p;
+    for(i=0;i<m.parts.length;i++)for(j=0;j<m.parts[i].v.length;j++){
+      p=m.parts[i].v[j];
+      r=Math.max(r,Math.sqrt(p[0]*p[0]+p[2]*p[2]));
+      lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1]);
+    }
+    for(i=0;i<m.dims.length;i++){p=m.dims[i].p;
+      r=Math.max(r,Math.sqrt(p[0]*p[0]+p[2]*p[2]));lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1]);}
+    return {r:r,lo:lo,hi:hi,mid:(lo+hi)/2};
+  }
+  function project(p,mid,sc,ox,oy){
+    var cy=Math.cos(yaw),sy=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt);
+    var X=p[0]*cy-p[2]*sy, Z=p[0]*sy+p[2]*cy, Y=p[1]-mid;
+    return {x:ox+X*sc, y:oy-(Y*ct-Z*st)*sc, d:Z*ct+Y*st};
+  }
+  function draw(){
+    var m=MODELS[key],mt=metrics(m);
+    var ct=Math.cos(tilt),st=Math.sin(tilt);
+    var spanX=2*mt.r, spanY=(mt.hi-mt.lo)*ct+2*mt.r*st;
+    var sc=Math.min((W-72)/Math.max(spanX,0.001),(H-72)/Math.max(spanY,0.001));
+    var ox=W/2, oy=H/2;
+    ctx.clearRect(0,0,W,H);
+
+    // ground grid
+    var g=mt.r*1.9, step=g/4;
+    ctx.strokeStyle=col.rule;ctx.lineWidth=1;ctx.globalAlpha=.85;
+    for(var t=-g;t<=g+1e-9;t+=step){
+      var a=project([t,mt.lo,-g],mt.mid,sc,ox,oy),b=project([t,mt.lo,g],mt.mid,sc,ox,oy);
+      var c=project([-g,mt.lo,t],mt.mid,sc,ox,oy),e=project([g,mt.lo,t],mt.mid,sc,ox,oy);
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.moveTo(c.x,c.y);ctx.lineTo(e.x,e.y);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+
+    // edges, far ones faint
+    var segs=[],i,j,pr,E,A,B;
+    for(i=0;i<m.parts.length;i++){
+      pr=[];for(j=0;j<m.parts[i].v.length;j++)pr.push(project(m.parts[i].v[j],mt.mid,sc,ox,oy));
+      E=m.parts[i].e;
+      for(j=0;j<E.length;j++){A=pr[E[j][0]];B=pr[E[j][1]];segs.push({a:A,b:B,d:(A.d+B.d)/2});}
+    }
+    segs.sort(function(p,q){return q.d-p.d;});
+    var dmin=Infinity,dmax=-Infinity;
+    for(i=0;i<segs.length;i++){dmin=Math.min(dmin,segs[i].d);dmax=Math.max(dmax,segs[i].d);}
+    ctx.lineCap="round";
+    for(i=0;i<segs.length;i++){
+      var k=dmax===dmin?0:(segs[i].d-dmin)/(dmax-dmin);
+      ctx.globalAlpha=0.30+0.70*(1-k);
+      ctx.lineWidth=k>0.55?1:1.6;
+      ctx.strokeStyle=col.ink;
+      ctx.beginPath();ctx.moveTo(segs[i].a.x,segs[i].a.y);ctx.lineTo(segs[i].b.x,segs[i].b.y);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+
+    // dimension annotations
+    ctx.font='500 11.5px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.textBaseline="middle";
+    for(i=0;i<m.dims.length;i++){
+      var q=project(m.dims[i].p,mt.mid,sc,ox,oy);
+      var txt=m.dims[i].t;
+      var wd=ctx.measureText(txt).width;
+      var right=q.x>=ox;
+      var tx=right?q.x+9:q.x-9-wd;
+      ctx.fillStyle=col.accent;
+      ctx.beginPath();ctx.arc(q.x,q.y,2.1,0,Math.PI*2);ctx.fill();
+      ctx.fillText(txt,Math.max(6,Math.min(W-wd-6,tx)),q.y);
+    }
+  }
+
+  function tick(){
+    if(!drag&&!reduce)yaw+=0.0032;
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  cv.style.touchAction="none";
+  cv.addEventListener("pointerdown",function(ev){
+    drag={x:ev.clientX,y:ev.clientY};
+    try{cv.setPointerCapture(ev.pointerId);}catch(e){}
+  });
+  cv.addEventListener("pointermove",function(ev){
+    if(!drag)return;
+    yaw+=(ev.clientX-drag.x)*0.009;
+    tilt=Math.max(0.12,Math.min(1.05,tilt+(ev.clientY-drag.y)*0.005));
+    drag={x:ev.clientX,y:ev.clientY};
+  });
+  function endDrag(){drag=null;}
+  cv.addEventListener("pointerup",endDrag);
+  cv.addEventListener("pointercancel",endDrag);
+  cv.addEventListener("lostpointercapture",endDrag);
+
+  var tbody=document.getElementById("rows"),note=document.getElementById("elnote");
+  function renderSheet(){
+    var s=SHEETS[key],html="",i,r,dims;
+    for(i=0;i<s.rows.length;i++){
+      r=s.rows[i];
+      dims=String(r[1]).split("|").join("<br>");
+      html+='<tr'+(r[4]?' class="aside"':'')+'><td class="times">'+r[0]+'</td><td class="dims">'+dims+
+            '</td><td class="sq r">'+r[2]+'</td><td class="desc">'+r[3]+'</td></tr>';
+    }
+    tbody.innerHTML=html;
+    note.textContent=s.note;
+  }
+  var tabs=document.querySelectorAll('.tabs button');
+  Array.prototype.forEach.call(tabs,function(b){
+    b.addEventListener("click",function(){
+      key=b.getAttribute("data-key");
+      Array.prototype.forEach.call(tabs,function(o){o.setAttribute("aria-selected",o===b?"true":"false");});
+      renderSheet();
+    });
+  });
+  renderSheet();
+  tick();
+})();
+</script>
+</body>
+</html>
