@@ -15,6 +15,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createWorld, sfx, emit } from './world.js';
 
 /* =====================================================================
    0. MEASUREMENT LIBRARY
@@ -148,7 +149,7 @@ function toast(m, ms = 2600) {
    ===================================================================== */
 const S = {
   cfg: null, scen: null, lab: 'sc', pieces: [], ents: new Map(), lines: [], items: [], sel: new Set(), view: 'after',
-  phase: 'dig', phases: [], opts: { count: true, sort: false }, nid: 1, takenOrder: [],
+  phase: 'dig', phases: [], opts: { count: true, sort: false, method: true, card: true }, nid: 1, takenOrder: [],
   game: { att: 0, ok: 0, streak: 0, best: 0, mistakes: [], start: performance.now() },
 };
 window.__lab = S;
@@ -172,6 +173,7 @@ function lineSig(l) { return l.dims.map(f2).join('x') + (l.ddt ? 'D' : '') + (l.
    3. 3D SCENE
    ===================================================================== */
 let renderer, scene, camera, controls, raycaster, mouse, canvas, labelsEl;
+let W = null;                             // world layer: look, real excavations, machines, sound
 const MAT = {};
 const proxies = [];                       // pickable invisible meshes → piece
 const labels = [];                        // {pos:Vector3, el, key, piece, ent}
@@ -245,6 +247,7 @@ function initScene() {
   const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(-60, 120, 80); scene.add(sun);
   raycaster = new THREE.Raycaster(); mouse = new THREE.Vector2();
   initMats();
+  W = createWorld({ scene, camera, renderer, controls, canvas, S, MAT, tween, E, speed: () => SPEED, prism, geomList, centroidOf, pieceSq, toast, pIn, heaps: () => heapMeshes, growHeap, secPlane, fitCamera: () => fitCamera() });
 }
 
 function clearScene() {
@@ -257,12 +260,7 @@ function buildSite() {
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; out.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); });
   centre.set((x0 + x1) / 2, 0, (z0 + z1) / 2); siteSize = Math.max(x1 - x0, z1 - z0, 10);
   secPlane.constant = (sc.sectionZ != null ? sc.sectionZ : centre.z); secPlane.normal.set(0, 0, -1);
-  // surroundings
-  const gnd = new THREE.Mesh(new THREE.PlaneGeometry(siteSize * 6, siteSize * 6), MAT.ground); gnd.rotation.x = -Math.PI / 2; gnd.position.set(centre.x, -0.62, centre.z); scene.add(gnd);
-  // site slab: ground is translucent in WBLFF so below-ground work shows
-  const gm = (S.lab === 'wb' ? mat(0x8fae6a, { transparent: true, opacity: .82, depthWrite: true }) : MAT.grass);
-  MAT.site = gm;
-  siteMesh = new THREE.Mesh(prism(out, -0.6, 0), gm); scene.add(siteMesh);
+  siteMesh = W.buildSite(sc, out, centre, siteSize);          // sky, field, soil block, fence, machines
   // boundary line
   const bl = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(out.map(([x, z]) => new THREE.Vector3(x, .03, z))), new THREE.LineBasicMaterial({ color: 0x111821 }));
   scene.add(bl);
@@ -343,7 +341,6 @@ function buildPieceMeshes() {
       p.mesh = gl.map(q => { const m = new THREE.Mesh(prism(q.pts, .005, .03), MAT.earth); m.visible = false; scene.add(m); return m; });
     } else if (DUG.has(p.type)) {
       p.mesh = geos.map(g => { const m = new THREE.Mesh(g, p.type === 'topsoil' ? MAT.topsoil : MAT.soil); m.visible = false; scene.add(m); return m; });
-      p.holeMesh = geos.map(g => { const m = new THREE.Mesh(g, MAT.hole); m.visible = false; m.scale.set(1.001, 1, 1.001); scene.add(m); return m; });
     } else {
       const mm = MAT[TYPE_MAT[p.type]] || MAT.concrete;
       p.mesh = geos.map(g => { const m = new THREE.Mesh(g, mm); m.visible = false; scene.add(m); return m; });
@@ -351,6 +348,7 @@ function buildPieceMeshes() {
     if (S.lab === 'wb') addLabel(centroidOf(p), `<b>${esc(p.tag)}</b>`, 'pc-' + p.id, null, p);
     else if (p.type === 'clear') addLabel(centroidOf(p), `<b>${esc(p.tag)}</b>`, 'pc-' + p.id, null, p);
   });
+  W.afterPieces();
 }
 
 /* labels: fade by distance, never overlap ----------------------------- */
@@ -443,6 +441,7 @@ function newLineFor(p) {
 async function takeOff(p, opts = {}) {
   if (!p || p.taken) return;
   if (S.phase !== 'dig' && !opts.force) { toast(S.phase === 'count' ? 'Count round: click trees and stumps to count them first.' : 'Take-off is finished for this round.'); return; }
+  if (!toolOk(p, opts)) return;
   const remaining = S.pieces.filter(q => !q.taken);
   const minOrd = Math.min(...remaining.map(q => typeOf(q).order));
   if (S.lab === 'wb' && typeOf(p).order > minOrd && !opts.quiet) {
@@ -453,10 +452,12 @@ async function takeOff(p, opts = {}) {
   const l = newLineFor(p);
   addPieceCard(p); renderAll(); refreshLegend();
   animateTake(p);
+  emit('take', p.type);
   setTimeout(() => { l.fresh = false; }, 1200);
   if (S.pieces.every(q => q.taken)) msg('All pieces are taken off. Now merge lines with the same description: select them on the paper, then press Merge.');
 }
 function animateTake(p) {
+  if (p.ent || p.type === 'clear') W.fx(p);
   if (p.ent) {
     const e = S.ents.get(p.ent), g = e.obj;
     if (e.type === 'tree') {
@@ -475,22 +476,7 @@ function animateTake(p) {
     bushData.forEach((b, i) => { if (b.live > 0 && gl.some(q => pIn([b.x, b.z], q.pts))) tween({ dur: 700, delay: Math.random() * 500, update: k => { setBush(i, 1 - k); bushes.instanceMatrix.needsUpdate = true; } }); });
     return;
   }
-  if (p.ddt) { (p.ddtMesh || []).forEach(m => { m.visible = true; m.scale.y = .01; tween({ dur: 600, ease: E.back, update: k => m.scale.y = Math.max(.01, k) }); }); return; }
-  if (p.type === 'tsdep' && heapMeshes.topsoil) { const m = heapMeshes.topsoil, s = m.scale.x || 1; tween({ dur: 700, ease: E.back, update: k => { const q = s * (1 + Math.sin(k * Math.PI) * .25); m.scale.set(q, m.scale.y, q); } }); return; }
-  if (p.type === 'water') { const m = new THREE.Mesh(prism(S.scen.outline, .02, .05), MAT.water); scene.add(m); tween({ dur: 1400, update: k => { m.material.opacity = .45 * (1 - k); } }).then(() => scene.remove(m)); return; }
-  if (DUG.has(p.type)) {
-    (p.holeMesh || []).forEach(m => m.visible = true);
-    const dest = p.type === 'topsoil' && heapMeshes.topsoil ? 'topsoil' : (heapMeshes.excavated ? 'excavated' : null);
-    const vol = Math.abs(pieceSq(p) * (p.type === 'topsoil' ? (S.scen.topsoilDepth || .15) : 1));
-    (p.mesh || []).forEach((m, i) => {
-      m.visible = true; const c = centroidOf(p); const tgt = dest ? heapMeshes[dest].position : new THREE.Vector3(centre.x - siteSize * 1.4, 0, centre.z);
-      tween({ dur: 700, ease: E.out, update: k => m.position.y = k * 2.2 })
-        .then(() => tween({ dur: 900, update: k => { m.position.x = (tgt.x - c.x) * k; m.position.z = (tgt.z - c.z) * k; m.scale.setScalar(1 - k * .97); } }))
-        .then(() => { m.visible = false; if (dest && i === 0) growHeap(dest, vol); });
-    });
-    return;
-  }
-  (p.mesh || []).forEach((m, i) => { m.visible = true; m.position.y = 3; tween({ dur: 800, delay: i * 80, ease: E.back, update: k => m.position.y = 3 * (1 - k) }); });
+  W.take(p);                              // dig, restore (Ddt.), break rock, pump, pour, build
 }
 function growHeap(k, v) {
   heapVol[k] += v; const m = heapMeshes[k]; const s0 = m.scale.x, s1 = Math.max(.6, Math.cbrt(heapVol[k]) * .9);
@@ -537,6 +523,7 @@ async function mergeSelected(opts = {}) {
   });
   S.sel.clear();
   if (S.phase === 'dig' && !opts.quiet) score(true);
+  if (combined.length) { sfx('merge'); emit('merge', Math.max(...combined.map(l => l.pids.length))); }
   renderPaper();
   // animate ghosts of removed rows sliding into the row they joined
   combined.forEach(keep => {
@@ -707,6 +694,7 @@ function computePhases() {
 }
 function msg(t) { $('#msg').textContent = t; }
 function score(ok, mistake) {
+  sfx(ok ? 'ok' : 'bad');
   const g = S.game; g.att++;
   if (ok) { g.ok++; g.streak++; if (g.streak > g.best) { g.best = g.streak; try { localStorage.setItem('qsflix-lab-best', g.best); } catch (e) {} } }
   else { g.streak = 0; if (mistake) g.mistakes.push(mistake); }
@@ -728,14 +716,15 @@ function setPhase(ph) {
   S.phase = ph; S.sel.clear(); S.game.start = performance.now();
   $('#rpanel').innerHTML = ''; $('#rpanel').hidden = true;
   if (ph === 'count') msg('R0 Count (Kira). Click each tree and stump, then pick its girth stage. Drawing ranges like 650–850mm go into one 300 mm stage.');
-  if (ph === 'dig') msg(S.lab === 'sc' ? 'R1 Dig & Merge. Take off one piece at a time: each tree, stump, hedge run and area gets its own 1/ line. Then merge lines with the same description.' : 'R1 Dig & Merge. Work the layers in order ① topsoil → ② reduce level → ③ trench → blinding → foundation…, one piece at a time. Then merge lines with the same description.');
+  if (ph === 'dig') msg(S.lab === 'sc' ? 'R1 Dig & Merge. Pick a tool with keys 1–4 (or the hotbar), then click each tree, stump, hedge and area. Each piece gets its own 1/ line. Then merge lines with the same description.' : 'R1 Dig & Merge. Pick the right tool with the number keys, then take off pieces top layer first: strip topsoil → reduce level → trench → concrete… Enter takes off the next piece for your tool. Then merge lines with the same description.');
   if (ph === 'sort') startSort();
   if (ph === 'order') startOrder();
   if (ph === 'square') startSquare();
   if (ph === 'query') startQuery();
   if (ph === 'done') { msg('All rounds finished. Reset to try again, or pick another version.'); }
   if (ph !== 'square') S.view = 'after';
-  syncViewBtns(); refreshSteps(); renderPaper(); renderTodo(); refreshLegend();
+  syncViewBtns(); refreshSteps(); renderPaper(); renderTodo(); refreshLegend(); renderHotbar();
+  if (ph === 'done') W.celebrate();
 }
 function nextPhase() { const i = S.phases.indexOf(S.phase); setPhase(i < 0 || i + 1 >= S.phases.length ? 'done' : S.phases[i + 1]); }
 function roundCard(title, list, next) {
@@ -913,10 +902,96 @@ function renderTodo() {
   });
   ul.innerHTML = h || '<li style="padding:8px;font-size:12px;color:var(--muted)">Everything is taken off.</li>';
 }
-function renderAll() { renderPaper(); renderTodo(); refreshLegend(); }
+function renderAll() { renderPaper(); renderTodo(); refreshLegend(); renderHotbar(); }
 function syncViewBtns() {
   $('#vAfter').classList.toggle('on', S.view === 'after'); $('#vBefore').classList.toggle('on', S.view === 'before');
   $('#planB').classList.toggle('on', planView); $('#planB').textContent = planView ? '3D view' : 'Plan view';
+}
+
+/* =====================================================================
+   7c. TOOLS — the number-key hotbar (like Slip Sort 3D)
+   Pick the method, then take off. The wrong tool on a piece is a miss
+   with the rule; Enter takes off the next piece for the tool in hand.
+   ===================================================================== */
+const IC = {
+  clear: '<path d="M12 21V11M12 11c0-4 3-7 7-7 0 4-3 7-7 7zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
+  fell: '<path d="M4 20l9-9M13 11l3-7 4 4-7 3z"/>',
+  grub: '<path d="M12 3v8M12 11l-5 9M12 11l5 9M12 11l-1 10M8 7h8"/>',
+  hedge: '<path d="M3 14c2-6 6-8 9-8s7 2 9 8zM6 14v6M18 14v6"/>',
+  strip: '<path d="M3 11h18M3 15h18M3 19h18M8 3l4 4 4-4"/>',
+  heap: '<path d="M2 19h20L15 8l-3 4-2-3z"/>',
+  level: '<path d="M3 18h9v-4H3zM12 15l4-8 5 3-2 4M5 21h5"/>',
+  trench: '<path d="M2 7h7v11h6V7h7"/>',
+  rock: '<path d="M14 3l7 7-3 3-7-7zM11 7L4 21"/>',
+  pump: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',
+  concrete: '<circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M2 16V9h6l2-3h8l4 4v6"/>',
+  form: '<path d="M4 4h4v16H4zM16 4h4v16h-4zM8 9h8M8 15h8"/>',
+  brick: '<path d="M3 6h18v12H3zM3 12h18M9 6v6M15 12v6"/>',
+  damp: '<path d="M3 16h18M5 12c2-3 4-3 6 0s4 3 6 0"/>',
+  fill: '<circle cx="7" cy="16" r="3"/><circle cx="16" cy="17" r="3"/><circle cx="11" cy="9" r="3"/>',
+};
+const TOOLS = {
+  sc: [
+    { id: 'clear', name: 'Brush cutter', short: 'Clear', types: ['clear'], how: ['Measure the area of undergrowth (m²).', 'Odd shapes: split into strips, ½/(a + b) × width.'], why: 'Undergrowth is cleared as an area in m² (D.3).' },
+    { id: 'fell', name: 'Chainsaw', short: 'Fell tree', types: ['tree'], how: ['Count each tree (nr).', 'Group by girth stage (300 mm steps) taken 1.00 m above the ground.', 'Grubbing up roots and disposal are deemed included.'], why: 'Cutting down trees is counted in nr by girth stage (D.4).' },
+    { id: 'grub', name: 'Stump puller', short: 'Stump', types: ['stump'], how: ['Count each stump (nr) by girth stage, measured at the top.', 'State filling the hole if required.'], why: 'Removing tree stumps is counted in nr by girth stage (D.5).' },
+    { id: 'hedge', name: 'Hedge trimmer', short: 'Hedge', types: ['hedge'], how: ['Measure the length (m), stating the height.', 'Different heights are different items.'], why: 'Cutting down hedges is measured in metres, stating the height (D.2).' },
+  ],
+  wb: [
+    { id: 'strip', name: 'Strip topsoil', short: 'Strip', types: ['topsoil'], how: ['Area = building plus working space (m²).', 'State the average depth, e.g. 100mm deep.', 'Deduct open courts and curved corners (Ddt.).'], why: 'Topsoil is stripped first and measured as an area, stating the depth (D.7).' },
+    { id: 'heap', name: 'Stockpile', short: 'Heap', types: ['tsdep'], how: ['Volume = stripped area × topsoil depth (m³).', 'State where it goes: temporary spoil heap, how far away.'], why: 'Topsoil deposited in temporary heaps is measured in m³, stating the distance (D.21).' },
+    { id: 'level', name: 'Reduce level', short: 'Dig level', types: ['rl'], how: ['Dig the whole area to formation (underside of hardcore).', 'Depth = hardcore − topsoil; state the depth band, n.e 0.25 m.'], why: 'Excavating to reduce level is a volume in a depth band (D.10, D.12.4).' },
+    { id: 'trench', name: 'Trench digger', short: 'Trench', types: ['trench'], how: ['Length = centre-line girth of the wall.', 'Width = foundation width; depth from reduced level.', 'State "starting from reduced level" and the depth band.'], why: 'Trenches for foundations are a separate volume, measured from reduced level (D.12.7).' },
+    { id: 'rock', name: 'Rock breaker', short: 'Rock', types: ['rock'], how: ['Extra over the excavation: only the rock part (m³).', 'Often a provisional %, e.g. 10% of the trench.'], why: 'Rock is measured extra over the excavation it is found in (D.12.2).' },
+    { id: 'pump', name: 'Water pump', short: 'Pump', types: ['water'], how: ['One Item: keep the excavations free of surface water.'], why: 'Disposal of surface water is one Item, not a volume (D.15).' },
+    { id: 'concrete', name: 'Concrete mixer', short: 'Concrete', types: ['blinding', 'fdn', 'bed'], how: ['Volume = length × width × thickness (m³).', 'Blinding, foundation and bed are separate items; state the mix.'], why: 'Blinding, foundations and beds are concrete, measured in m³ stating the mix (F).' },
+    { id: 'form', name: 'Formwork', short: 'Formwork', types: ['formwork'], how: ['Length of each face (m), stating the height band.', 'Both faces of a strip footing: 2/ × length.'], why: 'Formwork to the sides of foundations is measured in metres, stating the height (F.11.1).' },
+    { id: 'brick', name: 'Bricklayer', short: 'Bricks', types: ['bwk'], how: ['Area = centre-line girth × height up to DPC (m²).', 'State the thickness and the bond.'], why: 'Brickwork in foundations is measured as an area, stating thickness and bond (G).' },
+    { id: 'damp', name: 'Damp-proofing', short: 'DPC/DPM', types: ['dpc', 'dpm'], how: ['DPC: length along the wall (m), state the width.', 'DPM: area under the slab (m²), state the gauge and laps.'], why: 'DPC is measured in metres and DPM in m² (G.28, K.2).' },
+    { id: 'fill', name: 'Hardcore', short: 'Hardcore', types: ['hardcore', 'handpack'], how: ['Hardcore bed: area (m²), state the thickness.', 'Hand-packing to faces: length (m), state the height.'], why: 'Hardcore is an area stating thickness (D.26); hand-packing is in metres (D.28).' },
+  ],
+};
+let toolList = [];
+const toolFor = type => toolList.find(t => t.types.includes(type));
+function initTools() {
+  const ord = t => Math.min(...t.types.map(x => (LIB[x] ? LIB[x].order : 999)));
+  toolList = TOOLS[S.lab].filter(t => S.pieces.some(p => t.types.includes(p.type))).sort((a, b) => ord(a) - ord(b)).slice(0, 10).map((t, i) => Object.assign({}, t, { key: String((i + 1) % 10) }));
+  S.tool = toolList.length ? toolList[0].id : null;
+}
+function setTool(id, quiet) { if (!toolList.some(t => t.id === id)) return; if (S.tool !== id && !quiet) sfx('tool'); S.tool = id; renderHotbar(); }
+function renderHotbar() {
+  const hb = $('#hotbar'); if (!hb) return;
+  hb.hidden = S.phase !== 'dig' || !toolList.length;
+  hb.innerHTML = toolList.map(t => {
+    const ps = S.pieces.filter(p => t.types.includes(p.type)), d = ps.filter(p => p.taken).length;
+    return `<button class="slot${d === ps.length ? ' done' : ''}" data-tool="${t.id}" aria-pressed="${t.id === S.tool}" title="${esc(t.name)} · key ${t.key}"><span class="k">${t.key}</span><svg viewBox="0 0 24 24" aria-hidden="true">${IC[t.id] || ''}</svg><span class="n">${esc(t.short)}</span><i class="pg"><b style="width:${ps.length ? Math.round(d / ps.length * 100) : 0}%"></b></i></button>`;
+  }).join('');
+  renderToolCard();
+}
+function renderToolCard() {
+  const tc = $('#toolCard'), t = toolList.find(x => x.id === S.tool); if (!tc) return;
+  tc.hidden = !t || !S.opts.card || S.phase !== 'dig';
+  if (!t) return;
+  const items = [...new Set(t.types.filter(x => S.pieces.some(p => p.type === x)))].map(x => `<li><b>${esc(LIB[x].heading)}</b> · ${LIB[x].unit} · SMM2 ${esc(LIB[x].clause)}</li>`).join('');
+  tc.innerHTML = `<button class="tc-x" data-x aria-label="Hide the method card">×</button><div class="tc-h"><span class="k">${t.key}</span>${esc(t.name)}</div><ul class="tc-i">${items}</ul><ol class="tc-m">${t.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol>`;
+}
+function flashSlot(id) { const b = document.querySelector(`.slot[data-tool="${id}"]`); if (!b) return; b.classList.remove('hint'); void b.offsetWidth; b.classList.add('hint'); }
+function toolOk(p, opts) {
+  if (opts.force || opts.quiet || S.phase !== 'dig') return true;
+  const need = toolFor(p.type); if (!need) return true;
+  if (!S.opts.method) { setTool(need.id, true); return true; }
+  if (S.tool === need.id) { score(true); return true; }
+  const have = toolList.find(t => t.id === S.tool), exam = document.body.classList.contains('exam');
+  score(false, { round: 'Method', title: `${LIB[p.type].heading} · ${p.tag}`, given: have ? `${have.key} ${have.name}` : 'no tool', want: `${need.key} ${need.name}`, rule: need.why, clause: LIB[p.type].clause });
+  toast(exam ? 'Wrong tool for this piece.' : `Wrong tool: ${LIB[p.type].heading} needs ${need.key} ${need.name}.`);
+  if (!exam) flashSlot(need.id);
+  return false;
+}
+function applyNext() {
+  const t = toolList.find(x => x.id === S.tool), left = S.pieces.filter(p => !p.taken).sort((a, b) => LIB[a.type].order - LIB[b.type].order);
+  const p = t && left.find(q => t.types.includes(q.type));
+  if (!p) { toast(left.length ? `Nothing left for ${t ? t.name : 'this tool'}. Pick another tool.` : 'Everything is taken off.'); return; }
+  flyTo(p); takeOff(p);
 }
 
 /* demo: take everything off, then merge like items ------------------- */
@@ -926,7 +1001,7 @@ async function quickDemo() {
   const prev = SPEED; if (SPEED > 0) SPEED = Math.max(SPEED, 4);
   $('#demoB').disabled = true;
   const order = S.pieces.filter(p => !p.taken).sort((a, b) => LIB[a.type].order - LIB[b.type].order);
-  for (const p of order) { await takeOff(p, { quiet: true }); await wait(140); }
+  for (const p of order) { const tl = toolFor(p.type); if (tl) setTool(tl.id, true); await takeOff(p, { quiet: true }); await wait(140); }
   await wait(400);
   await autoMerge();
   SPEED = prev; $('#demoB').disabled = false;
@@ -991,7 +1066,7 @@ function loadScenario(sc) {
   (sc.pieces || []).forEach((p, i) => S.pieces.push(Object.assign({ id: 'Q' + i, t: 1 }, p)));
   if (sc.clearAuto) autoStrips(sc.outline).forEach((p, i) => S.pieces.push(Object.assign({ id: 'C' + i }, p)));
   S.pieces.forEach(p => { p.taken = false; if (p.type === 'tree' || p.type === 'stump') { p.f.fill = p.f.fill ? 'yes' : ''; } });
-  clearScene(); buildSite(); buildEntities(); buildPieceMeshes();
+  clearScene(); buildSite(); buildEntities(); buildPieceMeshes(); initTools();
   $('#shelf').innerHTML = '';
   $('#jobLine').textContent = `${sc.job} · ${sc.drawingNo || ''} ${sc.scale ? '· ' + sc.scale : ''}`;
   S.phases = computePhases(); setPhase(S.phases[0]);
@@ -1022,11 +1097,11 @@ export function startLab(cfg) {
   });
   canvas.addEventListener('pointerleave', () => setHover(null));
   // view buttons
-  $('#planB').addEventListener('click', () => { planView = !planView; controls.maxPolarAngle = planView ? .001 : Math.PI * .49; controls.minPolarAngle = 0; fitCamera(); syncViewBtns(); });
-  $('#fitB').addEventListener('click', () => fitCamera());
+  $('#planB').addEventListener('click', () => { W.setWalk(false); planView = !planView; controls.maxPolarAngle = planView ? .001 : Math.PI * .49; controls.minPolarAngle = 0; fitCamera(); syncViewBtns(); });
+  $('#fitB').addEventListener('click', () => { W.setWalk(false); fitCamera(); });
   $('#lblB').addEventListener('click', e => { labelMode = { all: 'hover', hover: 'off', off: 'all' }[labelMode]; e.currentTarget.textContent = 'Labels: ' + { all: 'All', hover: 'Hover', off: 'Off' }[labelMode]; });
-  const xb = $('#xrayB'); if (xb) xb.addEventListener('click', () => { xray = !xray; xb.classList.toggle('on', xray); if (MAT.site) { MAT.site.opacity = xray ? .16 : .82; MAT.site.depthWrite = !xray; } });
-  const sb = $('#secB'); if (sb) sb.addEventListener('click', () => { section = !section; sb.classList.toggle('on', section); renderer.clippingPlanes = section ? [secPlane] : []; });
+  const xb = $('#xrayB'); if (xb) xb.addEventListener('click', () => { xray = !xray; xb.classList.toggle('on', xray); W.setXray(xray); });
+  const sb = $('#secB'); if (sb) sb.addEventListener('click', () => { section = !section; sb.classList.toggle('on', section); renderer.clippingPlanes = section ? [secPlane] : []; W.setSection(section); });
   $('#speed').addEventListener('change', e => SPEED = +e.target.value);
   $('#demoB').addEventListener('click', quickDemo);
   $('#resetB').addEventListener('click', () => pick(vs.value));
@@ -1042,6 +1117,22 @@ export function startLab(cfg) {
   // options
   $('#optCount') && $('#optCount').addEventListener('change', e => { S.opts.count = e.target.checked; if (S.phase === 'count' && !S.opts.count) { S.phases = computePhases(); setPhase('dig'); } else { S.phases = computePhases(); refreshSteps(); } });
   $('#optSort').addEventListener('change', e => { S.opts.sort = e.target.checked; S.phases = computePhases(); refreshSteps(); });
+  // tool hotbar, method card and the method-check option
+  const stage = $('.stagecol');
+  const hb = document.createElement('div'); hb.className = 'hotbar'; hb.id = 'hotbar'; hb.setAttribute('role', 'toolbar'); hb.setAttribute('aria-label', 'Tools, number keys'); stage.appendChild(hb);
+  const tc = document.createElement('div'); tc.className = 'toolcard'; tc.id = 'toolCard'; stage.appendChild(tc);
+  hb.addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
+  tc.addEventListener('click', e => { if (e.target.closest('[data-x]')) { S.opts.card = false; renderToolCard(); } });
+  const sp = $('#setPop');
+  if (sp) {
+    const lb = document.createElement('label'); lb.className = 'chk'; lb.innerHTML = '<input type="checkbox" id="optMethod" checked> Method check: wrong tool = miss';
+    const ref = sp.querySelector('#optCount, #optSort'); sp.insertBefore(lb, ref ? ref.closest('label') : null);
+    lb.querySelector('input').addEventListener('change', e => { S.opts.method = e.target.checked; });
+    const lc = document.createElement('label'); lc.className = 'chk'; lc.innerHTML = '<input type="checkbox" id="optCard" checked> Show the method card';
+    sp.insertBefore(lc, lb.nextSibling); lc.querySelector('input').addEventListener('change', e => { S.opts.card = e.target.checked; renderToolCard(); });
+  }
+  const trayEl = $('.tray');
+  if (trayEl) new ResizeObserver(() => stage.style.setProperty('--trayH', trayEl.offsetHeight + 'px')).observe(trayEl);
   // paper interaction
   const paper = $('#paper');
   paper.addEventListener('click', e => {
@@ -1082,7 +1173,9 @@ export function startLab(cfg) {
   window.addEventListener('keydown', e => {
     if (e.target.matches('input,select,textarea')) return;
     if (e.key === 'm' || e.key === 'M') { if (!$('#mergeB').disabled) mergeSelected(); }
-    if (e.key === 'p' || e.key === 'P') $('#planB').click();
+    if ((e.key === 'p' || e.key === 'P') && !W.walking()) $('#planB').click();
+    if (/^[0-9]$/.test(e.key) && S.phase === 'dig') { const t = toolList[(+e.key + 9) % 10]; if (t) { setTool(t.id); e.preventDefault(); } }
+    if (e.key === 'Enter' && S.phase === 'dig' && !e.target.closest('button,a,[role=button],.ln,.lv-card')) { e.preventDefault(); applyNext(); }
     if (e.key === 'Escape') { closePop(); S.sel.clear(); renderPaper(); }
   });
   // mobile tabs
@@ -1093,9 +1186,10 @@ export function startLab(cfg) {
   pick('0');
   let lf = 0;
   renderer.setAnimationLoop(now => {
-    runTweens(now); controls.update();
+    runTweens(now); if (!W.walking()) controls.update();
+    W.frame(now);
     // collapse dotted timesing after the merge animation
-    renderer.render(scene, camera);
+    renderer.render(scene, camera); W.after();
     if (++lf % 2 === 0) updateLabels();
   });
 }
