@@ -1,0 +1,136 @@
+/* QSflix 3D labs — game UI layer.
+   Sits on top of engine.js without changing it: level select, quest card,
+   progress bar, XP, how-to-play tour, settings and panel tabs.
+   It reads the engine state (window.__lab) and drives the engine's own controls. */
+const $ = s => document.querySelector(s);
+const ROUND = {
+  count: ['Round 0 · Count', 'Count every tree and stump into its girth stage'],
+  dig: ['Round 1 · Dig & Merge', 'Take off each piece, then merge like lines'],
+  sort: ['Round 2 · Sort', 'Put each slip in its unit'],
+  order: ['Round 3 · Order', 'Put the items in taking-off order'],
+  square: ['Round 4 · Square it', 'Work out each squaring'],
+  query: ['Round 5 · Query list', 'Pick the right assumption'],
+  done: ['Level complete', 'Pick another level or play again'],
+};
+const STARS = { Starter: 1, Short: 1, Standard: 2, Full: 3, Random: 2 };
+const TOUR = [
+  { el: '.quest', t: 'Your mission', p: 'This card always tells you what to do now. The big button checks your work when you are ready.' },
+  { el: '.tray', t: 'Take off one piece at a time', p: 'Click a piece here, or click it on the 3D site. It is lifted out and written on the dimension paper as its own 1/ line.' },
+  { el: '#paper', t: 'Find the same description', p: 'Tap two or more lines whose description is exactly the same. Different words (like 1200mm vs 1500mm high) can never merge.' },
+  { el: '#actbar', t: 'Merge', p: 'Press Merge and watch 1/ + 1/ become 2/. Trench runs can be added together in the waste column instead. Then press the big button to check.' },
+];
+
+export function startUI() {
+  const S = window.__lab; if (!S) return;
+  const vs = $('#version');
+
+  /* ---- level select ---- */
+  function thumb(sc) {
+    const pts = sc.outline; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    pts.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); });
+    const W = 240, H = 110, s = Math.min((W - 20) / (x1 - x0), (H - 20) / (z1 - z0)), ox = (W - (x1 - x0) * s) / 2, oz = (H - (z1 - z0) * s) / 2;
+    const P = ([x, z]) => `${(ox + (x - x0) * s).toFixed(1)},${(oz + (z - z0) * s).toFixed(1)}`;
+    let g = `<polygon points="${pts.map(P).join(' ')}" fill="#3d5a2e" stroke="#7fae5a" stroke-width="1.5"/>`;
+    (sc.lines || []).forEach(l => { g += `<polyline points="${l.pts.map(P).join(' ')}" fill="none" stroke="#ffcc4d" stroke-width="1.5" stroke-dasharray="4 3"/>`; });
+    (sc.entities || []).forEach(e => {
+      if (e.type === 'hedge') g += `<polyline points="${e.path.map(P).join(' ')}" fill="none" stroke="#6fcf4f" stroke-width="3"/>`;
+      else { const [cx, cz] = P([e.x, e.z]).split(','); g += `<circle cx="${cx}" cy="${cz}" r="${e.type === 'tree' ? 3.2 : 2.4}" fill="${e.type === 'tree' ? '#2f9e44' : '#d9c49b'}"/>`; }
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`;
+  }
+  function count(sc) { return (sc.entities || []).length + (sc.pieces || []).length; }
+  function buildLevels() {
+    const list = S.cfg.scenarios.map((sc, i) => ({ sc, v: String(i) }));
+    let h = list.map(({ sc, v }, i) => {
+      const st = STARS[sc.difficulty] || 2;
+      return `<button class="lv-card" data-v="${v}">${thumb(sc)}<span class="lv-b"><span class="lv-n">LEVEL ${i + 1}</span><h3>${sc.title.replace(/^\w+-\d+\s*/, '')}</h3><span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span><p>${sc.job}</p><span class="tagline"><span>${sc.drawingNo || ''}</span><span>${count(sc) || 'auto'} pieces</span>${sc.scale ? `<span>${sc.scale}</span>` : ''}</span></span></button>`;
+    }).join('');
+    if (S.cfg.generate) h += `<button class="lv-card" data-v="gen"><svg viewBox="0 0 240 110" aria-hidden="true"><text x="120" y="68" text-anchor="middle" font-size="44" fill="#ffcc4d">🎲</text></svg><span class="lv-b"><span class="lv-n">BONUS</span><h3>Random site</h3><span class="stars">★★☆</span><p>A new layout every time. Good for practice before the test.</p></span></button>`;
+    $('#lvGrid').innerHTML = h;
+  }
+  function openLevels() { buildLevels(); $('#levels').hidden = false; const c = $('#lvGrid .lv-card'); if (c) c.focus(); }
+  function pickLevel(v) {
+    vs.value = v; vs.dispatchEvent(new Event('change'));
+    $('#levels').hidden = true; syncTitle();
+    try { if (!localStorage.getItem('qsflix-lab-tour')) { localStorage.setItem('qsflix-lab-tour', '1'); setTimeout(() => tour(0), 400); } } catch (e) {}
+  }
+  $('#lvGrid').addEventListener('click', e => { const c = e.target.closest('.lv-card'); if (c) pickLevel(c.dataset.v); });
+  $('#levels').addEventListener('keydown', e => { if (e.key === 'Escape') $('#levels').hidden = true; });
+  $('#levels').addEventListener('click', e => { if (e.target.id === 'levels') $('#levels').hidden = true; });
+  $('#levelB').addEventListener('click', openLevels);
+  const gen = $('#genB'); if (gen) gen.addEventListener('click', () => { $('#setPop').hidden = true; syncTitle(); });
+  function syncTitle() { const sc = S.scen; if (!sc) return; $('#lvlTitle').textContent = sc.title; }
+
+  /* ---- settings popover ---- */
+  const setB = $('#setB'), pop = $('#setPop');
+  setB.addEventListener('click', e => { e.stopPropagation(); pop.hidden = !pop.hidden; setB.setAttribute('aria-expanded', !pop.hidden); });
+  document.addEventListener('click', e => { if (!pop.hidden && !pop.contains(e.target) && e.target !== setB) { pop.hidden = true; setB.setAttribute('aria-expanded', 'false'); } });
+
+  /* ---- legend + tray collapse ---- */
+  $('#legT').addEventListener('click', () => { const l = $('#legend'); l.hidden = !l.hidden; $('#legT').setAttribute('aria-expanded', !l.hidden); $('#legT i').textContent = l.hidden ? '▸' : '▾'; });
+  $('#todoT').addEventListener('click', () => { $('#todoT i').textContent = $('#todoList').hidden ? '▸' : '▾'; });
+
+  /* ---- side tabs: paper / piece cards ---- */
+  document.querySelectorAll('.side-tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.side-tabs button').forEach(x => x.classList.toggle('on', x === b));
+    const cards = b.dataset.st === 'cards';
+    $('#shelf').hidden = !cards; $('#paper').hidden = cards; $('.viewseg').hidden = cards;
+  }));
+
+  /* ---- how-to-play tour with a spotlight ring ---- */
+  let ring = null, tstep = 0;
+  function tour(i) {
+    tstep = i; const st = TOUR[i]; if (!st) return endTour();
+    const tgt = $(st.el); $('#tour').hidden = false;
+    $('#tourN').textContent = `How to play · ${i + 1} of ${TOUR.length}`; $('#tourT').textContent = st.t; $('#tourP').textContent = st.p;
+    $('#tourNext').textContent = i === TOUR.length - 1 ? 'Start playing' : 'Next';
+    if (!ring) { ring = document.createElement('div'); Object.assign(ring.style, { position: 'fixed', zIndex: 39, pointerEvents: 'none', borderRadius: '8px', boxShadow: '0 0 0 3px #ffcc4d, 0 0 0 9999px rgba(5,8,12,.55)', transition: 'all .3s' }); document.body.appendChild(ring); }
+    if (tgt && tgt.offsetParent !== null) { const r = tgt.getBoundingClientRect(); Object.assign(ring.style, { display: 'block', left: r.left - 4 + 'px', top: r.top - 4 + 'px', width: r.width + 8 + 'px', height: Math.min(r.height, innerHeight - r.top) + 8 + 'px' }); }
+    else ring.style.display = 'none';
+    $('#tour').style.background = 'transparent';
+    $('#tourNext').focus();
+  }
+  function endTour() { $('#tour').hidden = true; if (ring) ring.style.display = 'none'; }
+  $('#tourNext').addEventListener('click', () => tour(tstep + 1));
+  $('#tourSkip').addEventListener('click', endTour);
+  $('#tour').addEventListener('keydown', e => { if (e.key === 'Escape') endTour(); });
+  $('#helpB').addEventListener('click', () => tour(0));
+
+  /* ---- live HUD: quest title, progress, XP, selection ---- */
+  let lastOk = 0, lastAtt = 0, lastPhase = '';
+  function xpPop(ok) {
+    const q = $('#nextB').getBoundingClientRect(), d = document.createElement('div');
+    d.className = 'xp ' + (ok ? 'ok' : 'no'); d.textContent = ok ? '+10 XP' : 'Miss';
+    d.style.left = (q.left + q.width / 2 - 30) + 'px'; d.style.top = (q.top - 8) + 'px';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
+  }
+  function progress() {
+    const ph = S.phase;
+    if (ph === 'count') { const c = [...S.ents.values()].filter(e => e.type === 'tree' || e.type === 'stump'); return [c.filter(e => e.counted).length, c.length, 'counted']; }
+    if (ph === 'dig') {
+      const t = S.pieces.filter(p => p.taken).length, n = S.pieces.length;
+      if (t < n) return [t, n, 'pieces off'];
+      const keys = new Set(S.items.map(i => i.key)).size; return [keys, S.items.length, S.items.length > keys ? `items · merge down to ${keys}` : 'all merged · press Check'];
+    }
+    if (ph === 'square') { const ls = S.lines; return [ls.filter(l => l.ok).length, ls.length, 'squared']; }
+    if (ph === 'query') { const q = S.qa || []; return [q.filter(x => x.done).length, q.length, 'answered']; }
+    if (ph === 'done') return [1, 1, 'complete'];
+    return [0, 0, ''];
+  }
+  setInterval(() => {
+    const g = S.game, ph = S.phase;
+    $('#sXP').textContent = g.ok * 10;
+    if (g.att < lastAtt) { lastOk = g.ok; lastAtt = g.att; }
+    if (g.att !== lastAtt) { const ok = g.ok > lastOk; xpPop(ok); const st = $('#sXP').closest('.stat'); st.classList.remove('pulse'); void st.offsetWidth; st.classList.add('pulse'); lastOk = g.ok; lastAtt = g.att; }
+    if (ph !== lastPhase) { lastPhase = ph; const [t, sub] = ROUND[ph] || ['', '']; $('#qTitle').innerHTML = `${t}<small>${sub}</small>`; }
+    const [a, b, lbl] = progress();
+    $('#progBar').style.width = b ? Math.round(a / b * 100) + '%' : '0%';
+    $('#progTxt').textContent = b ? (ph === 'dig' && lbl.startsWith('items') ? `${b} ${lbl}` : `${a} / ${b} ${lbl}`) : lbl;
+    document.body.classList.toggle('has-sel', S.sel.size > 0);
+    $('#cardN').textContent = $('#shelf').children.length;
+    if (S.scen && $('#lvlTitle').textContent !== S.scen.title) syncTitle();
+  }, 250);
+
+  /* ---- start: show the level select ---- */
+  openLevels();
+}
