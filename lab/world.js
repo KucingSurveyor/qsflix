@@ -407,8 +407,8 @@ export function createWorld(C) {
     const hemi = scene.children.find(o => o.isHemisphereLight), sun = scene.children.find(o => o.isDirectionalLight);
     const M_ = {
       day:    { hs: 0xffffff, hg: 0x8a8f7a, hi: 1.05, sc: 0xffffff, si: 1.2, sp: [-60, 120, 80], fog: 0xdde9f2, lamp: 0, glow: 0, win: 0x2b3a4a, head: 0x8a8a7a, fire: 0, rain: 0, blob: .8 },
-      golden: { hs: 0xffe3bf, hg: 0x6b5a3a, hi: .95, sc: 0xffbf7a, si: 1.55, sp: [-120, 55, 70], fog: 0xf3cfa4, lamp: 8, glow: .35, win: 0xffcf7a, head: 0xffe0a0, fire: 0, rain: 0, blob: .95 },
-      night:  { hs: 0x6f86c9, hg: 0x1b2233, hi: .5, sc: 0x9fb4ff, si: .38, sp: [60, 120, -40], fog: 0x1a2546, lamp: 40, glow: 1, win: 0xffc061, head: 0xfff0c0, fire: 1, rain: 0, blob: .45 },
+      golden: { hs: 0xfff0d8, hg: 0x7a6a48, hi: 1.15, sc: 0xffc88a, si: 1.6, sp: [-110, 85, 70], fog: 0xf3cfa4, lamp: 8, glow: .35, win: 0xffcf7a, head: 0xffe0a0, fire: 0, rain: 0, blob: .95 },
+      night:  { hs: 0x6f86c9, hg: 0x1b2233, hi: .5, sc: 0x9fb4ff, si: .38, sp: [60, 120, -40], fog: 0x1a2546, lamp: 80, glow: 1, win: 0xffc061, head: 0xfff0c0, fire: 1, rain: 0, blob: .45 },
       rain:   { hs: 0xc9d3dc, hg: 0x55606a, hi: .85, sc: 0xdfe6ee, si: .5, sp: [-40, 120, 60], fog: 0x9aa5ae, lamp: 14, glow: .55, win: 0xffcf7a, head: 0xffe8b0, fire: 0, rain: 1, blob: .5 },
     }[mood];
     if (hemi) { hemi.color.setHex(M_.hs); hemi.groundColor.setHex(M_.hg); hemi.intensity = M_.hi; }
@@ -422,7 +422,7 @@ export function createWorld(C) {
     if (BLOBM) BLOBM.opacity = M_.blob;
     rainSound(M_.rain);
     document.body.dataset.mood = mood;
-    const b = document.getElementById('moodB'); if (b) { b.dataset.i = MOOD_ICON[mood]; b.textContent = MOOD_ICON[mood] + ' ' + mood[0].toUpperCase() + mood.slice(1); b.title = 'Light and weather: ' + mood + ' (tap to change)'; }
+    const b = document.getElementById('moodB'); if (b) { b.dataset.i = MOOD_ICON[mood]; b.textContent = mood[0].toUpperCase() + mood.slice(1); b.title = 'Light and weather: ' + mood + ' (tap to change)'; }
   }
   function setMood(m) { mood = MOODS.includes(m) ? m : MOODS[(MOODS.indexOf(mood) + 1) % MOODS.length]; try { localStorage.setItem('qsflix-lab-mood', mood); } catch (e) { /* private */ } applyMood(); sfx('tab'); }
   function moodUpdate(dt, now) {
@@ -439,7 +439,7 @@ export function createWorld(C) {
       });
       rain.geometry.attributes.position.needsUpdate = true;
     }
-    if (mood === 'night' && LAMPS.length) LAMPS[0].intensity = 40 * (.93 + .07 * Math.sin(now / 90) * Math.sin(now / 37));   // a gentle flicker
+    if (mood === 'night' && LAMPS.length) LAMPS[0].intensity = 80 * (.93 + .07 * Math.sin(now / 90) * Math.sin(now / 37));   // a gentle flicker
     ambT -= dt; if (ambT <= 0) { ambT = .8 + Math.random() * 1.6; if (mood === 'night' && Math.random() < .7) sfx('cricket'); if (mood === 'day' && Math.random() < .25) sfx('bird'); if (mood === 'golden' && Math.random() < .12) sfx('bird'); }
   }
   function scenery(g, rnd) {
