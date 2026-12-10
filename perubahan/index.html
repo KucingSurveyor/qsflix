@@ -28,6 +28,7 @@ button{font:inherit;color:inherit}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="vglow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
 
 <style>
 .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);background:rgba(23,6,9,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -106,9 +107,26 @@ button{font:inherit;color:inherit}
 .st-h{display:flex;align-items:baseline;justify-content:space-between;gap:6px 20px;flex-wrap:wrap}
 .st-h h2{margin:0;font:800 clamp(34px,5vw,56px)/1.02 var(--serif);text-wrap:balance}
 .st-h p{margin:0;color:var(--muted)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:thin;scroll-snap-type:x proximity}
-.chips a{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;text-decoration:none;font-size:14px;font-weight:600;color:var(--muted);background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line)}
-.chips a:hover{color:var(--ivory);background:rgba(216,181,106,.12)}
+/* the cast: every portfolio as a little stack of its members' faces; hovering fans the faces out, the row drags sideways */
+.chips{display:flex;gap:12px;overflow-x:auto;padding:20px max(4vw,14px) 14px;margin:0 calc(-1 * max(4vw,14px));scrollbar-width:none;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chips.drag{cursor:grabbing}.chips.drag a{pointer-events:none}
+.cast{flex:none;display:grid;justify-items:center;align-content:start;gap:9px;width:150px;padding:14px 10px 12px;border-radius:16px;text-decoration:none;color:var(--muted);
+  background:linear-gradient(180deg,rgba(255,240,215,.05),rgba(255,240,215,.012));box-shadow:inset 0 0 0 1px rgba(216,181,106,.17);transition:transform .4s cubic-bezier(.2,.8,.2,1),color .3s,box-shadow .3s,background .3s;-webkit-user-drag:none}
+.cast:hover,.cast:focus-visible{color:var(--ivory);transform:translateY(-4px);background:linear-gradient(180deg,rgba(216,181,106,.14),rgba(216,181,106,.03));box-shadow:inset 0 0 0 1px rgba(216,181,106,.55),0 16px 30px rgba(0,0,0,.45)}
+.cfs{display:flex;align-items:center;justify-content:center;height:48px}
+.cf{position:relative;flex:none;display:block;width:46px;height:46px;border-radius:50%;margin-left:-15px;background:#2a0a10 no-repeat;background-size:420% auto;
+  background-position:calc(23px - var(--fx,.5) * 193.2px) calc(23px - var(--fy,.28) * 241.5px);box-shadow:0 0 0 2px #1a0609,0 0 0 3px rgba(216,181,106,.5);
+  transition:transform .45s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--k,0) * 35ms)}
+.cf:first-child{margin-left:0}
+.cast:hover .cf,.cast:focus-visible .cf{transform:translateX(calc((var(--k,0) - var(--c,0)) * 9px))}
+.cast:hover .cf:nth-child(even),.cast:focus-visible .cf:nth-child(even){transform:translateX(calc((var(--k,0) - var(--c,0)) * 9px)) translateY(-5px)}
+.cf.more{display:grid;place-items:center;font:700 12px var(--sans);color:var(--gold);background:#2a0a10}
+.cf.sq{border-radius:7px;width:38px;height:48px;background-size:cover;background-position:center}
+.cf.pic{background-size:cover;background-position:center}
+.cn{font:600 13px/1.25 var(--sans);text-align:center;text-wrap:balance}
+@media (max-width:600px){.chips{gap:9px;padding-top:16px;padding-bottom:10px}.cast{width:124px;padding:12px 8px 10px}.cf{width:40px;height:40px;margin-left:-13px;background-position:calc(20px - var(--fx,.5) * 168px) calc(20px - var(--fy,.28) * 210px)}.cfs{height:42px}.cn{font-size:12px}}
 .grp{margin-top:clamp(28px,4vw,48px)}
 .grp h3{margin:0 0 16px;font:700 clamp(22px,2.4vw,30px)/1.1 var(--serif);color:var(--gold)}
 .grp h3 small{font:500 14px var(--sans);color:var(--muted);margin-left:10px}
@@ -116,6 +134,45 @@ button{font:inherit;color:inherit}
 @media (max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 18px}}
 .split .ch{opacity:0;transform:translateY(.55em) rotateX(-80deg);transition:opacity .5s ease,transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 26ms)}
 .split.in .ch{opacity:1;transform:none}
+
+/* flashback: the session's activity report as a picture house. One screen plays every photo, biro by biro, the eight
+   biros wait underneath like episodes, and the two semesters' programmes are listed below */
+.flash{margin-top:clamp(48px,7vw,96px)}
+.fl-screen{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0c0204;cursor:pointer;outline:0;touch-action:pan-y;
+  box-shadow:0 34px 80px rgba(0,0,0,.6),0 0 0 1px rgba(216,181,106,.38)}
+.fl-screen:focus-visible{box-shadow:0 34px 80px rgba(0,0,0,.6),0 0 0 3px var(--gold)}
+.fl-sl{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1s ease}
+.fl-sl.on{opacity:1}
+.fl-sl img{position:absolute;display:block;pointer-events:none;-webkit-user-drag:none}
+.fl-sl .bg{inset:-10%;width:120%;height:120%;object-fit:cover;filter:blur(26px) brightness(.5) saturate(1.15)}
+.fl-sl .ph{inset:0;width:100%;height:100%;object-fit:cover;transform-origin:var(--ox,50%) var(--oy,50%)}
+.fl-sl.tall .ph{object-fit:contain}
+.fl-sl.on .ph{animation:kb 7s ease-out forwards}
+@keyframes kb{from{transform:scale(1.1)}to{transform:scale(1)}}
+.fl-cap{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:70px clamp(16px,3vw,30px) clamp(14px,2.4vw,24px);
+  background:linear-gradient(transparent,rgba(12,2,4,.86));pointer-events:none}
+.fl-cap b{font:italic 700 clamp(22px,3.6vw,42px)/1.04 var(--serif);color:var(--ivory);text-wrap:balance}
+.fl-cap span{flex:none;font:600 13px var(--sans);color:var(--gold);font-variant-numeric:tabular-nums}
+.fl-eps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px;padding:3px 3px 10px}
+@media (max-width:899px){.fl-eps{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(150px,30%);overflow-x:auto;scrollbar-width:none}}
+.fl-eps::-webkit-scrollbar{display:none}
+.fl-ep{position:relative;display:block;border:0;padding:0;background:#1a0609;cursor:pointer;color:var(--ivory);text-align:left;border-radius:12px;overflow:hidden;aspect-ratio:16/9;
+  box-shadow:0 0 0 1px rgba(216,181,106,.22);transition:box-shadow .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+.fl-ep img{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.5) saturate(.85);transition:filter .45s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.fl-ep::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(12,2,4,.85))}
+.fl-ep span{position:absolute;z-index:1;left:12px;right:12px;bottom:13px;font:700 15px/1.15 var(--serif);text-wrap:balance}
+.fl-ep i{position:absolute;z-index:1;left:0;bottom:0;height:3px;width:calc(var(--p,0) * 100%);background:linear-gradient(90deg,#9b7531,#f1d88f)}
+.fl-ep:hover,.fl-ep:focus-visible{transform:translateY(-3px)}
+.fl-ep:hover img,.fl-ep.on img{filter:none;transform:scale(1.05)}
+.fl-ep.on{box-shadow:0 0 0 2px var(--gold),0 14px 30px rgba(0,0,0,.45)}
+.fl-sem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(24px,5vw,64px);margin-top:clamp(30px,4vw,46px)}
+.fl-sem h4{margin:0 0 14px;font:italic 600 clamp(19px,2vw,23px)/1.2 var(--serif);color:var(--gold)}
+.fl-sem ol{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.fl-sem li{display:flex;align-items:baseline;gap:12px;color:var(--ivory);font-size:15px;line-height:1.35;opacity:0;transform:translateX(-12px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 55ms)}
+.fl-sem li::before{content:"";flex:none;width:7px;height:7px;transform:translateY(-2px) rotate(45deg);background:linear-gradient(135deg,#f6e3a8,#9b7531)}
+.fl-sem.in li{opacity:1;transform:none}
+@media (max-width:700px){.fl-sem{grid-template-columns:1fr}.fl-eps{grid-auto-columns:46%}.fl-cap{padding-top:50px}.fl-ep span{font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){.fl-sl.on .ph{animation:none}.fl-sl{transition:none}.fl-sem li{opacity:1;transform:none;transition:none}}
 </style>
 <main class="stage" id="pentas">
   <div class="st-h"><h2 class="split" id="stTitle">Sesi 2025/2026</h2><p id="stSub">19 ahli jawatankuasa</p></div>
@@ -160,15 +217,31 @@ button{font:inherit;color:inherit}
 .rl{display:block;margin-top:4px;font-size:13px;font-weight:600;color:var(--gold)}
 .rl em{font-style:normal;font-weight:500;color:var(--muted)}
 .card.vip .face{box-shadow:0 22px 44px rgba(0,0,0,.55),0 0 0 1.5px #e8cd85,0 0 30px rgba(232,199,126,.32)}
-.card.vip .glint{position:absolute;inset:-45%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 76%,rgba(255,238,200,.38) 82%,transparent 88%);animation:glint 6s linear infinite}
 .card.vip .dust{position:absolute;inset:0;pointer-events:none;opacity:.85;
   background:radial-gradient(circle,rgba(255,236,190,.95) 0 1px,transparent 1.6px) 0 0/37px 41px,radial-gradient(circle,rgba(255,226,160,.8) 0 .8px,transparent 1.4px) 11px 7px/53px 47px,radial-gradient(circle,rgba(255,246,220,.9) 0 1.2px,transparent 2px) 23px 19px/71px 67px;
   animation:dust 9s linear infinite;-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
 .card.vip .plate{box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 0 0 1px rgba(232,205,133,.75),0 0 18px rgba(232,199,126,.18);padding-left:52px}
 .crest-s{position:absolute;left:10px;top:50%;width:34px;height:auto;transform:translateY(-50%);filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
-@keyframes glint{to{transform:rotate(1turn)}}
+/* advisors: the gilt frame is alive. The line draws itself round the poster, the corner flourishes unfurl, and two points of
+   light keep travelling along the gold; each flourish catches the light as one passes it */
+.vfr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.vfr .vl{fill:none;stroke:#e5a943;stroke-width:1.2;stroke-dasharray:1000;stroke-dashoffset:1000}
+.vfr .vc{fill:none;stroke:#fff1c9;stroke-width:2.1;stroke-linecap:round;stroke-dasharray:36 964;opacity:0;filter:url(#vglow)}
+.vfr .vtl,.vfr .vbr{opacity:0;transform-box:fill-box}
+.vfr .vtl{transform-origin:0 0}.vfr .vbr{transform-origin:100% 100%}
+.card.in .vfr .vl,.lb.ready .vfr .vl{animation:vdraw 2.2s .15s cubic-bezier(.65,0,.25,1) forwards}
+.card.in .vfr .vtl,.lb.ready .vfr .vtl{animation:vbloom 1.2s .05s cubic-bezier(.2,1.15,.3,1) forwards,vbreath 7s 1.3s ease-in-out infinite,vglint 3.6s 2.4s ease-out infinite}
+.card.in .vfr .vbr,.lb.ready .vfr .vbr{animation:vbloom 1.2s 1.15s cubic-bezier(.2,1.15,.3,1) forwards,vbreath 7s 2.4s ease-in-out infinite,vglint 3.6s 6s ease-out infinite}
+.card.in .vfr .vc,.lb.ready .vfr .vc{animation:vrun 7.2s 2.4s linear infinite,vin .8s 2.4s forwards}
+.card.in .vfr .vc.v2,.lb.ready .vfr .vc.v2{animation-delay:6s}
+@keyframes vdraw{to{stroke-dashoffset:0}}
+@keyframes vbloom{from{opacity:0;transform:scale(.5) rotate(-10deg)}to{opacity:1;transform:none}}
+@keyframes vbreath{0%,100%{transform:none}50%{transform:scale(1.03) rotate(1deg)}}
+@keyframes vglint{0%,100%{filter:brightness(1)}8%{filter:brightness(1.6) drop-shadow(0 0 2px rgba(255,226,160,.85))}30%{filter:brightness(1)}}
+@keyframes vrun{to{stroke-dashoffset:-1000}}
+@keyframes vin{to{opacity:1}}
 @keyframes dust{to{background-position:0 -410px,11px -463px,23px -663px}}
-@media (prefers-reduced-motion:reduce){.card.vip .glint,.card.vip .dust{animation:none}}
+@media (prefers-reduced-motion:reduce){.card.vip .dust,.vfr *{animation:none!important}.vfr .vl{stroke-dashoffset:0}.vfr .vtl,.vfr .vbr{opacity:1}.vfr .vc{display:none}}
 .nk{display:block;margin-top:2px;font:italic 500 13px/1.3 var(--serif);color:var(--muted)}
 .plate .ch{opacity:0;transform:translateY(.5em);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0ms) + 260ms + var(--i) * 22ms)}
 .card.in .plate .ch{opacity:1;transform:none}
@@ -255,6 +328,8 @@ dialog.lb::backdrop{background:radial-gradient(70% 60% at 50% 38%,rgba(70,12,22,
 .cback .oldp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
 .lb.has-old .cback .oldp{display:block}
 .lb.has-old .cback>div,.lb.has-old .cback::before{display:none}
+.vfw{position:absolute;inset:0;pointer-events:none;display:none;transform:translateZ(calc(2 * var(--g) + 1px));backface-visibility:hidden}
+.lb.prof .vfw{display:block}
 .glare{position:absolute;inset:0;border-radius:12px;pointer-events:none;opacity:.55;transform:translateZ(calc(2 * var(--g) + 2px));backface-visibility:hidden;transition:opacity .3s;
   background:radial-gradient(110% 80% at var(--gx,30%) var(--gy,20%),rgba(255,248,230,.32),rgba(255,248,230,0) 50%),linear-gradient(135deg,rgba(255,255,255,.07),transparent 40%)}
 /* the photo keeps still so it stays as sharp as the poster; a soft gold aura breathes behind it */
@@ -326,6 +401,7 @@ dialog.lb.org{width:min(980px,100%)}
             <span class="sesi" id="lbBackSesi"></span></div></div>
           <img id="lbImg" alt="" width="400" height="500" draggable="false">
           <div class="lyrs" id="lbLyrs"></div>
+          <div class="vfw" aria-hidden="true"><svg class="vfr" viewBox="0 0 400 500" aria-hidden="true" focusable="false"><path class="vl" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="vc" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="vc v2" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><g class="vtl"><image href="img/vip/tl.webp" x=".667" y="4.667" width="90.667" height="90.667"/></g><g class="vbr"><image href="img/vip/br.webp" x="304" y="404.667" width="91" height="90.667"/></g></svg></div>
           <span class="glare"></span>
           <div class="cap" id="lbCap" aria-hidden="true"><div class="capi"><svg viewBox="0 0 200 140">
             <defs><linearGradient id="capk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d0f18"/><stop offset="1" stop-color="#12050a"/></linearGradient>
@@ -378,7 +454,7 @@ const S = {
     ['18','Aiman Haziq','Kebajikan & Kerohanian','Kebajikan & Kerohanian','Magic'],
     ['19','Sharifah Aliah Hasna','Kebajikan & Kerohanian','Kebajikan & Kerohanian','Sharifah','25']] },
   '2425': { title: 'Sesi 2024/2025', sub: '32 ahli jawatankuasa dan 2 penasihat', people: [
-    ['33','Carta organisasi','Ahli PERUBAHAN 2024/2025','Carta organisasi',''],
+    ['33','Poster Pentadbiran','Ahli PERUBAHAN 2024/2025','Poster Pentadbiran',''],
     ['34','Cik Shafikah','Penasihat','Penasihat',''],
     ['35','Sir Fairiz Miza','Penasihat','Penasihat',''],
     ['01','Harith Iskandar','Presiden','Majlis Tertinggi',''],
@@ -430,6 +506,18 @@ const watch = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? 
 
 let cur = '2526', list = [];
 const COL = 'Koleksi Exco 2025, 2026';
+/* where each poster's face sits (share of width, share of height), from its photo mask: the cast row crops round faces from it */
+const FACES = {'2425-01':[0.657,0.134],'2425-02':[0.523,0.136],'2425-03':[0.505,0.146],'2425-04':[0.498,0.128],'2425-05':[0.516,0.19],'2425-06':[0.515,0.254],'2425-07':[0.456,0.19],'2425-08':[0.5,0.164],'2425-09':[0.501,0.17],'2425-10':[0.5,0.192],'2425-11':[0.517,0.19],'2425-12':[0.503,0.194],'2425-13':[0.49,0.154],'2425-14':[0.467,0.142],'2425-15':[0.498,0.15],'2425-16':[0.516,0.152],'2425-17':[0.493,0.154],'2425-18':[0.507,0.14],'2425-19':[0.486,0.144],'2425-20':[0.495,0.15],'2425-21':[0.508,0.152],'2425-22':[0.504,0.144],'2425-23':[0.515,0.152],'2425-24':[0.504,0.162],'2425-25':[0.5,0.174],'2425-26':[0.516,0.188],'2425-27':[0.505,0.188],'2425-28':[0.514,0.19],'2425-29':[0.499,0.168],'2425-30':[0.499,0.178],'2425-31':[0.487,0.182],'2425-32':[0.501,0.156],'2425-34':[0.506,0.196],'2425-35':[0.48,0.186],'2526-01':[0.483,0.232],'2526-02':[0.501,0.238],'2526-03':[0.492,0.24],'2526-04':[0.502,0.24],'2526-05':[0.501,0.226],'2526-06':[0.495,0.236],'2526-07':[0.486,0.242],'2526-08':[0.497,0.244],'2526-09':[0.496,0.244],'2526-10':[0.488,0.256],'2526-11':[0.497,0.216],'2526-12':[0.493,0.248],'2526-13':[0.504,0.236],'2526-14':[0.494,0.278],'2526-15':[0.495,0.24],'2526-16':[0.483,0.266],'2526-17':[0.509,0.244],'2526-18':[0.5,0.27],'2526-19':[0.497,0.274]};
+const faceOf = src => { const m = /(\d{4}-\d\d)\.webp/.exec(src); return m && FACES[m[1]]; };
+/* the 2025/2026 activity report (Annual General Meeting): the two semesters' programmes and each biro's photos;
+   'p' marks a portrait photo, shown whole on the screen over a blurred copy of itself */
+const FLASH = {
+  sem: [['Semester September 25’ hingga Februari 26’', ['QS Kembara Fakulti', 'Pencarian Sekretariat PERUBAHAN', 'Ice breaking PERUBAHAN', 'QS Majlis Anugerah Dekan', 'QS Bowling Championship', 'ESKEP25’', 'Ohana Splash Market (IDEAS)', 'QS Bacaan Yasin Perdana']],
+        ['Semester Mac hingga Ogos 26’', ['QS Festival', 'QS Cultural Run', 'QS Fun Fair', 'QS Got Talent', 'QS eSports Tournament', 'QS TikTok Challenge', 'QS Majlis Anugerah Dekan', 'Annual General Meeting', 'QS Watikah Pelantikan CR/ACR', 'QS Bacaan Yasin Perdana']]],
+  biro: [['kerjaya','Kerjaya & Hubungan Majikan','llpllll'],['sukan','Sukan & Kebudayaan','llllllllllll'],['kepimpinan','Kepimpinan','llllllllll'],['komunikasi','Komunikasi & Imej Korporat','ppplllpp'],['kerohanian','Kerohanian & Kebajikan','lllllll'],['keusahawanan','Keusahawanan','pppl'],['publisiti','Publisiti','llllll'],['akademik','Akademik','llll']]
+};
+/* the advisors' gold frame, drawn over their poster (its own frame was taken out of the picture so this one can move) */
+const VFRAME = '<svg class="vfr" viewBox="0 0 400 500" aria-hidden="true" focusable="false"><path class="vl" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="vc" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="vc v2" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><g class="vtl"><image href="img/vip/tl.webp" x=".667" y="4.667" width="90.667" height="90.667"/></g><g class="vbr"><image href="img/vip/br.webp" x="304" y="404.667" width="91" height="90.667"/></g></svg>';
 function render(key) {
   cur = S[key] ? key : '2526';
   const ses = S[cur];
@@ -446,14 +534,20 @@ function render(key) {
   const col = people.filter(p => p.old).map(p => ({ ...p, col: true }));
   if (col.length) groups.push({ dept: COL, items: col });
   list = []; groups.forEach(g => { g.items = g.items.map(p => { list.push(p); return list.length - 1; }); });
-  $('#chips').innerHTML = groups.map(g => `<a href="#${cur}-${slug(g.dept)}">${esc(g.dept)}</a>`).join('');
+  $('#chips').innerHTML = groups.map(g => {
+    const ps = g.items.map(i => list[i]), withFace = ps.filter(p => faceOf(p.img)), shown = withFace.slice(0, 3), more = ps.length - shown.length, n = shown.length + (more > 0 ? 1 : 0);
+    const faces = shown.length ? shown.map((p, k) => { const f = faceOf(p.img); return `<i class="cf" style="--k:${k};--fx:${f[0]};--fy:${f[1]};background-image:url(${p.img})"></i>`; }).join('') + (more > 0 ? `<i class="cf more" style="--k:${shown.length}">+${more}</i>` : '')
+      : `<i class="cf sq" style="background-image:url(${ps[0].img})"></i>`;
+    return `<a class="cast" href="#${cur}-${slug(g.dept)}" draggable="false"><span class="cfs" aria-hidden="true" style="--c:${(n - 1) / 2}">${faces}</span><span class="cn">${esc(g.dept)}</span></a>`;
+  }).join('') + (cur === '2526' ? `<a class="cast" href="#imbas-kembali" draggable="false"><span class="cfs" aria-hidden="true" style="--c:1"><i class="cf pic" style="background-image:url(img/kenangan/sukan-06.webp)"></i><i class="cf pic" style="--k:1;background-image:url(img/kenangan/kepimpinan-02.webp)"></i><i class="cf pic" style="--k:2;background-image:url(img/kenangan/publisiti-01.webp)"></i></span><span class="cn">Imbas kembali</span></a>` : '');
   $('#groups').innerHTML = groups.map(g => `<section class="grp" id="${cur}-${slug(g.dept)}" aria-label="${esc(g.dept)}">
-      <h3 class="split">${esc(g.dept)}<small>${g.dept === 'Carta organisasi' ? 'semua ahli dalam satu poster' : g.items.length + ' orang'}</small></h3>
-      <div class="grid">${g.items.map((i, k) => card(list[i], i, k)).join('')}</div></section>`).join('');
+      <h3 class="split">${esc(g.dept)}<small>${g.dept === 'Poster Pentadbiran' ? 'semua ahli dalam satu poster' : g.items.length + ' orang'}</small></h3>
+      <div class="grid">${g.items.map((i, k) => card(list[i], i, k)).join('')}</div></section>`).join('') + (cur === '2526' ? flashHTML() : '');
   $$('#groups .grp h3').forEach(el => { const n = el.querySelector('small').outerHTML; const t = el.firstChild.textContent; el.setAttribute('aria-label', t); el.innerHTML = split(t) + n; seen.observe(el); });
   visible.clear();
   $$('#groups .card').forEach(c => { seen.observe(c); watch.observe(c); if (fine) tiltOn(c); });
   if (still) $$('.split, .card').forEach(el => el.classList.add('in'));
+  flashInit();
   requestAnimationFrame(onScroll);
 }
 function card(p, i, k) {
@@ -462,9 +556,88 @@ function card(p, i, k) {
     : `${p.name}${p.deg ? ' (Degree)' : ''}, ${p.role}${rank ? ' ' + p.dept : ''}${p.nick ? ', dikenali sebagai ' + p.nick : ''}. Buka poster`;
   const vip = p.dept === 'Penasihat';
   return `<button class="card${vip ? ' vip' : ''}${p.col ? ' col' : ''}${tplOf(p.img) === 'org' ? ' org' : ''}" type="button" data-i="${i}" style="--d:${Math.min(k, 7) * 70}ms" aria-label="${esc(label)}">
-    <span class="tilt">${p.col ? `<span class="old" aria-hidden="true"><img src="${p.old}" alt="" width="400" height="500" loading="lazy" decoding="async"></span>` : ''}<span class="face"><img src="${p.img}" alt="" width="400" height="500" loading="lazy" decoding="async"><span class="sheen"></span>${vip ? '<span class="glint"></span><span class="dust"></span>' : ''}</span>
+    <span class="tilt">${p.col ? `<span class="old" aria-hidden="true"><img src="${p.old}" alt="" width="400" height="500" loading="lazy" decoding="async"></span>` : ''}<span class="face"><img src="${p.img}" alt="" width="400" height="500" loading="lazy" decoding="async"><span class="sheen"></span>${vip ? VFRAME + '<span class="dust"></span>' : ''}</span>
     <span class="plate" aria-hidden="true">${vip ? '<img class="crest-s" src="logo-pub.webp" alt="" width="38" height="39">' : ''}<span class="nm">${split(p.name)}${p.deg ? ' <span class="dg">(Degree)</span>' : ''}</span>${p.col ? `<span class="rl">${COL}</span>${p.was ? `<span class="nk">Sesi 2024, 2025: ${esc(p.was)}</span>` : ''}` : `<span class="rl">${esc(p.role)}${rank ? ` <em>${esc(p.dept)}</em>` : ''}</span>${p.nick ? `<span class="nk">dikenali sebagai ${esc(p.nick)}</span>` : ''}`}</span></span>
   </button>`;
+}
+/* ---------- imbas kembali: one screen plays the session's photos biro by biro; the biros wait below like episodes ---------- */
+const FL = { list: [], at: -1, buf: 0, t0: 0, raf: 0, hold: false, vis: false, io: null, DUR: 4600 };
+const flSrc = (id, j) => `img/kenangan/${id}-${String(j + 1).padStart(2, '0')}.webp`;
+function flashHTML() {
+  const total = FLASH.biro.reduce((n, b) => n + b[2].length, 0);
+  return `<section class="grp flash" id="imbas-kembali" aria-label="Imbas kembali">
+    <h3 class="split">Imbas kembali<small>laporan aktiviti, ${total} gambar</small></h3>
+    <div class="fl-screen" tabindex="0" role="region" aria-roledescription="tayangan gambar" aria-label="Gambar aktiviti Sesi 2025/2026">
+      <figure class="fl-sl"><img class="bg" alt=""><img class="ph" alt=""></figure><figure class="fl-sl"><img class="bg" alt=""><img class="ph" alt=""></figure>
+      <div class="fl-cap" aria-live="polite"><b></b><span></span></div>
+    </div>
+    <div class="fl-eps">${FLASH.biro.map(([id, name, k], b) => `<button class="fl-ep" type="button" data-b="${b}" aria-label="${esc(name)}, ${k.length} gambar"><img src="${flSrc(id, 0)}" alt="" loading="lazy" decoding="async"><span>${esc(name)}</span><i></i></button>`).join('')}</div>
+    <div class="fl-sem">${FLASH.sem.map(([h, xs]) => `<div><h4>${esc(h)}</h4><ol>${xs.map((x, i) => `<li style="--i:${i}">${esc(x)}</li>`).join('')}</ol></div>`).join('')}</div>
+  </section>`;
+}
+function flashInit() {
+  cancelAnimationFrame(FL.raf); FL.raf = 0; if (FL.io) FL.io.disconnect();
+  const root = $('#imbas-kembali'); if (!root) return;
+  FL.list = []; FLASH.biro.forEach(([id, name, k], b) => [...k].forEach((t, j) => FL.list.push({ b, j, n: k.length, name, src: flSrc(id, j), tall: t === 'p' })));
+  FL.root = root; FL.screen = root.querySelector('.fl-screen'); FL.sl = root.querySelectorAll('.fl-sl'); FL.eps = root.querySelectorAll('.fl-ep'); FL.at = -1;
+  FL.cap = root.querySelector('.fl-cap b'); FL.num = root.querySelector('.fl-cap span');
+  seen.observe(root.querySelector('.fl-sem'));
+  FL.io = new IntersectionObserver(es => { FL.vis = es[0].isIntersecting; if (FL.vis && FL.at < 0) flGo(0); flRun(); }, { threshold: .3 });
+  FL.io.observe(FL.screen);
+  FL.eps.forEach(e => e.addEventListener('click', () => flGo(FL.list.findIndex(x => x.b === +e.dataset.b))));
+  const s = FL.screen; let down = null;
+  s.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { FL.hold = true; flRun(); } });
+  s.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { FL.hold = false; FL.t0 = performance.now() - FL.pass; flRun(); } });
+  s.addEventListener('pointerdown', e => { down = { x: e.clientX, t: performance.now() }; });
+  s.addEventListener('pointerup', e => {
+    if (!down) return; const dx = e.clientX - down.x, r = s.getBoundingClientRect(); down = null;
+    if (Math.abs(dx) > 40) flGo(FL.at + (dx < 0 ? 1 : -1));
+    else flGo(FL.at + (e.clientX - r.left < r.width / 3 ? -1 : 1));
+  });
+  s.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); flGo(FL.at + (e.key === 'ArrowRight' ? 1 : -1)); } });
+}
+function flGo(i) {
+  if (!FL.list.length) return;
+  const at = (i + FL.list.length) % FL.list.length, it = FL.list[at], pre = new Image();
+  FL.at = at; FL.pass = 0; FL.t0 = performance.now();
+  pre.src = it.src;
+  imgReady(pre).catch(() => {}).then(() => {
+    if (FL.at !== at) return;
+    const next = FL.sl[FL.buf ^= 1], prev = FL.sl[FL.buf ^ 1];
+    next.querySelectorAll('img').forEach(im => { im.src = it.src; });
+    next.classList.toggle('tall', it.tall);
+    next.style.setProperty('--ox', (30 + Math.random() * 40).toFixed(0) + '%'); next.style.setProperty('--oy', (30 + Math.random() * 40).toFixed(0) + '%');
+    next.classList.remove('on'); void next.offsetWidth; next.classList.add('on'); prev.classList.remove('on');
+    FL.cap.textContent = it.name; FL.num.textContent = `${it.j + 1} / ${it.n}`;
+    FL.t0 = performance.now();
+    const nx = FL.list[(at + 1) % FL.list.length]; new Image().src = nx.src;
+  });
+  FL.eps.forEach((e, b) => { e.classList.toggle('on', b === it.b); e.style.setProperty('--p', b < it.b ? 1 : 0); });
+  const ep = FL.eps[it.b]; if (ep && FL.vis && ep.parentNode.scrollWidth > ep.parentNode.clientWidth + 4) ep.parentNode.scrollTo({ left: ep.offsetLeft - ep.parentNode.clientWidth / 2 + ep.clientWidth / 2, behavior: still ? 'auto' : 'smooth' });
+  flRun();
+}
+/* plays while the screen is in view and the pointer is not resting on it; the active episode's bar shows how far its biro has got */
+function flRun() {
+  const go = FL.vis && !FL.hold && !still && !document.hidden && FL.at >= 0;
+  if (!go) { cancelAnimationFrame(FL.raf); FL.raf = 0; return; }
+  if (FL.raf) return;
+  const step = now => {
+    FL.raf = 0; if (!(FL.vis && !FL.hold && !document.hidden)) return;
+    FL.pass = now - FL.t0; const it = FL.list[FL.at], k = Math.min(1, FL.pass / FL.DUR);
+    if (FL.eps[it.b]) FL.eps[it.b].style.setProperty('--p', ((it.j + k) / it.n).toFixed(4));
+    if (k >= 1) { flGo(FL.at + 1); return; }
+    FL.raf = requestAnimationFrame(step);
+  };
+  FL.raf = requestAnimationFrame(step);
+}
+document.addEventListener('visibilitychange', () => { FL.t0 = performance.now() - (FL.pass || 0); flRun(); });
+/* the cast row can be dragged sideways with the mouse; a drag never counts as a click on a portfolio */
+{
+  const row = $('#chips'); let d = null;
+  row.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; d = { x: e.clientX, l: row.scrollLeft, moved: false }; });
+  addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 5) { d.moved = true; row.classList.add('drag'); } if (d.moved) row.scrollLeft = d.l - dx; });
+  addEventListener('pointerup', () => { if (!d) return; const moved = d.moved; d = null; setTimeout(() => row.classList.remove('drag'), moved ? 0 : 0); });
+  row.addEventListener('click', e => { if (row.classList.contains('drag')) e.preventDefault(); }, true);
 }
 /* desktop: the card follows the pointer; the nameplate floats in front, the two back cards fan out */
 function tiltOn(c) {
@@ -1115,12 +1288,12 @@ function orgFocus(c) {
   }
   glide({ rx: 0, ry: front(V.ry), z: 0 }, 520);
   orgPose(); orgHint();
-  stage.setAttribute('aria-label', `Carta organisasi PERUBAHAN 2024/2025: ${p.n}`);
+  stage.setAttribute('aria-label', `Poster Pentadbiran PERUBAHAN 2024/2025: ${p.n}`);
 }
 function orgUnfocus() {
   if (!orgOn) return;
   orgOn = null; orgPose(); orgHint();
-  stage.setAttribute('aria-label', 'Carta organisasi PERUBAHAN 2024/2025');
+  stage.setAttribute('aria-label', 'Poster Pentadbiran PERUBAHAN 2024/2025');
 }
 function orgStep(d) { const i = ORG_READ.indexOf(orgOn); orgFocus(ORG_READ[(i + d + ORG_READ.length) % ORG_READ.length]); }
 function orgOff() { orgOn = null; ORG.parts.forEach(p => { p.sl = null; p.el = null; }); lb.classList.remove('ofocus'); }
@@ -1162,8 +1335,8 @@ function show(i, dir = 0) {
   if (p.old) $('#lbOld').src = p.old; else $('#lbOld').removeAttribute('src');
   $('#lbHint').textContent = p.old ? 'Balikkan kad untuk melihat poster 2024/2025.' : 'Seret kad untuk memusing dan membalikkannya.';
   orgOff(); lb.classList.toggle('org', tplOf(p.img) === 'org');
-  if (tplOf(p.img) === 'org') { orgHint(); stage.setAttribute('aria-label', 'Carta organisasi PERUBAHAN 2024/2025'); }
-  $('#lbName').textContent = p.name + (p.deg ? ' (Degree)' : ''); $('#lbRole').textContent = p.role === p.dept || p.dept === 'Carta organisasi' ? p.role : `${p.role}, ${p.dept}`;
+  if (tplOf(p.img) === 'org') { orgHint(); stage.setAttribute('aria-label', 'Poster Pentadbiran PERUBAHAN 2024/2025'); }
+  $('#lbName').textContent = p.name + (p.deg ? ' (Degree)' : ''); $('#lbRole').textContent = p.role === p.dept || p.dept === 'Poster Pentadbiran' ? p.role : `${p.role}, ${p.dept}`;
   $('#lbNick').textContent = p.nick ? 'dikenali sebagai ' + p.nick : ''; counter.textContent = `${at + 1} / ${list.length}`;
   if (p.col) { $('#lbRole').textContent = COL; $('#lbNick').textContent = p.was ? 'Sesi 2024, 2025: ' + p.was : ''; }
   $('#lbBackSesi').textContent = S[cur].title.toUpperCase();
