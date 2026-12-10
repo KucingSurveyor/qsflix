@@ -15,7 +15,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createWorld, sfx, emit } from './world.js?v=11';
+import { createWorld, sfx, emit } from './world.js?v=12';
 import { mergeGuide, guideSeen } from './learn.js?v=1';
 
 /* =====================================================================

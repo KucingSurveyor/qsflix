@@ -592,7 +592,7 @@ export function createWorld(C) {
     G.road = { seg, len, tipAt: seg[2].s + seg[2].l * .97 };
     // a gravel track so the road is visible, and the tip heap at the far corner
     const mat = new THREE.MeshLambertMaterial({ color: 0xb8a68a });
-    seg.forEach(q => { if (q.l < .1) return; const m = new THREE.Mesh(new THREE.PlaneGeometry(3, q.l + 3), mat); m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(q.bx - q.ax, q.bz - q.az); m.position.set((q.ax + q.bx) / 2, .015, (q.az + q.bz) / 2); g.add(m); });
+    seg.forEach(q => { if (q.l < .1) return; const m = new THREE.Mesh(new THREE.PlaneGeometry(3, q.l + 3), mat); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.atan2(q.bx - q.ax, q.bz - q.az); m.position.set((q.ax + q.bx) / 2, .015, (q.az + q.bz) / 2); g.add(m); });
     G.tip = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 16), lam(0x6b4a2b)); G.tip.position.set(G.x0 - o + 3, 0, G.z1 + o + 3.5); G.tip.scale.set(.001, .001, .001); g.add(G.tip); G.tipVol = 0;
   }
   function roadAt(d) {
