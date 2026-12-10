@@ -215,6 +215,6 @@ export function startUI() {
     if (S.scen && $('#lvlTitle').textContent !== S.scen.title) syncTitle();
   }, 250);
 
-  /* ---- start: show the level select ---- */
-  openLevels();
+  /* ---- start: a level picked on the home page (?lv=0, ?lv=gen) opens straight away; otherwise show the level select ---- */
+  { const q = new URLSearchParams(location.search).get('lv'); if (q != null && (q === 'gen' ? !!S.cfg.generate : !!S.cfg.scenarios[+q])) pickLevel(q); else openLevels(); }
 }
