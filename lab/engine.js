@@ -379,7 +379,8 @@ function updateLabels() {
   const W = canvas.clientWidth, H = canvas.clientHeight, placed = [];
   const camPos = camera.position, arr = [];
   labels.forEach(L => {
-    if (labelMode === 'off' || (labelMode === 'hover' && L.key !== hoverKey && !(L.piece && 'pc-' + L.piece.id === hoverKey))) { L.el.style.opacity = 0; L.el.style.display = 'none'; return; }
+    if (pvOn ? !L.pv : L.pv) { L.el.style.display = 'none'; return; }   // while something is previewed, only its own dimension tags show
+    if (!L.pv && (labelMode === 'off' || (labelMode === 'hover' && L.key !== hoverKey && !(L.piece && 'pc-' + L.piece.id === hoverKey)))) { L.el.style.opacity = 0; L.el.style.display = 'none'; return; }
     vtmp.copy(L.pos).project(camera);
     if (vtmp.z > 1 || vtmp.z < -1) { L.el.style.display = 'none'; return; }
     arr.push({ L, x: (vtmp.x + 1) / 2 * W, y: (1 - vtmp.y) / 2 * H, d: camPos.distanceTo(L.pos) });
@@ -391,7 +392,7 @@ function updateLabels() {
     if (!o.L.w || labTick % 60 === 0) { o.L.w = el.offsetWidth || 60; o.L.h = el.offsetHeight || 16; }
     const w = o.L.w, h = o.L.h, r = { x0: o.x - w / 2, x1: o.x + w / 2, y0: o.y - h, y1: o.y };
     const hit = placed.some(q => !(r.x1 < q.x0 || r.x0 > q.x1 || r.y1 < q.y0 || r.y0 > q.y1));
-    if (hit && o.L.key !== hoverKey) { el.style.display = 'none'; return; }
+    if (hit && o.L.key !== hoverKey && !o.L.pv) { el.style.display = 'none'; return; }
     placed.push(r); el.style.transform = `translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) translate(-50%,-100%)`;
     const f = Math.max(.35, Math.min(1, 1 - (o.d - dNear) / (dFar - dNear) * .65)); el.style.opacity = f;
     const pc = o.L.piece || (o.L.ent && S.pieces.find(p => p.ent === o.L.ent.id));
@@ -450,7 +451,26 @@ function setHover(p) {
 
 /* preview: tap an item or a piece card and the site shows exactly what it measures */
 let pvMeshes = [], pvOn = null, pvMat = null;
+function pvLabel(pos, html, cls = '') {
+  const el = document.createElement('div'); el.className = 'lab3d dim ' + cls; el.innerHTML = html; labelsEl.appendChild(el);
+  labels.push({ pos, el, key: 'pv', pv: true });
+}
+// write the booked dimensions on the site, on the edges they measure
+function pvDims(p, few) {
+  if (p.ent) { const e = S.ents.get(p.ent); if (e && e.x !== undefined) pvLabel(new THREE.Vector3(e.x, e.top || 2, e.z), `<b>${esc(e.id)}</b>`, 'tagd'); return; }
+  const gl = geomList(p); if (!gl.length) return;
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, yt = -99; gl.forEach(q => { q.pts.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }); yt = Math.max(yt, q.y1 || 0); });
+  const y = Math.max(yt, 0) + .3, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, d = p.dims || [], unit = LIB[p.type].unit, T = tPart(p.t).l;
+  const sq = unit === 'Item' ? 'Item' : `${p.ddt ? '−' : ''}${f2(Math.abs(pieceSq(p)))} ${unit}`;
+  if (few && d.length >= 2 && unit !== 'm' && gl.length === 1) {
+    const ex = x1 - x0, ez = z1 - z0, sw = Math.abs(d[0] - ex) + Math.abs(d[1] - ez) > Math.abs(d[1] - ex) + Math.abs(d[0] - ez), dx = sw ? d[1] : d[0], dz = sw ? d[0] : d[1];
+    pvLabel(new THREE.Vector3(cx, y, z1), `↔ ${f2(dx)}`);
+    pvLabel(new THREE.Vector3(x1, y, cz), `↕ ${f2(dz)}`);
+    pvLabel(new THREE.Vector3(cx, y + .2, cz), `<b>${p.ddt ? 'Ddt. ' : ''}${esc(p.tag)}</b> ${esc(T)}/ ${d.map(f2).join(' × ')} = ${sq}${d[2] ? `<small>${unit === 'm³' ? 'depth / thickness ' + f2(d[2]) : ''}</small>` : ''}`, 'tagd' + (p.ddt ? ' red' : ''));
+  } else pvLabel(new THREE.Vector3(cx, y, cz), `<b>${p.ddt ? 'Ddt. ' : ''}${esc(p.tag)}</b> ${d.length ? esc(T) + '/ ' + d.map(f2).join(' × ') : sq}`, 'tagd' + (p.ddt ? ' red' : ''));
+}
 function clearPreview() {
+  for (let i = labels.length - 1; i >= 0; i--) if (labels[i].pv) { labels[i].el.remove(); labels.splice(i, 1); }
   pvMeshes.forEach(m => scene.remove(m)); pvMeshes = []; pvOn = null;
   const b = $('#pvBar'); if (b) b.hidden = true;
   document.querySelectorAll('.pv-on').forEach(x => x.classList.remove('pv-on'));
@@ -466,6 +486,7 @@ function previewPieces(pids, title, sub, key) {
     const ms = p.proxy && p.proxy.length ? p.proxy : proxies.filter(m => p.ent && m.userData.ent === p.ent);
     ms.forEach(m => { const h = new THREE.Mesh(m.geometry, p.ddt ? pvMat.ddt : pvMat.add); h.renderOrder = 999; scene.add(h); pvMeshes.push(h); });
     geomList(p).forEach(q => { q.pts.forEach(([x, z]) => grow(x, z)); yt = Math.max(yt, q.y1 || 0); });
+    pvDims(p, pids.length <= 3);
     if (p.ent) { const e = S.ents.get(p.ent); if (e && e.x !== undefined) grow(e.x, e.z, 2); }
   });
   const b = $('#pvBar'); if (b) { b.querySelector('b').textContent = title; b.querySelector('small').textContent = sub; b.hidden = false; }

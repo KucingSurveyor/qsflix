@@ -759,3 +759,9 @@ body.boot .slot{animation:qsin .4s both;animation-delay:2.35s}
 .olist .o-t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
 .olist .o-t br{display:none}
 .olist .mv button{width:28px;height:28px;padding:0}
+
+/* ---------- dimension tags written on the site while a card or item is previewed ---------- */
+.lab3d.dim{background:#ffcc4d;color:#1b1400;font:800 12.5px/1.2 var(--mono);border-bottom:0;padding:4px 7px;border-radius:5px;box-shadow:0 3px 10px rgba(0,0,0,.45);opacity:1!important;z-index:2}
+.lab3d.dim.tagd{background:#10151c;color:#fff;box-shadow:inset 0 0 0 2px #ffcc4d,0 3px 10px rgba(0,0,0,.45);font-weight:600}
+.lab3d.dim.tagd b{color:#ffcc4d}.lab3d.dim.tagd.red{box-shadow:inset 0 0 0 2px #ff5a52,0 3px 10px rgba(0,0,0,.45)}.lab3d.dim.tagd.red b{color:#ff8a84}
+.lab3d.dim small{display:block;font:500 10.5px var(--mono);color:#b9c4d0}
