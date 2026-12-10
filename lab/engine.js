@@ -1575,6 +1575,25 @@ export function startLab(cfg) {
     // the picture guide to merging, any time
     const vsg = $('.viewseg'); if (vsg) { const g = document.createElement('button'); g.className = 'bev mg-b'; g.innerHTML = '🎬 How merging works'; g.onclick = () => (sfx('open'), mergeGuide)({ lab: S.lab }); vsg.appendChild(g); }
     const qs = $('.q-sub'); if (qs) { const g = document.createElement('button'); g.className = 'bev'; g.innerHTML = '🎬 Merging'; g.title = 'How merging works (picture guide)'; g.onclick = () => (sfx('open'), mergeGuide)({ lab: S.lab }); qs.appendChild(g); }
+    { // the paper panel's two big tabs and its merge helpers become one slim icon rail on the right edge
+      const side = $('.side'), tabs = $('.side-tabs');
+      if (side && tabs && !$('.srail')) {
+        const rail = document.createElement('nav'); rail.className = 'srail'; rail.setAttribute('aria-label', 'Paper panel');
+        tabs.before(rail); rail.appendChild(tabs);
+        const ic = (el, i, l, t) => { if (!el) return; const keep = el.querySelector('b'); el.innerHTML = `<span class="st-i" aria-hidden="true">${i}</span><span class="st-l">${l}</span>`; if (keep) el.appendChild(keep); el.title = t; el.setAttribute('aria-label', t); };
+        ic(tabs.querySelector('[data-st="paper"]'), '📜', 'Paper', 'Dimension paper');
+        ic(tabs.querySelector('[data-st="cards"]'), '🃏', 'Cards', 'Piece cards');
+        const g = document.createElement('div'); g.className = 'st-grp'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Paper view');
+        const mg = $('.viewseg .mg-b');
+        ic($('#vBefore'), '≡', 'Before', 'Before merging: every line as it was taken off');
+        ic($('#vAfter'), '⇊', 'Merged', 'After merging');
+        ic(mg, '🎬', 'Guide', 'How merging works (picture guide)');
+        [$('#vBefore'), $('#vAfter'), mg].forEach(el => { if (el) g.appendChild(el); });
+        rail.appendChild(g);
+        side.dataset.st = 'paper';
+        tabs.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) side.dataset.st = b.dataset.st; });
+      }
+    }
     $('#projBox .pj-h').insertAdjacentHTML('beforeend', '<button class="bev pj-list" data-pjl aria-label="Show the full list">☰ List</button>');
   }
   // paper interaction

@@ -855,3 +855,35 @@ body.pj-open .pv-bar:not(.open) .pv-why{display:none!important}
   .dockR .rail-t{display:inline-flex!important;align-self:flex-end;align-items:center;gap:6px;padding:7px 11px;font-size:12.5px;background:rgba(20,26,34,.92);border-radius:6px}
   body:not(.rail-open) .dockR .rail{display:none!important}
 }
+/* ---------- paper panel: Paper / Cards tabs and the merge helpers as one slim icon rail on the right edge ---------- */
+.viewseg{display:none!important}
+.srail{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--bg)}
+.srail .side-tabs{flex:1;padding:0;gap:6px;background:none}
+.srail button{appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:var(--slate2);color:var(--muted);border-radius:6px;padding:7px 9px;font:700 12px/1 var(--bdy);box-shadow:none;position:relative;white-space:nowrap;width:auto;margin:0}
+.srail button:hover{color:var(--ink);background:var(--slate3)}
+.srail .side-tabs button{flex:0 0 auto;border-radius:6px;padding:7px 10px}
+.srail .side-tabs button.on{background:var(--slate);color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent)}
+.st-i{font-size:16px;line-height:1}
+.st-grp{display:flex;gap:4px}
+.st-grp button.on{background:var(--slate3);color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
+.st-grp .mg-b{background:#2a3d63;color:#dfe8ff}.st-grp .mg-b:hover{background:#34508a}
+.srail .side-tabs b{margin-left:2px}
+.side[data-st="cards"] .st-grp{display:none}
+@media (max-width:900px){.st-grp .st-l{display:none}.st-grp button{padding:7px 10px}}
+@media (min-width:901px){
+  .lab{grid-template-columns:minmax(0,1fr) minmax(428px,528px)}
+  .side{display:grid;grid-template-columns:minmax(0,1fr) 48px;grid-template-rows:minmax(0,1fr) auto}
+  .side>.scroll{grid-column:1;grid-row:1}
+  .side>.actbar{grid-column:1;grid-row:2}
+  .side>.srail{grid-column:2;grid-row:1 / span 2;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;padding:8px 4px;border-left:1px solid var(--lo);box-shadow:inset 1px 0 0 var(--hi);overflow-y:auto;scrollbar-width:none}
+  .srail::-webkit-scrollbar{display:none}
+  .srail .side-tabs{flex:0 0 auto;flex-direction:column;gap:6px}
+  .srail button,.srail .side-tabs button{flex-direction:column;gap:4px;padding:9px 1px 7px;width:100%}
+  .st-i{font-size:19px}
+  .st-l{font:700 9px/1 var(--mono);letter-spacing:0}
+  .srail .side-tabs button.on{box-shadow:inset 3px 0 0 var(--accent)}
+  .st-grp{flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--hi)}
+  .st-grp button.on{box-shadow:inset 3px 0 0 var(--gold)}
+  .srail .side-tabs b{position:absolute;top:2px;right:2px;margin:0;padding:1px 4px;font-size:9px}
+}
+@media (min-width:901px) and (max-width:1440px){.lab{grid-template-columns:minmax(0,1fr) minmax(388px,448px)}}
