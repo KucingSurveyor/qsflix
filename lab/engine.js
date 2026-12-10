@@ -1516,6 +1516,14 @@ export function startLab(cfg) {
       const b = e.target.closest('[data-tp]'); if (b) { const p = pieceById(b.dataset.tp); if (p) { flyTo(p); setHover(p); setTimeout(() => setHover(null), 2500); } }
     }); new MutationObserver(syncQ).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     [railEl, db].forEach(e => { if (e) dR.appendChild(e); });
+    { // the view menu stays folded behind one small button until it is wanted (big screens); remembered on this device
+      const rt = document.createElement('button'); rt.className = 'ico rail-t'; rt.id = 'railT';
+      const sync = () => { const o = document.body.classList.contains('rail-open'); rt.innerHTML = o ? '✕ Close' : '👁 View ▾'; rt.title = o ? 'Hide the view menu' : 'View menu: mood, plan view, fit, labels, X-ray, section, layout plan, walk'; rt.setAttribute('aria-expanded', String(o)); };
+      let o = false; try { o = localStorage.getItem('qsflix-rail') === '1'; } catch (e) {}
+      document.body.classList.toggle('rail-open', o); sync();
+      rt.addEventListener('click', () => { const v = document.body.classList.toggle('rail-open'); try { localStorage.setItem('qsflix-rail', v ? '1' : '0'); } catch (e) {} sync(); });
+      dR.prepend(rt);
+    }
     const lt = document.createElement('div'); lt.className = 'ltabs'; lt.innerHTML = '<button data-lt="task" class="on" title="Your task and tools">📋 Task</button><button data-lt="why" title="Explanation of the card you clicked">💡 Explain</button><button data-lt="map" title="Layout plan">🗺 Plan</button>';
     lt.addEventListener('click', e => { const b = e.target.closest('[data-lt]'); if (!b) return; if (b.dataset.lt === 'map') { showMap(true); setLT('map'); } else { if (document.body.dataset.lt === 'map') showMap(false); setLT(b.dataset.lt); } });
     const hint = document.createElement('div'); hint.className = 'lt-hint'; hint.innerHTML = '<b>💡 Nothing picked yet.</b><p>Click a <b>piece card</b>, or 👁 on a line of the dimension paper. This panel then shows where its numbers come from on the drawing, what is added and what is deducted. Related cards light up: <span class="b">blue = Add</span>, <span class="r">red = Ddt.</span></p>';
