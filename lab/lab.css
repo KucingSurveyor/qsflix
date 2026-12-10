@@ -570,3 +570,18 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-beh
 #projList em i{display:block;font:500 10px var(--mono);color:var(--muted);font-style:normal}
 @media (max-width:900px){.pv-back{display:inline-flex!important}.pv-bar{top:auto;bottom:calc(var(--trayH, 52px) + 150px);width:calc(100% - 16px)}.pv-t{flex:1}}
 @media (max-width:600px){.projbox{top:8px;left:8px;width:calc(100% - 16px);max-height:calc(100% - 140px)}.quest:not(.open) .pj-b{display:flex}}
+
+/* ---------- project list folds to a strip of chips so the site stays visible; merge guide button ---------- */
+.pj-h>span{flex:1}
+.pj-h [data-pjx]{order:2;margin-left:6px}
+.pj-list{display:none!important;width:auto!important;padding:0 10px!important;font-size:12px}
+.projbox.mini .pj-list{display:inline-flex!important}
+.projbox.mini{max-height:none;padding:8px}
+.projbox.mini .pj-t,.projbox.mini .pj-k{display:none}
+.projbox.mini #projList{flex-direction:row;overflow-x:auto;gap:6px;margin-top:8px;scrollbar-width:none}
+.projbox.mini #projList::-webkit-scrollbar{display:none}
+.projbox.mini #projList button{flex:0 0 auto;max-width:190px;padding:6px 9px}
+.projbox.mini #projList small{display:none}
+.projbox.mini #projList em{font-size:12.5px}
+.mg-b{background:#2a3d63;box-shadow:inset 2px 2px 0 #4a64a0,inset -2px -2px 0 #111b30;font-weight:700}
+.mg-b:hover{background:#34508a}

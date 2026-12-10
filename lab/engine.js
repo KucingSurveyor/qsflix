@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createWorld, sfx, emit } from './world.js?v=6';
+import { mergeGuide, guideSeen } from './learn.js?v=1';
 
 /* =====================================================================
    0. MEASUREMENT LIBRARY
@@ -495,7 +496,7 @@ function viewProject() {
     const R = LIB[it.type], n = it.lids.reduce((a, id) => a + lineById(id).pids.length, 0);
     return `<button data-pi="${it.id}"><span><b>${esc(R.heading)}</b><small>${esc(descOf(repPiece(it))).slice(0, 90)}</small></span><em>${R.unit === 'Item' ? 'Item' : f2(Math.abs(itemTotal(it)))}<i>${R.unit === 'Item' ? '' : R.unit} · ${n}</i></em></button>`;
   }).join('');
-  box.hidden = false;
+  box.hidden = false; box.classList.remove('mini');
   setTimeout(() => fitCamera(), 40);
   if (!S.sandbox) W.celebrate();
 }
@@ -677,7 +678,14 @@ function dimsHtml(l) { return l.dims.map(d => `<span>${f2(d)}</span>`).join('');
 function mergeCoach() {
   if (document.body.classList.contains('exam') || S.phase !== 'dig') return;
   const by = new Map(); S.items.forEach(it => { const a = by.get(it.key) || []; a.push(it); by.set(it.key, a); });
-  const pair = [...by.values()].find(a => a.length > 1); if (!pair) return;
+  const pair = [...by.values()].find(a => a.length > 1);
+  const showPair = () => {
+    const pt = document.querySelector('.mtabs button[data-tab="paper"]'); if (pt && pt.offsetParent) pt.click();
+    if (!pair) return;
+    setTimeout(() => [lineById(pair[0].lids[0]), lineById(pair[1].lids[0])].forEach(l => { const el = l && document.querySelector(`.ln[data-l="${l.id}"]`); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('coach'); setTimeout(() => el.classList.remove('coach'), 4500); } }), 120);
+  };
+  if (!guideSeen()) { mergeGuide({ lab: S.lab, onTry: showPair }); return; }   // first time: the picture story
+  if (!pair) return;
   const la = lineById(pair[0].lids[0]), lb = lineById(pair[1].lids[0]), p = repPiece(pair[0]), R = LIB[p.type], same = lineSig(la) === lineSig(lb);
   const row = (l, cls = '') => `<div class="mc-ln ${cls}"><span class="mc-a">${partsHtml(l)}</span><span class="mc-b">${l.dims.map(f2).join(' × ')}</span></div>`;
   const res = same ? `<div class="mc-ln mc-res"><span class="mc-a">${fracLabel(lineV(la) + lineV(lb))}/</span><span class="mc-b">${la.dims.map(f2).join(' × ')}</span></div>` : `<div class="mc-res2">${row(la)}${row(lb)}</div>`;
@@ -1288,10 +1296,14 @@ export function startLab(cfg) {
     st.insertAdjacentHTML('beforeend', `<div class="pv-bar" id="pvBar" hidden><span class="pv-dot"></span><span class="pv-t"><b></b><small></small></span><button class="bev pv-back" data-pvx="paper">📜 Paper</button><button class="bev" data-pvx="x" aria-label="Clear highlight">✕</button></div>
       <div class="projbox" id="projBox" hidden><div class="pj-h"><span>🏗 Finished project</span><button class="bev" data-pjx aria-label="Close">✕</button></div><p class="pj-t"></p><p class="pj-k">Tap an item to see exactly what it measures. <i class="a"></i> measured <i class="d"></i> deducted</p><div id="projList"></div></div>`);
     $('#pvBar').addEventListener('click', e => { const b = e.target.closest('[data-pvx]'); if (!b) return; clearPreview(); if (b.dataset.pvx === 'paper') { const t = $('.mtabs button[data-tab="paper"]'); if (t) t.click(); } });
-    $('#projBox').addEventListener('click', e => { if (e.target.closest('[data-pjx]')) { $('#projBox').hidden = true; clearPreview(); fitCamera(); return; } const r = e.target.closest('[data-pi]'); if (r) previewItem(S.items.find(i => i.id === r.dataset.pi)); });
+    $('#projBox').addEventListener('click', e => { if (e.target.closest('[data-pjx]')) { $('#projBox').hidden = true; clearPreview(); fitCamera(); return; } if (e.target.closest('[data-pjl]')) { $('#projBox').classList.remove('mini'); return; } const r = e.target.closest('[data-pi]'); if (r) { previewItem(S.items.find(i => i.id === r.dataset.pi)); if (matchMedia('(max-width:900px)').matches) { $('#projBox').classList.add('mini'); r.scrollIntoView({ inline: 'center', block: 'nearest' }); } } });
     const qb = document.createElement('button'); qb.className = 'bev pj-b'; qb.hidden = true; qb.textContent = '🏗 View finished project'; $('#nextB').after(qb);
     const vs2 = $('.viewseg'); if (vs2) { const pb = document.createElement('button'); pb.className = 'bev pj-b pj-top'; pb.hidden = true; pb.textContent = '🏗 View finished project'; vs2.before(pb); }
     document.querySelectorAll('.pj-b').forEach(b => b.addEventListener('click', viewProject));
+    // the picture guide to merging, any time
+    const vsg = $('.viewseg'); if (vsg) { const g = document.createElement('button'); g.className = 'bev mg-b'; g.innerHTML = '🎬 How merging works'; g.onclick = () => mergeGuide({ lab: S.lab }); vsg.appendChild(g); }
+    const qs = $('.q-sub'); if (qs) { const g = document.createElement('button'); g.className = 'bev'; g.innerHTML = '🎬 Merging'; g.title = 'How merging works (picture guide)'; g.onclick = () => mergeGuide({ lab: S.lab }); qs.appendChild(g); }
+    $('#projBox .pj-h').insertAdjacentHTML('beforeend', '<button class="bev pj-list" data-pjl aria-label="Show the full list">☰ List</button>');
   }
   // paper interaction
   const paper = $('#paper');
