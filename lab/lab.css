@@ -709,3 +709,15 @@ body.pj-open .pv-bar{bottom:16px}
   .stats.big .stat{padding:8px 13px;font-size:15px}
   .pop-set{border-radius:12px}
 }
+
+/* ---------- paper colours: general black, Ddt. red, Add blue; big black headings with the tool icon ---------- */
+.item .hdg{display:flex;align-items:center;gap:7px;font:900 14.5px/1.2 var(--dsp);color:#111;text-decoration:underline;text-underline-offset:3px;letter-spacing:.01em;margin-bottom:3px}
+.hdg-i{flex:0 0 auto;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:#1b2330;color:var(--tc);box-shadow:inset 0 0 0 2px var(--tc)}
+.hdg-i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ln{color:#111}
+.ln .a,.ln .c{color:inherit}
+.ln.ddt,.ln.ddt .a,.ln.ddt .c{color:#c62828}
+.ln.add,.ln.add .a,.ln.add .c{color:#1c4fd6}
+.ln .sg{font-weight:800}
+#todoList .sg{font-style:normal;font:800 9.5px/1 var(--mono);padding:2px 4px;border-radius:3px;margin-right:5px;vertical-align:1px;color:#fff}
+#todoList .sg.ddt{background:#c62828}#todoList .sg.add{background:#1c4fd6}

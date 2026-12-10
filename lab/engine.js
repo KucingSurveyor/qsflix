@@ -745,9 +745,15 @@ function lineHtml(l, it, mode) {
     c = `<input data-sq="${l.id}" inputmode="decimal" aria-label="Squaring for ${esc(LIB[it.type].heading)} ${esc(tags)}" value="${val}" class="${l.ok ? 'ok' : ''}" ${l.ok ? 'readonly' : ''} placeholder="?">`;
   }
   const notes = ps.map(p => p.wnote).filter(Boolean);
-  const d = `<span class="w">${l.ddt ? '<b>Ddt.</b> ' : ''}(${esc(tags)}</span>${!l.waste && notes.length && ps.length === 1 ? `<span class="w">${esc(notes[0])}</span>` : ''}${ps.length > 1 && !l.waste ? `<span class="w">${l.parts.map(q => q.l + '/').join(' + ')} = ${fracLabel(r2(lineV(l)))}/</span>` : ''}`;
-  return `<div class="ln${S.sel.has(l.id) ? ' sel' : ''}${l.ddt ? ' ddt' : ''}${l.fresh ? ' flash' : ''}" data-l="${l.id}" tabindex="0" role="button" aria-pressed="${S.sel.has(l.id)}">
+  const add = !l.ddt && it.lids && it.lids.indexOf(l.id) > 0;      // a further plus line under the same description
+  const d = `<span class="w">${l.ddt ? '<b class="sg">Ddt.</b> ' : add ? '<b class="sg">Add</b> ' : ''}(${esc(tags)}</span>${!l.waste && notes.length && ps.length === 1 ? `<span class="w">${esc(notes[0])}</span>` : ''}${ps.length > 1 && !l.waste ? `<span class="w">${l.parts.map(q => q.l + '/').join(' + ')} = ${fracLabel(r2(lineV(l)))}/</span>` : ''}`;
+  return `<div class="ln${S.sel.has(l.id) ? ' sel' : ''}${l.ddt ? ' ddt' : add ? ' add' : ''}${l.fresh ? ' flash' : ''}" data-l="${l.id}" tabindex="0" role="button" aria-pressed="${S.sel.has(l.id)}">
     <div class="a">${isItem ? '' : partsHtml(l)}</div><div class="bcol">${dimsHtml(l)}</div><div class="c">${c}</div><div class="d">${d}</div></div>${wasteHtml(l)}`;
+}
+// heading: big, black, with the icon and colour of the tool that does the work
+function hdgHtml(type) {
+  const t = toolFor(type), R = LIB[type];
+  return `<div class="hdg"><span class="hdg-i" style="--tc:${t ? t.col : '#888'}">${t && IC[t.id] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[t.id]}</svg>` : '■'}</span>${esc(R.heading)}</div>`;
 }
 function itemHtml(it, prev, mode) {
   const p = repPiece(it), R = LIB[it.type];
@@ -758,7 +764,7 @@ function itemHtml(it, prev, mode) {
     const fa = a.filter(s => s.k).length, fb = b.filter(s => s.k).length;
     if (diff.length === 1 && fa === fb) txt = `Ditto ${esc(diff[0].s.replace(/^, /, ''))} ditto`;
   }
-  const head = !prev || prev.type !== it.type ? `<div class="hdg">${esc(R.heading)}</div>` : '';
+  const head = !prev || prev.type !== it.type ? hdgHtml(it.type) : '';
   const lines = it.lids.map(id => lineHtml(lineById(id), it, mode)).join('');
   const multi = it.lids.length > 1 || it.lids.some(id => lineById(id).pids.length > 1);
   const chks = it.lids.map(lineById).filter(l => l.pids.length > 1).map(l => { const c = lineCheck(l); return `<div class="chk ${c.ok ? 'ok' : 'no'}">${c.ok ? '✓' : '✗'} ${l.pids.length} pieces: Σ ${f2(c.sumP)}${l.waste && l.waste.adj.length ? ' + girth adjustment' : ''} = merged ${f2(Math.abs(c.got))} ${R.unit}</div>`; }).join('');
@@ -776,8 +782,8 @@ function renderPaper() {
     S.takenOrder.forEach((pid, n) => {
       const p = pieceById(pid), R = LIB[p.type], prevP = n ? pieceById(S.takenOrder[n - 1]) : null;
       const fake = { id: 'b' + pid, pids: [pid], parts: [tPart(p.t)], dims: p.dims.map(r2), ddt: !!p.ddt, waste: null };
-      h += `<div class="item"><div class="desc">${!prevP || prevP.type !== p.type ? `<div class="hdg">${esc(R.heading)}</div>` : ''}<div class="txt">${esc(descOf(p))}</div></div>
-        <div class="ln" data-b="${pid}"><div class="a">${esc(tPart(p.t).l)}/</div><div class="bcol">${dimsHtml(fake)}</div><div class="c">${R.unit === 'Item' ? 'Item' : f2(Math.abs(pieceSq(p)))}</div><div class="d"><span class="w">${p.ddt ? '<b>Ddt.</b> ' : ''}(${esc(p.tag)}</span></div></div></div>`;
+      h += `<div class="item"><div class="desc">${!prevP || prevP.type !== p.type ? hdgHtml(p.type) : ''}<div class="txt">${esc(descOf(p))}</div></div>
+        <div class="ln${p.ddt ? ' ddt' : ''}" data-b="${pid}"><div class="a">${esc(tPart(p.t).l)}/</div><div class="bcol">${dimsHtml(fake)}</div><div class="c">${R.unit === 'Item' ? 'Item' : f2(Math.abs(pieceSq(p)))}</div><div class="d"><span class="w">${p.ddt ? '<b class="sg">Ddt.</b> ' : ''}(${esc(p.tag)}</span></div></div></div>`;
     });
   } else {
     S.items.forEach((it, i) => { h += itemHtml(it, S.items[i - 1], mode); });
@@ -1029,7 +1035,7 @@ function renderTodo() {
   let h = '', last = '', minOrd = vis.length ? Math.min(...vis.map(p => LIB[p.type].order)) : 0;
   vis.slice().sort((a, b) => LIB[a.type].order - LIB[b.type].order).forEach(p => {
     if (p.type !== last) { h += `<li class="grp">${esc(LIB[p.type].heading)}</li>`; last = p.type; }
-    h += `<li class="${LIB[p.type].order === minOrd ? 'next' : ''}"><button data-tp="${p.id}" style="--tc:${(toolFor(p.type) || {}).col || 'transparent'}"><span class="tg">${esc(p.tag)}</span>${p.ddt ? 'Ddt. ' : ''}${esc(p.label || '')}</button></li>`;
+    h += `<li class="${LIB[p.type].order === minOrd ? 'next' : ''}"><button data-tp="${p.id}" style="--tc:${(toolFor(p.type) || {}).col || 'transparent'}"><span class="tg">${p.ddt ? '<i class="sg ddt">− Ddt.</i>' : S.pieces.find(q => q.type === p.type) !== p ? '<i class="sg add">+ Add</i>' : ''}${esc(p.tag)}</span>${esc(p.label || '')}</button></li>`;
   });
   ul.innerHTML = h || '<li style="padding:8px;font-size:12px;color:var(--muted)">Everything is taken off.</li>';
 }

@@ -10,11 +10,14 @@ const Q = Math.PI / 2, q = { v: Q, l: '¼/2π' };
 const yb = (y0, h) => [y0, y0 + h];
 // trench boxes (plan) -------------------------------------------------
 const T15 = [-0.3375, 0.6755, 4.6625, 8.3375];                 // 1½B, 3675 long × 1013 wide
+// Drawn boxes run right into every corner so the trench is one continuous dig on the site.
+// The booked lengths stay on the centre line (each corner counted once), so a drawn run can be
+// a little longer than its dimension: that is the centre-line method, not an error.
 const R1B = {
-  W1: [[-0.3375, 0.5625, 0, 4.6625], [-0.3375, 0.5625, 8.3375, 18]],
-  N1: [[0, 11.2, -0.3375, 0.5625]], E1: [[13.8375, 14.7375, 3.2, 18]],
+  W1: [[-0.3375, 0.5625, -0.3375, 4.6625], [-0.3375, 0.5625, 8.3375, 18.3375]],
+  N1: [[0, 11.2, -0.3375, 0.5625]], E1: [[13.8375, 14.7375, 3.2, 18.3375]],
   S1: [[0, 4.7, 17.4375, 18.3375]], S2: [[9.7, 14.4, 17.4375, 18.3375]],
-  I1: [[4.1375, 5.0375, 12.8, 18]], I2: [[9.3625, 10.2625, 12.8, 18]], R1: [[4.7, 9.7, 12.2375, 13.1375]],
+  I1: [[4.1375, 5.0375, 12.2375, 18.3375]], I2: [[9.3625, 10.2625, 12.2375, 18.3375]], R1: [[4.7, 9.7, 12.2375, 13.1375]],
 };
 const HALF = [10.25, 14.05, 11.625, 12.375];
 const PROJ = [[6.9375, 8.0625, 0.5625, 0.675], [0.5625, 0.675, 10.4375, 11.5625]];
@@ -43,7 +46,7 @@ const pieces = [
   // ③ excavate trench from reduced level, max depth n.e 2.00 m (m³)
   { tag: '1½B', type: 'trench', f: tf, dims: [3.68, 1.01, 1.70], wnote: 'L 3000 + 2/337.5 = 3675; depth 1500+300+50 − 100 − 50 = 1700', label: '1½B wall (Section B-B)', geom: { box: T15, y0: yTB, y1: yRL } },
   ...Object.entries({ W1: [14.33, '18000 less 1½B 3675'], N1: [11.20, '14400 less c.o.p 3200'], E1: [14.80, '18000 less c.o.p 3200'], S1: [4.70, 'south, left of court'], S2: [4.70, 'south, right of court'], I1: [5.20, 'court return (inset)'], I2: [5.20, 'court return (inset)'], R1: [5.00, 'court back wall'] })
-    .map(([k, [L, n]]) => ({ tag: '1B ' + k, type: 'trench', f: tf, dims: [L, 0.90, 1.70], girth: 'wb1-1B', wnote: n, label: '1B wall run ' + k, geom: { parts: R1B[k].map(b => ({ box: b, y0: yTB, y1: yRL })) } })),
+    .map(([k, [L, n]]) => ({ tag: '1B ' + k, type: 'trench', f: tf, dims: [L, 0.90, 1.70], girth: 'wb1-1B', wnote: n + ' · centre-line length: each corner is counted once, so the dig on site reaches into the corner', label: '1B wall run ' + k, geom: { parts: R1B[k].map(b => ({ box: b, y0: yTB, y1: yRL })) } })),
   { tag: '½B', type: 'trench', f: tf, dims: [3.80, 0.75, 1.18], wnote: 'L 4700 − 2/½/225 − 2/337.5 = 3800; depth 900+225+50 = 1175', label: '½B wall (Section A-A)', geom: { box: HALF, y0: yTBh, y1: yRL } },
   { tag: 'Projection', type: 'trench', f: tf, t: 2, dims: [1.13, 0.11, 1.70], wnote: '450 + 2/337.5 = 1125; 1013 − 900 = 113', label: '2 nr piers', geom: { parts: PROJ.map(b => ({ box: b, y0: yTB, y1: yRL })) } },
   { tag: 'C.O.P', type: 'trench', f: tc, t: q, dims: [3.20, 0.90, 1.70], wnote: 'quarter circle, radius 3200 as in the notes', label: 'curved corner trench', geom: ARC(yTB, yRL) },
