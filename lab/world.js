@@ -270,7 +270,7 @@ export function createWorld(C) {
     // spoil heap: dug soil and broken rock land here first, then the lorry carts it away load by load
     G.spoil = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 18), lam(0x7a5a3a)); G.spoil.position.set(x1 + 7.6, 0, centre.z - 3.2); G.spoil.scale.set(.001, .001, .001); g.add(G.spoil);
     { const b = new THREE.Mesh(blobGeo(), blobMat()); b.scale.set(2.6, 1, 2.6); b.position.set(x1 + 7.6, .03, centre.z - 3.2); g.add(b); }
-    G.spoilVol = 0;
+    G.spoilVol = 0; makeRoad(g);
     if (S.lab === 'wb') { G.mixer = mixer(); G.mixer.g.position.set(x1 + 3.4, 0, centre.z + 5); g.add(G.mixer.g); }
     G.pump = pump(); g.add(G.pump);
     [G.truck.g, G.mixer && G.mixer.g].filter(Boolean).forEach(o => { const b = new THREE.Mesh(blobGeo(), blobMat()); b.scale.set(1.6, 1, 3); b.position.y = .03; o.add(b); });
@@ -401,7 +401,7 @@ export function createWorld(C) {
   const MOOD_ICON = { day: '☀️', golden: '🌅', night: '🌙', rain: '🌧' };
   let mood = 'golden'; try { const m = localStorage.getItem('qsflix-lab-mood'); if (MOODS.includes(m)) mood = m; } catch (e) { /* private */ }
   const LAMPS = [];                                    // point lights live on the scene and survive site changes
-  let skies = null, fire = null, rain = null, ambT = 0, boardT = 0;
+  let skies = null, fire = null, rain = null, ambT = 0, boardT = 0, autoMood = false, autoT = 0, ambOn = true;
   function skyTex(stops, stars) {
     const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'); if (!g) return T.sky;
     const gr = g.createLinearGradient(0, 0, 0, 256); stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, 64, 256);
@@ -491,6 +491,8 @@ export function createWorld(C) {
     if (mood === 'night' && LAMPS.length) LAMPS[0].intensity = 80 * (.93 + .07 * Math.sin(now / 90) * Math.sin(now / 37));   // a gentle flicker
     boardT -= dt;
     if (boardT <= 0 && G.boards) { boardT = PHONE() ? .14 : .09; const ph = (now / 1000 * 1.1) % 1; G.boards.forEach(b => { if (b.anim) b.draw(null, null, (ph + b.ph0) % 1); }); }
+    if (autoMood) { autoT += dt; if (autoT > 40) { autoT = 0; const nx = { golden: 'night', night: 'day', day: 'golden', rain: 'day' }[mood]; mood = nx; applyMood(); } }
+    if (!ambOn) ambT = 1;
     ambT -= dt; if (ambT <= 0) { ambT = .8 + Math.random() * 1.6; if (mood === 'night' && Math.random() < .7) sfx('cricket'); if (mood === 'day' && Math.random() < .25) sfx('bird'); if (mood === 'golden' && Math.random() < .12) sfx('bird'); }
   }
   function scenery(g, rnd) {
@@ -502,6 +504,7 @@ export function createWorld(C) {
     while (k < n && guard++ < 800) {
       const a = rnd() * TAU, r = R0 + 6 + rnd() * 18, x = G.cx + Math.cos(a) * r, z = G.cz + Math.sin(a) * r;
       if (x > G.x1 && x < G.x1 + 9 && Math.abs(z - G.cz) < 12) continue;            // keep the truck bay clear
+      { const dx = Math.max(G.x0 - x, 0, x - G.x1), dz = Math.max(G.z0 - z, 0, z - G.z1), dd = Math.max(dx, dz); if (dd > 8 && dd < 15) continue; }   // and the haul road
       const h = .8 + rnd() * .7, cs = 1.4 + rnd() * 1.3;
       tr.setMatrixAt(k, m4.compose(p.set(x, 1.2 * h, z), q.identity(), s.set(h, h, h)));
       sh.setMatrixAt(k, m4.compose(p.set(x + .35, .03, z + .3), q.identity(), s.set(cs * 1.15, 1, cs * 1.15)));
@@ -581,6 +584,23 @@ export function createWorld(C) {
       e.arm.position.y = e.kind === 'break' ? Math.sin(performance.now() / 16) * .04 * k : 0;
     }
   }
+  // the haul road: a lap around the site outside the fence, with the tip at the far corner
+  function makeRoad(g) {
+    const o = 11, h = G.truck.home, pts = [[h.x, h.z], [G.x1 + o, h.z + 5], [G.x1 + o, G.z1 + o], [G.x0 - o, G.z1 + o], [G.x0 - o, G.z0 - o], [G.x1 + o, G.z0 - o], [G.x1 + o, h.z - 7], [h.x, h.z - 7], [h.x, h.z]];
+    const seg = []; let len = 0;
+    for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], l = Math.hypot(bx - ax, bz - az); seg.push({ ax, az, bx, bz, l, s: len }); len += l; }
+    G.road = { seg, len, tipAt: seg[2].s + seg[2].l * .97 };
+    // a gravel track so the road is visible, and the tip heap at the far corner
+    const mat = new THREE.MeshLambertMaterial({ color: 0xb8a68a });
+    seg.forEach(q => { if (q.l < .1) return; const m = new THREE.Mesh(new THREE.PlaneGeometry(3, q.l + 3), mat); m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(q.bx - q.ax, q.bz - q.az); m.position.set((q.ax + q.bx) / 2, .015, (q.az + q.bz) / 2); g.add(m); });
+    G.tip = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 16), lam(0x6b4a2b)); G.tip.position.set(G.x0 - o + 3, 0, G.z1 + o + 3.5); G.tip.scale.set(.001, .001, .001); g.add(G.tip); G.tipVol = 0;
+  }
+  function roadAt(d) {
+    const R = G.road; d = Math.max(0, Math.min(R.len, d));
+    const q = R.seg.find(q => d <= q.s + q.l) || R.seg[R.seg.length - 1], k = q.l ? (d - q.s) / q.l : 0;
+    return { x: q.ax + (q.bx - q.ax) * k, z: q.az + (q.bz - q.az) * k };
+  }
+  function growTip() { if (!G.tip) return; G.tipVol += 4; const s = Math.max(.8, Math.cbrt(G.tipVol) * .9); tween({ dur: 500, ease: E.back, update: k => { const q = .001 + s * k; G.tip.scale.set(q, q * .55, q); G.tip.position.y = q * .27; } }); burst(G.tip.position.clone().setY(.4), 'dirt', 10, { r: 1.5 }); sfx('thud'); }
   function spoilTop() { return G && G.spoil ? G.spoil.position.clone().setY(Math.max(.6, G.spoil.scale.y) + .3) : truckBed(); }
   function spoilScale() { const s = G.spoilVol > 0 ? Math.max(.5, Math.cbrt(G.spoilVol) * .75) : .001; return s; }
   function addSpoil(v) {
@@ -599,16 +619,26 @@ export function createWorld(C) {
       if (Math.random() < dt * 6) { const a = G.spoil.position.clone().setY(G.spoil.scale.y * .6 + .2); burst(a, 'dirt', 3, { up: 2.2, spread: .6 }); }
       const take = Math.min(G.spoilVol, dt * sp * 6); G.spoilVol -= take; t.fill = Math.min(1, t.fill + take / 12);
       t.load.scale.y = Math.max(.001, t.fill); const q = spoilScale(); G.spoil.scale.set(q, q * .6, q); G.spoil.position.y = q * .3;
-      if (t.fill >= .99 || (G.spoilVol <= .05 && t.t > .8)) { t.state = 'go'; t.t = 0; sfx('horn'); later(250, () => sfx('engine')); }
+      if (t.fill >= .99 || (G.spoilVol <= .05 && t.t > .8)) { t.state = 'go'; t.t = 0; t.d = 0; t.tipped = false; sfx('horn'); later(250, () => sfx('engine')); }
       return;
     }
-    if (t.state !== 'go' && t.state !== 'back') return;
-    t.t += dt * sp; const k = Math.min(1, t.t / 2.6), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-    t.g.position.z = t.home.z + (t.state === 'go' ? e : 1 - e) * 38;
-    t.g.position.y = Math.abs(Math.sin(t.t * 18)) * .04;                       // a little bounce on the track
-    (t.wheels || []).forEach(w => { w.rotation.x += dt * sp * 9 * (t.state === 'go' ? 1 : -1); });
-    if (t.state === 'go' && Math.random() < dt * 10) burst(t.g.position.clone().add(new THREE.Vector3(0, .3, -3)), 'dust', 2, { up: .8, spread: .8 });
-    if (k >= 1) { if (t.state === 'go') { t.state = 'back'; t.t = 0; t.fill = 0; t.load.scale.y = .001; } else { t.state = 'park'; t.g.position.y = 0; } }
+    if (t.state === 'tip') {                                                   // at the tip: raise the bed, dump, lower it
+      t.t += dt * sp; const k = Math.min(1, t.t / 1.6), a = Math.sin(k * Math.PI) * .75;
+      if (t.bed) t.bed.rotation.x = -a;
+      if (k > .3 && t.fill > 0) { t.fill = Math.max(0, t.fill - dt * sp * 1.2); t.load.scale.y = Math.max(.001, t.fill); if (Math.random() < dt * 14) burst(t.g.localToWorld(new THREE.Vector3(0, .6, -2.6)), 'dirt', 3, { up: 1, spread: .8 }); }
+      if (k >= 1) { if (t.bed) t.bed.rotation.x = 0; t.state = 'go'; t.t = 0; growTip(); }
+      return;
+    }
+    if (t.state !== 'go') return;
+    const R = G.road; if (!R) { t.state = 'park'; return; }
+    t.d = (t.d || 0) + dt * sp * 12;                                          // metres along the road
+    if (!t.tipped && t.d >= R.tipAt) { t.d = R.tipAt; t.tipped = true; t.state = 'tip'; t.t = 0; sfx('swoosh'); return; }
+    const P = roadAt(t.d), Q = roadAt(t.d + 1.5);
+    t.g.position.set(P.x, Math.abs(Math.sin(t.d * 2.2)) * .05, P.z);            // a little bounce on the track
+    const want = Math.atan2(Q.x - P.x, Q.z - P.z); t.g.rotation.y = angTo(t.g.rotation.y, want, Math.min(1, dt * 6));
+    (t.wheels || []).forEach(w => { w.rotation.x += dt * sp * 9; });
+    if (Math.random() < dt * 8) burst(t.g.localToWorld(new THREE.Vector3(0, .3, -2.8)), 'dust', 2, { up: .8, spread: .8 });
+    if (t.d >= R.len) { t.state = 'park'; t.d = 0; t.tipped = false; t.g.position.copy(t.home); t.g.rotation.y = 0; }
   }
   function truckBed() {
     const t = G && G.truck; if (!t) return new THREE.Vector3(G ? G.cx - G.size * 1.4 : 0, 0, G ? G.cz : 0);
@@ -863,7 +893,9 @@ export function createWorld(C) {
 
   /* ---------- walk mode ---------- */
   const walk = { on: false, yaw: 0, pitch: -.1, keys: {}, pos: new THREE.Vector3(), look: null, step: 0 };
+  const TOUCH = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || matchMedia('(pointer:coarse)').matches;
   function setWalk(on) {
+    if (on && TOUCH()) { C.toast('Walk mode needs a keyboard and mouse. Open QSflix on a laptop or desktop computer to walk the site.'); sfx('bad'); return; }
     if (walk.on === on || !G) return; walk.on = on; controls.enabled = !on;
     const b = document.getElementById('walkB'); if (b) b.classList.toggle('on', on);
     const h = document.getElementById('walkHint'); if (h) h.hidden = !on;
@@ -909,8 +941,24 @@ export function createWorld(C) {
       b.addEventListener('click', () => { setMuted(!muted); sync(); sfx('tool'); }); sync();
       hud.insertBefore(b, document.getElementById('helpB'));
     }
+    if (hud && !document.getElementById('fsB') && !TOUCH() && document.fullscreenEnabled) {
+      const f = document.createElement('button'); f.className = 'ico'; f.id = 'fsB'; f.title = 'Full screen'; f.setAttribute('aria-label', 'Full screen'); f.textContent = '⛶';
+      f.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); });
+      document.addEventListener('fullscreenchange', () => { f.classList.toggle('on', !!document.fullscreenElement); f.title = document.fullscreenElement ? 'Leave full screen' : 'Full screen'; });
+      hud.insertBefore(f, document.getElementById('helpB'));
+    }
     const rail = document.querySelector('.rail');
-    if (rail && !document.getElementById('moodB')) { const b = document.createElement('button'); b.className = 'ico'; b.id = 'moodB'; b.addEventListener('click', () => setMood()); rail.insertBefore(b, rail.firstChild); }
+    if (rail && !document.getElementById('moodB')) { const b = document.createElement('button'); b.className = 'ico'; b.id = 'moodB'; rail.insertBefore(b, rail.firstChild);
+      // a small menu: pick a mood, or let the day turn on its own
+      const pop = document.createElement('div'); pop.className = 'mood-pop'; pop.hidden = true;
+      pop.innerHTML = MOODS.map(m => `<button data-m="${m}">${MOOD_ICON[m]} ${m[0].toUpperCase() + m.slice(1)}</button>`).join('') + '<button data-m="auto">🔁 Day cycle</button><label><input type="checkbox" id="ambChk" checked> Nature sounds</label>';
+      document.body.appendChild(pop);
+      b.addEventListener('click', e => { e.stopPropagation(); if (!pop.hidden) { pop.hidden = true; return; } const r = b.getBoundingClientRect(); pop.style.top = r.top + 'px'; pop.style.left = Math.max(8, r.left - 178) + 'px'; pop.hidden = false; syncPop(); });
+      pop.addEventListener('click', e => { const o = e.target.closest('[data-m]'); if (!o) return; if (o.dataset.m === 'auto') { autoMood = !autoMood; autoT = 0; } else { autoMood = false; setMood(o.dataset.m); } syncPop(); });
+      pop.querySelector('#ambChk').addEventListener('change', e => { ambOn = e.target.checked; });
+      document.addEventListener('click', e => { if (!pop.contains(e.target) && e.target !== b) pop.hidden = true; });
+      const syncPop = () => pop.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === 'auto' ? autoMood : (!autoMood && x.dataset.m === mood)));
+    }
     if (rail && !document.getElementById('walkB')) { const b = document.createElement('button'); b.className = 'ico'; b.id = 'walkB'; b.title = 'Walk around the site (V)'; b.textContent = 'Walk (V)'; b.addEventListener('click', () => setWalk(!walk.on)); rail.appendChild(b); }
     const sec = document.getElementById('secB');
     if (sec && !document.getElementById('cutR')) {
@@ -919,7 +967,12 @@ export function createWorld(C) {
       sec.after(w); w.querySelector('input').addEventListener('input', e => setCut(+e.target.value));
     }
     const st = document.querySelector('.stagecol');
-    if (st && !document.getElementById('walkHint')) { const h = document.createElement('div'); h.className = 'walkhint'; h.id = 'walkHint'; h.hidden = true; h.innerHTML = '<b>Walk mode</b> W A S D to move · drag to look · Shift to run · Esc to leave'; st.appendChild(h); }
+    if (st && !document.getElementById('walkHint')) { const h = document.createElement('div'); h.className = 'walkhint'; h.id = 'walkHint'; h.hidden = true; h.innerHTML = `<b>🚶 Walk mode</b>
+      <div class="wk"><div class="wk-keys"><span></span><kbd>W</kbd><span></span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><small>move</small></div>
+      <div class="wk"><span class="wk-mouse">🖱</span><small>drag to look</small></div>
+      <div class="wk"><kbd class="w">Shift</kbd><small>run</small></div>
+      <div class="wk"><kbd>↑</kbd><kbd>↓</kbd><small>also move</small></div>
+      <div class="wk"><kbd class="w">Esc</kbd><small>leave</small></div>`; st.appendChild(h); }
   }
 
   /* ---------- every frame ---------- */

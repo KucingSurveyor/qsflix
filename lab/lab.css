@@ -654,3 +654,58 @@ body.q-hide .qtog{left:0;border-radius:0 6px 6px 0;padding:10px 12px;background:
   .detbox{position:absolute;left:8px;width:min(230px,58%);bottom:calc(var(--trayH, 52px) + 150px);padding:8px}
   .det-d{display:none}
 }
+
+/* ---------- layout plan window, hover label ---------- */
+.planmap.big{position:fixed!important;inset:64px 7% 5% 7%!important;width:auto!important;height:auto!important;z-index:60!important;padding:12px;box-shadow:inset 0 0 0 2px var(--gold),0 0 0 200vmax rgba(5,8,12,.72),0 30px 60px rgba(0,0,0,.6)}
+.planmap.big .pm-h{font-size:13px}.planmap.big .pm-h button{width:30px;height:30px;font-size:16px}
+.planmap.big .pm-k{font-size:12.5px}
+.pm-tip{position:fixed;z-index:70;pointer-events:none;max-width:230px;background:#0f141b;color:var(--ink);padding:7px 9px;border-radius:6px;font-size:12px;line-height:1.35;box-shadow:inset 0 0 0 1.5px var(--gold),0 10px 24px rgba(0,0,0,.5)}
+.pm-tip b{color:var(--gold)}.pm-tip small{display:block;font:500 11px var(--mono);color:var(--muted);margin-top:2px}
+.pm-p:hover polygon,.pm-p:hover circle{fill-opacity:.8}
+@media (max-width:900px){.planmap.big{inset:56px 8px 8px 8px!important}}
+.dockR{scrollbar-width:none}.dockR::-webkit-scrollbar{display:none}
+@media (min-width:901px){.dockR .planmap:not(.big){flex:0 0 auto;height:250px;min-height:0}.dockR .rail .ico{padding:6px 10px}}
+
+/* ---------- finished project: clear the screen so the site and the highlight are easy to see ---------- */
+.pj-h [data-pjx]{width:auto!important;padding:0 10px!important;font-size:12px}
+body.pj-open .dock,body.pj-open .hotbar,body.pj-open .tray,body.pj-open .qtog,body.pj-open .detbox,body.pj-open .rail,body.pj-open .planmap:not(.big),body.pj-open .quest,body.pj-open .condbox,body.pj-open .legend,body.pj-open .toolcard{display:none!important}
+body.pj-open .pv-bar{bottom:16px}
+@media (min-width:901px){
+  body.pj-open .projbox{width:300px;top:10px;bottom:10px;max-height:none;padding:8px}
+  body.pj-open #projList small{display:none}
+  body.pj-open #projList button{padding:6px 9px}
+  body.pj-open .pv-bar{left:calc(50% + 150px)}
+}
+
+/* ---------- walk mode controls card, mood menu ---------- */
+.walkhint{display:flex;align-items:center;gap:16px;border-radius:14px;padding:9px 16px;white-space:nowrap;background:#10151c;box-shadow:inset 0 0 0 1.5px var(--gold),0 10px 24px rgba(0,0,0,.45)}
+.walkhint>b{color:var(--gold);font:800 13px var(--dsp)}
+.wk{display:flex;flex-direction:column;align-items:center;gap:3px}
+.wk small{font:600 10px/1 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.wk-keys{display:grid;grid-template-columns:repeat(3,22px);gap:2px}
+.walkhint kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:4px;background:#e8edf3;color:#10151c;font:800 11px var(--mono);box-shadow:0 2px 0 #7d8896}
+.walkhint kbd.w{padding:0 8px}
+.wk-mouse{font-size:22px;line-height:1}
+.mood-pop{position:fixed;z-index:50;width:170px;display:flex;flex-direction:column;gap:4px;padding:6px;background:#1a2029;border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--hi),0 16px 36px rgba(0,0,0,.55)}
+.mood-pop button{border:0;border-radius:7px;background:var(--slate2);color:var(--ink);font:600 13px var(--bdy);padding:8px 10px;text-align:left;cursor:pointer}
+.mood-pop button:hover{background:var(--slate3)}.mood-pop button.on{background:var(--gold);color:#241a00}
+.mood-pop label{font-size:12px;color:var(--muted);padding:4px 6px;display:flex;gap:6px;align-items:center}
+
+/* ---------- computer top bar: one slim row, glossy "liquid" pills, fully opaque; phones keep the standard bar ---------- */
+@media (min-width:901px){
+  .hud{padding:5px 12px;gap:8px;background:linear-gradient(#2a3442 0%,#1b222c 48%,#141a22 52%,#171d26 100%);border-bottom:0;border-radius:0 0 16px 16px;box-shadow:inset 0 1px 0 #55657a,0 6px 16px rgba(0,0,0,.45)}
+  .logo{font-size:18px}
+  .lvl{flex:0 1 330px;max-width:330px;padding:3px 26px 3px 6px;border-radius:999px;background:linear-gradient(#2e3948,#1c232d);box-shadow:inset 0 1px 0 #5b6b80,inset 0 -1px 0 #0a0d12}
+  .lvl-k{border-radius:999px;font-size:9px;padding:5px 8px}
+  .lvl-t{font-size:13.5px}.lvl small{font-size:10.5px}
+  .hud-r{order:2;gap:5px}
+  .hud .ico,.hud .menu-b{width:32px;height:32px;border-radius:999px;font-size:15px;background:linear-gradient(#3a4657,#222a35);box-shadow:inset 0 1px 0 #6a7b92,inset 0 -2px 0 #0d1117,0 2px 4px rgba(0,0,0,.35)}
+  .hud .menu-b{width:auto;padding:0 13px;font-size:13px}
+  .hud .ico:hover,.hud .menu-b:hover{background:linear-gradient(#485669,#2b3441)}
+  .hud .ico.on{background:linear-gradient(#ffe08a,#f0b530);color:#241a00}
+  .stats{order:3;margin-left:auto;gap:5px;cursor:pointer;flex-wrap:nowrap}
+  .stat{padding:5px 10px;font-size:12.5px;background:linear-gradient(#2e3948,#1c232d);box-shadow:inset 0 1px 0 #5b6b80,inset 0 -1px 0 #0a0d12;transition:padding .15s,font-size .15s}
+  .stats:not(.big) .stat em{display:none}
+  .stats.big .stat{padding:8px 13px;font-size:15px}
+  .pop-set{border-radius:12px}
+}

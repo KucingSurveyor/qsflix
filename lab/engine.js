@@ -15,7 +15,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createWorld, sfx, emit } from './world.js?v=10';
+import { createWorld, sfx, emit } from './world.js?v=11';
 import { mergeGuide, guideSeen } from './learn.js?v=1';
 
 /* =====================================================================
@@ -266,7 +266,7 @@ function initScene() {
 
 function clearScene() {
   for (let i = scene.children.length - 1; i >= 0; i--) { const o = scene.children[i]; if (!o.isLight) scene.remove(o); }
-  pvMeshes = []; pvOn = null; { const b = document.getElementById('pvBar'); if (b) b.hidden = true; const pj = document.getElementById('projBox'); if (pj) pj.hidden = true; }
+  pvMeshes = []; pvOn = null; { const b = document.getElementById('pvBar'); if (b) b.hidden = true; const pj = document.getElementById('projBox'); if (pj) pj.hidden = true; document.body.classList.remove('pj-open'); }
   proxies.length = 0; labels.length = 0; labelsEl.innerHTML = ''; heapMeshes = {}; heapVol = {}; bushData = [];
 }
 
@@ -496,7 +496,7 @@ function viewProject() {
     const R = LIB[it.type], n = it.lids.reduce((a, id) => a + lineById(id).pids.length, 0);
     return `<button data-pi="${it.id}"><span><b>${esc(R.heading)}</b><small>${esc(descOf(repPiece(it))).slice(0, 90)}</small></span><em>${R.unit === 'Item' ? 'Item' : f2(Math.abs(itemTotal(it)))}<i>${R.unit === 'Item' ? '' : R.unit} · ${n}</i></em></button>`;
   }).join('');
-  box.hidden = false; box.classList.remove('mini');
+  box.hidden = false; box.classList.remove('mini'); document.body.classList.add('pj-open');
   setTimeout(() => fitCamera(), 40);
   if (!S.sandbox) W.celebrate();
 }
@@ -1357,9 +1357,22 @@ export function startLab(cfg) {
     [railEl, db, pm].forEach(e => { if (e) dR.appendChild(e); });
     new ResizeObserver(() => stage.style.setProperty('--hbH', hb.offsetHeight + 'px')).observe(hb);
   }
+  // enlarge = a proper window on top of everything (moved to <body> so nothing can sit over it); Esc closes it
+  const setBig = v => { const tp = document.querySelector('.pm-tip'); if (tp) tp.hidden = true; pm.classList.toggle('big', v); (v ? document.body : (document.querySelector('.dockR') || stage)).appendChild(pm); pm.querySelector('.pm-z').textContent = v ? '⤡' : '⤢'; };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pm.classList.contains('big')) setBig(false); });
+  // hover (or touch) a shape: a label says what it is, and the piece lights up on the site
+  const tip = document.createElement('div'); tip.className = 'pm-tip'; tip.hidden = true; document.body.appendChild(tip);
+  pm.addEventListener('pointermove', e => {
+    const g = e.target.closest('[data-tp]'), p = g && pieceById(g.dataset.tp);
+    if (!p) { tip.hidden = true; if (pm._hv) { pm._hv = null; setHover(null); } return; }
+    if (pm._hv !== p) { pm._hv = p; setHover(p); const R = LIB[p.type]; tip.innerHTML = `<b>${p.ddt ? 'Ddt. ' : ''}${esc(p.tag)}</b> · ${esc(R.heading)}<small>${p.dims && p.dims.length ? esc(tPart(p.t).l) + '/ ' + p.dims.map(f2).join(' × ') + ' · ' : ''}${R.unit}${p.taken ? ' · ✓ taken off' : ''}</small>`; }
+    tip.hidden = false; tip.style.left = Math.min(innerWidth - 240, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 16) + 'px';
+  });
+  pm.addEventListener('pointerleave', () => { tip.hidden = true; pm._hv = null; setHover(null); });
+  { const st = $('.stats'); if (st) { st.title = 'Click to show bigger'; st.addEventListener('click', () => st.classList.toggle('big')); } }
   pm.addEventListener('click', e => {
-    if (e.target.closest('.pm-x')) { showMap(false); return; }
-    if (e.target.closest('.pm-z')) { pm.classList.toggle('big'); return; }
+    if (e.target.closest('.pm-x')) { setBig(false); showMap(false); return; }
+    if (e.target.closest('.pm-z')) { setBig(!pm.classList.contains('big')); return; }
     const g = e.target.closest('[data-tp]'); if (!g) return; const p = pieceById(g.dataset.tp); if (!p) return;
     flyTo(p); if (!p.taken && S.phase === 'dig') takeOff(p);
   });
@@ -1380,9 +1393,9 @@ export function startLab(cfg) {
   {
     const st = $('.stagecol');
     st.insertAdjacentHTML('beforeend', `<div class="pv-bar" id="pvBar" hidden><span class="pv-dot"></span><span class="pv-t"><b></b><small></small></span><button class="bev pv-back" data-pvx="paper">📜 Paper</button><button class="bev" data-pvx="x" aria-label="Clear highlight">✕</button></div>
-      <div class="projbox" id="projBox" hidden><div class="pj-h"><span>🏗 Finished project</span><button class="bev" data-pjx aria-label="Close">✕</button></div><p class="pj-t"></p><p class="pj-k">Tap an item to see exactly what it measures. <i class="a"></i> measured <i class="d"></i> deducted</p><div id="projList"></div></div>`);
+      <div class="projbox" id="projBox" hidden><div class="pj-h"><span>🏗 Finished project</span><button class="bev" data-pjx aria-label="Back to the game">← Back</button></div><p class="pj-t"></p><p class="pj-k">Tap an item to see exactly what it measures. <i class="a"></i> measured <i class="d"></i> deducted</p><div id="projList"></div></div>`);
     $('#pvBar').addEventListener('click', e => { const b = e.target.closest('[data-pvx]'); if (!b) return; clearPreview(); if (b.dataset.pvx === 'paper') { const t = $('.mtabs button[data-tab="paper"]'); if (t) t.click(); } });
-    $('#projBox').addEventListener('click', e => { if (e.target.closest('[data-pjx]')) { $('#projBox').hidden = true; clearPreview(); fitCamera(); return; } if (e.target.closest('[data-pjl]')) { $('#projBox').classList.remove('mini'); return; } const r = e.target.closest('[data-pi]'); if (r) { previewItem(S.items.find(i => i.id === r.dataset.pi)); if (matchMedia('(max-width:900px)').matches) { $('#projBox').classList.add('mini'); r.scrollIntoView({ inline: 'center', block: 'nearest' }); } } });
+    $('#projBox').addEventListener('click', e => { if (e.target.closest('[data-pjx]')) { document.body.classList.remove('pj-open'); $('#projBox').hidden = true; clearPreview(); fitCamera(); return; } if (e.target.closest('[data-pjl]')) { $('#projBox').classList.remove('mini'); return; } const r = e.target.closest('[data-pi]'); if (r) { previewItem(S.items.find(i => i.id === r.dataset.pi)); if (matchMedia('(max-width:900px)').matches) { $('#projBox').classList.add('mini'); r.scrollIntoView({ inline: 'center', block: 'nearest' }); } } });
     const qb = document.createElement('button'); qb.className = 'bev pj-b'; qb.hidden = true; qb.textContent = '🏗 View finished project'; $('#nextB').after(qb);
     const vs2 = $('.viewseg'); if (vs2) { const pb = document.createElement('button'); pb.className = 'bev pj-b pj-top'; pb.hidden = true; pb.textContent = '🏗 View finished project'; vs2.before(pb); }
     document.querySelectorAll('.pj-b').forEach(b => b.addEventListener('click', viewProject));
