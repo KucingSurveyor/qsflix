@@ -494,7 +494,7 @@ function viewProject() {
   box.querySelector('.pj-t').textContent = sc.title;
   $('#projList').innerHTML = S.items.map(it => {
     const R = LIB[it.type], n = it.lids.reduce((a, id) => a + lineById(id).pids.length, 0);
-    return `<button data-pi="${it.id}"><span><b>${esc(R.heading)}</b><small>${esc(descOf(repPiece(it))).slice(0, 90)}</small></span><em>${R.unit === 'Item' ? 'Item' : f2(Math.abs(itemTotal(it)))}<i>${R.unit === 'Item' ? '' : R.unit} · ${n}</i></em></button>`;
+    return `<button data-pi="${it.id}" title="${esc(R.heading)} · ${esc(descOf(repPiece(it))).slice(0, 120)}">${icoHtml(it.type)}<span class="pj-n"><b>${esc(R.heading)}</b><small>${esc(descOf(repPiece(it))).slice(0, 90)}</small></span><em>${R.unit === 'Item' ? 'Item' : f2(Math.abs(itemTotal(it)))}<i>${R.unit === 'Item' ? '' : R.unit} · ${n}</i></em></button>`;
   }).join('');
   box.hidden = false; box.classList.remove('mini'); document.body.classList.add('pj-open');
   setTimeout(() => fitCamera(), 40);
@@ -751,10 +751,11 @@ function lineHtml(l, it, mode) {
     <div class="a">${isItem ? '' : partsHtml(l)}</div><div class="bcol">${dimsHtml(l)}</div><div class="c">${c}</div><div class="d">${d}</div></div>${wasteHtml(l)}`;
 }
 // heading: big, black, with the icon and colour of the tool that does the work
-function hdgHtml(type) {
-  const t = toolFor(type), R = LIB[type];
-  return `<div class="hdg"><span class="hdg-i" style="--tc:${t ? t.col : '#888'}">${t && IC[t.id] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[t.id]}</svg>` : '■'}</span>${esc(R.heading)}</div>`;
+function icoHtml(type) {
+  const t = toolFor(type);
+  return `<span class="hdg-i" style="--tc:${t ? t.col : '#888'}">${t && IC[t.id] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[t.id]}</svg>` : '■'}</span>`;
 }
+function hdgHtml(type) { return `<div class="hdg">${icoHtml(type)}<span>${esc(LIB[type].heading)}</span></div>`; }
 function itemHtml(it, prev, mode) {
   const p = repPiece(it), R = LIB[it.type];
   let txt = esc(descOf(p));
@@ -949,7 +950,7 @@ function startOrder() {
 }
 function renderOrder(marks) {
   const rp = $('#rpanel'); rp.hidden = false;
-  rp.innerHTML = `<ol class="olist">${orderIds.map((id, n) => { const it = S.items.find(i => i.id === id); return `<li class="${marks ? (marks[n] ? 'good' : 'bad') : ''}" data-o="${id}"><span class="n">${n + 1}</span><span><b>${esc(LIB[it.type].heading)}</b> · ${esc(LIB[it.type].unit)}<br><small>${esc(descOf(repPiece(it)).slice(0, 90))}</small></span><span class="mv"><button data-up="${id}" aria-label="Move up">↑</button><button data-dn="${id}" aria-label="Move down">↓</button></span></li>`; }).join('')}</ol>`;
+  rp.innerHTML = `<ol class="olist">${orderIds.map((id, n) => { const it = S.items.find(i => i.id === id); return `<li class="${marks ? (marks[n] ? 'good' : 'bad') : ''}" data-o="${id}" title="${esc(descOf(repPiece(it)))}"><span class="n">${n + 1}</span>${icoHtml(it.type)}<span class="o-t"><b>${esc(LIB[it.type].heading)}</b> · ${esc(LIB[it.type].unit)}<br><small>${esc(descOf(repPiece(it)).slice(0, 90))}</small></span><span class="mv"><button data-up="${id}" aria-label="Move up">↑</button><button data-dn="${id}" aria-label="Move down">↓</button></span></li>`; }).join('')}</ol>`;
 }
 function checkOrder() {
   const corr = canonical(S.items).map(i => i.id), marks = orderIds.map((id, n) => id === corr[n]), right = marks.filter(Boolean).length;
@@ -1272,7 +1273,19 @@ function loadScenario(sc) {
 /* =====================================================================
    START
    ===================================================================== */
+/* loading screen: a little ASCII cloud, then the lab fades in */
+const CLOUD = ['        .--~~--.\n     .-(        )-.\n    (    QSflix    )\n     `-(________)-\'\n', ["      '  .  '  .", "      .  '  .  '", "       '  '  .  ."]];
+function loader() {
+  if (document.getElementById('qsLoad')) return;
+  const d = document.createElement('div'); d.id = 'qsLoad'; d.innerHTML = '<pre aria-hidden="true"></pre><p>Loading the site…</p>';
+  document.body.appendChild(d); document.body.classList.add('boot'); setTimeout(() => document.body.classList.remove('boot'), 3400);
+  const pre = d.querySelector('pre'); let n = 0;
+  const tick = () => { const k = n % 12, pad = ' '.repeat(Math.abs(3 - (n % 6))); pre.textContent = CLOUD[0].split('\n').map(l => pad + l).join('\n') + pad + CLOUD[1][n % 3] + '\n\n   [' + '#'.repeat(k + 1) + '.'.repeat(11 - k) + ']'; n++; };
+  tick(); const iv = setInterval(tick, 110);
+  setTimeout(() => { d.classList.add('out'); document.body.classList.add('ready'); setTimeout(() => { clearInterval(iv); d.remove(); }, 700); }, 1500);
+}
 export function startLab(cfg) {
+  loader();
   S.cfg = cfg; S.lab = cfg.lab; S.opts.count = cfg.lab === 'sc';
   S.sandbox = /[?&]mode=sandbox\b/.test(location.search);
   if (S.sandbox) { Object.assign(S.opts, { count: false, sort: false, method: false }); document.body.classList.add('sandbox'); }

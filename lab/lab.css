@@ -721,3 +721,41 @@ body.pj-open .pv-bar{bottom:16px}
 .ln .sg{font-weight:800}
 #todoList .sg{font-style:normal;font:800 9.5px/1 var(--mono);padding:2px 4px;border-radius:3px;margin-right:5px;vertical-align:1px;color:#fff}
 #todoList .sg.ddt{background:#c62828}#todoList .sg.add{background:#1c4fd6}
+
+/* ---------- loading: ASCII cloud, then everything fades in one after another (pure CSS, so nothing can stay hidden) ---------- */
+#qsLoad{position:fixed;inset:0;z-index:300;background:#0f141b;display:grid;place-content:center;justify-items:center;gap:10px;transition:opacity .65s}
+#qsLoad.out{opacity:0;pointer-events:none}
+#qsLoad pre{margin:0;font:700 clamp(11px,2.6vw,18px)/1.25 var(--mono);color:#8cc4ff;text-shadow:0 0 14px rgba(90,162,255,.6);white-space:pre;min-width:26ch}
+#qsLoad p{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+@keyframes qsin{from{opacity:0}to{opacity:1}}
+body.boot .hud>*,body.boot .mtabs,body.boot .side,body.boot .hotbar,body.boot .tray,body.boot .qtog,body.boot .dockL>*,body.boot .dockR>*,body.boot .quest,body.boot .rail{animation:qsin .55s both;animation-delay:1.55s}
+body.boot .hud>*:nth-child(2){animation-delay:1.65s}body.boot .hud>*:nth-child(4){animation-delay:1.75s}body.boot .hud>*:nth-child(5){animation-delay:1.85s}
+body.boot .dockL>*:nth-child(1),body.boot .quest{animation-delay:1.9s}body.boot .dockL>*:nth-child(n+2){animation-delay:2.05s}
+body.boot .dockR>*,body.boot .rail{animation-delay:2.15s}body.boot .hotbar{animation-delay:2.3s}body.boot .tray{animation-delay:2.4s}body.boot .side{animation-delay:2s}
+body.boot .rail .ico{animation:qsin .4s both;animation-delay:calc(2.2s + var(--i,0) * .06s)}
+body.boot .rail .ico:nth-child(2){--i:1}body.boot .rail .ico:nth-child(3){--i:2}body.boot .rail .ico:nth-child(4){--i:3}body.boot .rail .ico:nth-child(5){--i:4}body.boot .rail .ico:nth-child(6){--i:5}body.boot .rail .ico:nth-child(7){--i:6}body.boot .rail .ico:nth-child(8){--i:7}
+body.boot .slot{animation:qsin .4s both;animation-delay:2.35s}
+
+/* ---------- finished project: icon rail on computers; order list rows compact with icons ---------- */
+#projList .hdg-i{width:26px;height:26px}
+#projList .pj-n{flex:1;min-width:0}
+@media (min-width:901px){
+  body.pj-open .projbox{width:96px;padding:6px;scrollbar-width:none}
+  body.pj-open .projbox::-webkit-scrollbar{display:none}
+  body.pj-open .pj-h{flex-direction:column;gap:6px;font-size:0}
+  body.pj-open .pj-h>span{font-size:0}
+  body.pj-open .pj-h>span::before{content:"🏗";font-size:22px}
+  body.pj-open .pj-h [data-pjx]{order:0;margin:0;width:100%!important;font-size:11px}
+  body.pj-open .pj-t,body.pj-open .pj-k,body.pj-open #projList .pj-n{display:none}
+  body.pj-open #projList button{flex-direction:column;gap:4px;padding:7px 4px}
+  body.pj-open #projList em{font-size:12.5px;text-align:center}
+  body.pj-open #projList em i{font-size:9px}
+  body.pj-open .pv-bar{left:calc(50% + 48px)}
+}
+.olist li{align-items:center}
+.olist .hdg-i{width:26px;height:26px}
+.olist .o-t{flex:1;min-width:0}
+.olist .o-t b{font-size:13px}
+.olist .o-t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.olist .o-t br{display:none}
+.olist .mv button{width:28px;height:28px;padding:0}
