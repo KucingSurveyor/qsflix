@@ -681,7 +681,7 @@ export function createWorld(C) {
   /* ---------- voids: what has been dug (deductions put ground back) ---------- */
   function shapesOf(p) {
     const g = p.geom; if (!g) return [];
-    return (g.parts || [g]).map(s => {
+    return (g.parts || [g]).filter(s => !s.need || s.need.every(t => S.pieces.some(q => q.type === p.type && q.tag === t && q.taken))).map(s => {
       if (s.box) return { k: 0, y0: s.y0, b: s.box.slice(), c: [0, 0] };
       if (s.arc) { const [cx, cz, ri, ro, a0, a1] = s.arc; return { k: 1, y0: s.y0, b: [cx, cz, ri, ro], c: a1 >= a0 ? [a0, a1] : [a1, a0] }; }
       if (s.bell) { const [cx, cz, r, a0, a1] = s.bell; return { k: 2, y0: s.y0, b: [cx, cz, r, 0], c: [a0, a1] }; }
@@ -764,6 +764,7 @@ export function createWorld(C) {
       .then(() => { m.visible = false; if (done) done(); });
   }
   function dig(p) {
+    S.pieces.forEach(q => { if (q.geom && q.geom.parts && q.geom.parts.some(s => s.need)) q._gl = null; });   // corner squares open when the second run is dug
     gl(p).forEach(q => G.g.add(new THREE.Mesh(C.prism(q.pts, q.y0, 0), M.hole)));
     syncVoids();
     const c = C.centroidOf(p); goDig(c); sfx('dig'); shake(p.type === 'trench' ? .08 : .05);

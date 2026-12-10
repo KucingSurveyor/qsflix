@@ -15,7 +15,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createWorld, sfx, emit } from './world.js?v=12';
+import { createWorld, sfx, emit } from './world.js?v=13';
 import { mergeGuide, guideSeen } from './learn.js?v=1';
 
 /* =====================================================================
@@ -227,6 +227,7 @@ function geomList(p) {
   const g = p.geom; if (!g) return [];
   const out = [];
   const one = s => {
+    if (s.need && !s.need.every(t => S.pieces.some(q => q.type === p.type && q.tag === t && q.taken))) return;   // a corner square: only once both runs that meet there are dug
     if (s.box) { const [x0, x1, z0, z1] = s.box; out.push({ pts: [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y0: s.y0, y1: s.y1 }); }
     else if (s.poly) out.push({ pts: s.poly, y0: s.y0, y1: s.y1 });
     else if (s.arc) { const [cx, cz, rIn, rOut, a0, a1] = s.arc; out.push({ pts: arcPts(cx, cz, rIn, rOut, a0, a1), y0: s.y0, y1: s.y1 }); }

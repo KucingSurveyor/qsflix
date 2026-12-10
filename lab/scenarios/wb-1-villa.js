@@ -2,7 +2,7 @@
    From the DQS101 WBLFF notes: plan 14400 × 18000, 3200 radius corner, Sections A-A / B-B,
    taking-off list and query list. Numbers follow the worked dimension sheets.
    Plan coordinates: x right, z down the drawing (z = 0 is the top wall). OGL y = 0. */
-import { sides } from './geo.js';
+import { sides, outlineBoards } from './geo.js?v=2';
 const TS = .10, RL = .05;                         // topsoil 100 mm, reduce level 50 mm (150 hardcore − 100 topsoil)
 const yRL = -(TS + RL);                          // reduced level −0.15
 const yTB = yRL - 1.70, yTBh = yRL - 1.18;       // trench bottoms: 1B/1½B 1.70 deep, ½B 1.18 deep
@@ -10,24 +10,27 @@ const Q = Math.PI / 2, q = { v: Q, l: '¼/2π' };
 const yb = (y0, h) => [y0, y0 + h];
 // trench boxes (plan) -------------------------------------------------
 const T15 = [-0.3375, 0.6755, 4.6625, 8.3375];                 // 1½B, 3675 long × 1013 wide
-// Drawn boxes run right into every corner so the trench is one continuous dig on the site.
-// The booked lengths stay on the centre line (each corner counted once), so a drawn run can be
-// a little longer than its dimension: that is the centre-line method, not an error.
+// Each run is drawn between the corners; the corner squares (CN) are dug only when both runs that meet
+// there have been dug, so a single dug run ends clean and square, and the finished trench is one continuous dig.
+// The booked lengths stay on the centre line (each corner counted once): that is the centre-line method.
 const R1B = {
-  W1: [[-0.3375, 0.5625, -0.3375, 4.6625], [-0.3375, 0.5625, 8.3375, 18.3375]],
-  N1: [[0, 11.2, -0.3375, 0.5625]], E1: [[13.8375, 14.7375, 3.2, 18.3375]],
-  S1: [[0, 4.7, 17.4375, 18.3375]], S2: [[9.7, 14.4, 17.4375, 18.3375]],
-  I1: [[4.1375, 5.0375, 12.2375, 18.3375]], I2: [[9.3625, 10.2625, 12.2375, 18.3375]], R1: [[4.7, 9.7, 12.2375, 13.1375]],
+  W1: [[-0.3375, 0.5625, 0.5625, 4.6625], [-0.3375, 0.5625, 8.3375, 17.4375]],
+  N1: [[0.5625, 11.2, -0.3375, 0.5625]], E1: [[13.8375, 14.7375, 3.2, 17.4375]],
+  S1: [[0.5625, 4.1375, 17.4375, 18.3375]], S2: [[10.2625, 13.8375, 17.4375, 18.3375]],
+  I1: [[4.1375, 5.0375, 13.1375, 17.4375]], I2: [[9.3625, 10.2625, 13.1375, 17.4375]], R1: [[5.0375, 9.3625, 12.2375, 13.1375]],
 };
-// formwork faces follow the true wall lines (not the corner-filled dig boxes above)
-const R1F = {
-  W1: [[-0.3375, 0.5625, 0, 4.6625], [-0.3375, 0.5625, 8.3375, 18]], N1: [[0, 11.2, -0.3375, 0.5625]], E1: [[13.8375, 14.7375, 3.2, 18]],
-  S1: [[0, 4.7, 17.4375, 18.3375]], S2: [[9.7, 14.4, 17.4375, 18.3375]], I1: [[4.1375, 5.0375, 13.1375, 17.4375]], I2: [[9.3625, 10.2625, 13.1375, 17.4375]], R1: [[4.7, 9.7, 12.2375, 13.1375]],
-};
+const CN = [                                        // corner square, and the two runs that meet in it
+  [[-0.3375, 0.5625, -0.3375, 0.5625], 'W1', 'N1'], [[-0.3375, 0.5625, 17.4375, 18.3375], 'W1', 'S1'],
+  [[13.8375, 14.7375, 17.4375, 18.3375], 'E1', 'S2'], [[4.1375, 5.0375, 17.4375, 18.3375], 'I1', 'S1'],
+  [[4.1375, 5.0375, 12.2375, 13.1375], 'I1', 'R1'], [[9.3625, 10.2625, 12.2375, 13.1375], 'I2', 'R1'],
+  [[9.3625, 10.2625, 17.4375, 18.3375], 'I2', 'S2'],
+];
+const runParts = (k, y0, y1) => R1B[k].map(b => ({ box: b, y0, y1 })).concat(CN.filter(c => c[1] === k || c[2] === k).map(c => ({ box: c[0], y0, y1, need: ['1B ' + (c[1] === k ? c[2] : c[1])] })));
+const ALL1B = Object.values(R1B).flat().concat(CN.map(c => c[0]));
 const HALF = [10.25, 14.05, 11.625, 12.375];
 const PROJ = [[6.9375, 8.0625, 0.5625, 0.675], [0.5625, 0.675, 10.4375, 11.5625]];
 const ARC = (y0, y1) => ({ arc: [11.2, 3.2, 2.6375, 3.5375, -Q, 0], y0, y1 });
-const all1B = (y0, y1) => Object.values(R1B).flat().map(b => ({ box: b, y0, y1 }));
+const all1B = (y0, y1) => ALL1B.map(b => ({ box: b, y0, y1 }));
 const area = (y0, y1) => ({
   A: { box: [-0.45, 14.85, -0.45, 18.45], y0, y1 }, B: { box: [5.15, 9.25, 13.25, 18.45], y0, y1 }, M: { bell: [11.2, 3.2, 3.65, 0, -Q], y0, y1 },
 });
@@ -51,7 +54,7 @@ const pieces = [
   // ③ excavate trench from reduced level, max depth n.e 2.00 m (m³)
   { tag: '1½B', type: 'trench', f: tf, dims: [3.68, 1.01, 1.70], wnote: 'L 3000 + 2/337.5 = 3675; depth 1500+300+50 − 100 − 50 = 1700', label: '1½B wall (Section B-B)', geom: { box: T15, y0: yTB, y1: yRL } },
   ...Object.entries({ W1: [14.33, '18000 less 1½B 3675'], N1: [11.20, '14400 less c.o.p 3200'], E1: [14.80, '18000 less c.o.p 3200'], S1: [4.70, 'south, left of court'], S2: [4.70, 'south, right of court'], I1: [5.20, 'court return (inset)'], I2: [5.20, 'court return (inset)'], R1: [5.00, 'court back wall'] })
-    .map(([k, [L, n]]) => ({ tag: '1B ' + k, type: 'trench', f: tf, dims: [L, 0.90, 1.70], girth: 'wb1-1B', wnote: n + ' · centre-line length: each corner is counted once, so the dig on site reaches into the corner', label: '1B wall run ' + k, geom: { parts: R1B[k].map(b => ({ box: b, y0: yTB, y1: yRL })) } })),
+    .map(([k, [L, n]]) => ({ tag: '1B ' + k, type: 'trench', f: tf, dims: [L, 0.90, 1.70], girth: 'wb1-1B', wnote: n + ' · centre-line length: each corner is counted once, so the dig on site reaches into the corner', label: '1B wall run ' + k, geom: { parts: runParts(k, yTB, yRL) } })),
   { tag: '½B', type: 'trench', f: tf, dims: [3.80, 0.75, 1.18], wnote: 'L 4700 − 2/½/225 − 2/337.5 = 3800; depth 900+225+50 = 1175', label: '½B wall (Section A-A)', geom: { box: HALF, y0: yTBh, y1: yRL } },
   { tag: 'Projection', type: 'trench', f: tf, t: 2, dims: [1.13, 0.11, 1.70], wnote: '450 + 2/337.5 = 1125; 1013 − 900 = 113', label: '2 nr piers', geom: { parts: PROJ.map(b => ({ box: b, y0: yTB, y1: yRL })) } },
   { tag: 'C.O.P', type: 'trench', f: tc, t: q, dims: [3.20, 0.90, 1.70], wnote: 'quarter circle, radius 3200 as in the notes', label: 'curved corner trench', geom: ARC(yTB, yRL) },
@@ -77,7 +80,7 @@ const pieces = [
   { tag: 'C.O.P', type: 'fdn', f: { mix: mixF }, t: q, dims: [3.20, 0.90, 0.30], label: 'curved footing', geom: ARC(yTB + .05, yTB + .35) },
   // formwork to edges & faces of foundation (m)
   { tag: '1½B', type: 'formwork', f: { h: .3 }, t: 2, dims: [3.68], label: 'both faces, 300 high', geom: { parts: sides(T15, yTB + .05, yTB + .35) } },
-  { tag: '1B', type: 'formwork', f: { h: .3 }, t: 2, dims: [65.13], label: 'both faces, girth', geom: { parts: Object.values(R1F).flat().flatMap(b => sides(b, yTB + .05, yTB + .35)) } },
+  { tag: '1B', type: 'formwork', f: { h: .3 }, t: 2, dims: [65.13], label: 'both faces, girth', geom: { parts: outlineBoards(ALL1B, [T15, HALF, [11.2, 11.4, -0.3375, 0.5625], [13.8375, 14.7375, 3.0, 3.2]], yTB + .05, yTB + .35) } },
   { tag: 'Proj. edges', type: 'formwork', f: { h: .3 }, t: { v: 6, l: '3/2' }, dims: [0.11], label: 'edges of piers & 1½B', geom: { parts: PROJ.flatMap(b => sides(b, yTB + .05, yTB + .35)) } },
   { tag: '½B', type: 'formwork', f: { h: .225 }, t: 2, dims: [4.48], label: 'both faces, 225 high', geom: { parts: sides(HALF, yTBh + .05, yTBh + .275) } },
   { tag: 'C.O.P int.', type: 'formwork', f: { h: .3, cop: 2750, side: 'internal' }, t: q, dims: [2.75], wnote: '3200 − 112.5 − 337.5 = 2750', label: 'inner curve', geom: { arc: [11.2, 3.2, 2.6, 2.65, -Q, 0], y0: yTB + .05, y1: yTB + .35 } },

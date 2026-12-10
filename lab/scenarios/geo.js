@@ -30,3 +30,37 @@ export function sides(box, y0, y1, t = .05) {
     : [{ box: [x0 - t, x0, z0, z1], y0, y1 }, { box: [x1, x1 + t, z0, z1], y0, y1 }];
 }
 export const withY = (parts, y0, y1) => parts.map(p => Object.assign({}, p, { y0, y1 }));
+/* formwork boards that follow the real outline of a footing made of several boxes: one board per straight face,
+   and the boards meet at every corner (butt joint) instead of stopping short or crossing.
+   skip: boxes of whatever the footing runs into (another footing, a curve), where there is no face to shutter */
+export function outlineBoards(boxes, skip, y0, y1, t = .05) {
+  const uniq = a => [...new Set(a.map(v => round(v, 4)))].sort((p, q) => p - q), e = .004;
+  const xs = uniq(boxes.flatMap(b => [b[0], b[1]])), zs = uniq(boxes.flatMap(b => [b[2], b[3]]));
+  const inAny = (L, x, z) => L.some(b => x > b[0] && x < b[1] && z > b[2] && z < b[3]), solid = (x, z) => inAny(boxes, x, z);
+  const out = [];
+  const scan = (us, vs, at) => {                       // faces that run along u, at each v line
+    vs.forEach(v => {
+      let r = null; const end = () => { if (r) out.push(r); r = null; };
+      for (let i = 0; i < us.length - 1; i++) {
+        const um = (us[i] + us[i + 1]) / 2, a = solid(...at(um, v - e)), b = solid(...at(um, v + e));
+        let n = a && !b ? 1 : b && !a ? -1 : 0;
+        if (n && inAny(skip, ...at(um, v + n * e))) n = 0;
+        if (r && r.n === n && n) r.b = us[i + 1]; else { end(); if (n) r = { a: us[i], b: us[i + 1], v, n, at }; }
+      }
+      end();
+    });
+  };
+  scan(xs, zs, (u, v) => [u, v]); const nx = out.length; scan(zs, xs, (u, v) => [v, u]);
+  return out.map((r, k) => {
+    const alongX = k < nx; let { a, b } = r;
+    [[a, -1], [b, 1]].forEach(([u, d]) => {
+      const inn = solid(...r.at(u + d * e, r.v - r.n * e)), outr = solid(...r.at(u + d * e, r.v + r.n * e));
+      const cut = inAny(skip, ...r.at(u + d * e, r.v - r.n * e)) || inAny(skip, ...r.at(u + d * e, r.v + r.n * e));   // the face stops against another footing: no corner there
+      const convex = !inn && !outr && !cut, concave = outr;
+      const move = alongX ? (convex ? t : 0) : (concave ? -t : 0);       // boards along x run through the corner, boards along z butt into them
+      if (d < 0) a -= move; else b += move;
+    });
+    const v0 = r.n > 0 ? r.v : r.v - t, v1 = v0 + t;
+    return { box: alongX ? [round(a, 4), round(b, 4), round(v0, 4), round(v1, 4)] : [round(v0, 4), round(v1, 4), round(a, 4), round(b, 4)], y0, y1 };
+  });
+}
