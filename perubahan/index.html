@@ -112,8 +112,8 @@ button{font:inherit;color:inherit}
 .grp{margin-top:clamp(28px,4vw,48px)}
 .grp h3{margin:0 0 16px;font:700 clamp(22px,2.4vw,30px)/1.1 var(--serif);color:var(--gold)}
 .grp h3 small{font:500 14px var(--sans);color:var(--muted);margin-left:10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:clamp(16px,2.4vw,30px) clamp(14px,2vw,26px)}
-@media (max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:clamp(30px,3.6vw,50px) clamp(22px,2.8vw,38px)}
+@media (max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 18px}}
 .split .ch{opacity:0;transform:translateY(.55em) rotateX(-80deg);transition:opacity .5s ease,transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 26ms)}
 .split.in .ch{opacity:1;transform:none}
 </style>
@@ -129,18 +129,18 @@ button{font:inherit;color:inherit}
 .card.in{opacity:1;transform:none}
 /* collection: the 2024/2025 poster waits behind the 2025/2026 card and slides out a little on hover */
 .old{position:absolute;left:0;right:0;top:0;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:var(--bg2);
-  box-shadow:0 16px 34px rgba(0,0,0,.55),0 0 0 1px rgba(216,181,106,.5);transform:translateZ(-15px) rotate(5deg) translate(6%,-5%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+  box-shadow:0 16px 34px rgba(0,0,0,.55),0 0 0 1px rgba(216,181,106,.5);transform:translateZ(-15px) rotate(3.5deg) translate(4%,-3.5%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .old img{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.82) saturate(.9)}
 .card.col .tilt::after{display:none}
 .card.col:hover,.card.col:focus-visible{z-index:3}
-.card.col:hover .old,.card.col:focus-visible .old{transform:translateZ(-15px) rotate(9deg) translate(15%,-9%)}
-.coarse .card.col .old{transform:translateZ(-15px) rotate(6deg) translate(8%,-6%)}
+.card.col:hover .old,.card.col:focus-visible .old{transform:translateZ(-15px) rotate(7deg) translate(11%,-6.5%)}
+.coarse .card.col .old{transform:translateZ(-15px) rotate(4deg) translate(5%,-4%)}
 .tilt{position:relative;display:block;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .card.live .tilt{transition:transform .08s linear}
-.tilt::before,.tilt::after{content:"";position:absolute;left:0;right:0;top:0;aspect-ratio:4/5;border-radius:12px;background:linear-gradient(160deg,#5a0f1b,#2a070d);box-shadow:0 0 0 1px rgba(216,181,106,.25);transform:translateZ(-30px) rotate(-3.5deg) translate(-4%,2%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.tilt::after{background:linear-gradient(200deg,#7a1424,#33080f);transform:translateZ(-15px) rotate(2.5deg) translate(3%,1%)}
-.card:hover .tilt::before,.card:focus-visible .tilt::before{transform:translateZ(-30px) rotate(-7deg) translate(-9%,3%)}
-.card:hover .tilt::after,.card:focus-visible .tilt::after{transform:translateZ(-15px) rotate(5deg) translate(7%,2%)}
+.tilt::before,.tilt::after{content:"";position:absolute;left:0;right:0;top:0;aspect-ratio:4/5;border-radius:12px;background:linear-gradient(160deg,#5a0f1b,#2a070d);box-shadow:0 0 0 1px rgba(216,181,106,.25);transform:translateZ(-30px) rotate(-2.5deg) translate(-2.6%,1.4%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.tilt::after{background:linear-gradient(200deg,#7a1424,#33080f);transform:translateZ(-15px) rotate(2deg) translate(2.2%,.8%)}
+.card:hover .tilt::before,.card:focus-visible .tilt::before{transform:translateZ(-30px) rotate(-5.5deg) translate(-6.5%,2.4%)}
+.card:hover .tilt::after,.card:focus-visible .tilt::after{transform:translateZ(-15px) rotate(4deg) translate(5%,1.6%)}
 .face{position:relative;display:block;border-radius:12px;overflow:hidden;transform:translateZ(0);box-shadow:0 22px 44px rgba(0,0,0,.55),0 0 0 1px rgba(216,181,106,.32);background:var(--bg2)}
 .face img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
 .sheen{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;
@@ -153,9 +153,10 @@ button{font:inherit;color:inherit}
 .card:hover .face::after,.card:focus-visible .face::after,.card.live .face::after{opacity:1}
 .coarse .card.in .sheen{opacity:.12}
 .coarse .card.in .face::after{opacity:.7}
-.plate{position:relative;display:block;margin:-22px 10px 0;padding:10px 12px 11px;border-radius:10px;transform:translateZ(46px);
+.plate{position:relative;display:block;margin:-12px 10px 0;padding:9px 12px 10px;border-radius:10px;transform:translateZ(46px);
   background:linear-gradient(180deg,#2c0b11,#1a0709);box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 0 0 1px rgba(216,181,106,.38)}
 .nm{display:block;font:700 clamp(16px,1.5vw,19px)/1.15 var(--serif);color:var(--ivory)}
+.dg{font:600 .66em/1 var(--sans);letter-spacing:.02em;color:var(--gold);white-space:nowrap;vertical-align:.12em}
 .rl{display:block;margin-top:4px;font-size:13px;font-weight:600;color:var(--gold)}
 .rl em{font-style:normal;font-weight:500;color:var(--muted)}
 .card.vip .face{box-shadow:0 22px 44px rgba(0,0,0,.55),0 0 0 1.5px #e8cd85,0 0 30px rgba(232,199,126,.32)}
@@ -171,7 +172,8 @@ button{font:inherit;color:inherit}
 .nk{display:block;margin-top:2px;font:italic 500 13px/1.3 var(--serif);color:var(--muted)}
 .plate .ch{opacity:0;transform:translateY(.5em);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0ms) + 260ms + var(--i) * 22ms)}
 .card.in .plate .ch{opacity:1;transform:none}
-@media (max-width:600px){.plate{margin:-18px 6px 0;padding:8px 9px 9px}.nm{font-size:15px}.rl,.nk{font-size:12.5px}}
+@media (max-width:600px){.plate{margin:-10px 5px 0;padding:8px 8px 9px}.nm{font-size:15px}.rl,.nk{font-size:12.5px}
+  .card.col .rl{font-size:clamp(10.5px,2.9vw,12.5px);white-space:nowrap}.card.col .nk{font-size:11.5px;line-height:1.28}}
 </style>
 
 <style>
@@ -352,7 +354,8 @@ dialog.lb.org{width:min(980px,100%)}
 <script>
 {
 const S = {
-  '2526': { title: 'Sesi 2025/2026', sub: '19 ahli jawatankuasa', people: [
+  /* degree: members not born in 2006 (the birth years on their posters), who are degree students; their cards say so */
+  '2526': { title: 'Sesi 2025/2026', sub: '19 ahli jawatankuasa', degree: ['06', '08', '15', '18'], people: [
     /* the sixth field is the same person's 2024/2025 Sekretariat poster: it goes on the back of their collection card */
     ['01','Danish Haiqal','Presiden','Majlis Tertinggi','Shaqal','17'],
     ['02','Fareed Azamee','Naib Presiden','Majlis Tertinggi','Yed','18'],
@@ -432,7 +435,9 @@ function render(key) {
   $$('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === cur)));
   const h = $('#stTitle'); h.textContent = ses.title; h.classList.remove('in'); splitEl(h); seen.observe(h);
   $('#stSub').textContent = ses.sub;
-  const people = ses.people.map(p => ({ img: `img/${cur}-${p[0]}.webp`, name: p[1], role: p[2], dept: p[3], nick: p[4], old: p[5] ? `img/2425-${p[5]}.webp` : '' }));
+  /* a collection card also carries the person's 2024/2025 position, from the poster on its back */
+  const was = id => { const q = id && S['2425'].people.find(x => x[0] === id); return q ? (q[2] === q[3] ? q[2] : `${q[2]} ${q[3]}`) : ''; };
+  const people = ses.people.map(p => ({ img: `img/${cur}-${p[0]}.webp`, name: p[1], role: p[2], dept: p[3], nick: p[4], old: p[5] ? `img/2425-${p[5]}.webp` : '', was: was(p[5]), deg: (ses.degree || []).includes(p[0]) }));
   /* 2024/2025 groups by rank: every Exco comes before every Sekretariat, each still tagged with their biro */
   const groupOf = p => cur === '2425' && (p.role === 'Exco' || p.role === 'Sekretariat') ? p.role : p.dept;
   const groups = [];
@@ -452,11 +457,12 @@ function render(key) {
 }
 function card(p, i, k) {
   const rank = cur === '2425' && (p.role === 'Exco' || p.role === 'Sekretariat');
-  const label = `${p.name}, ${p.role}${rank ? ' ' + p.dept : ''}${p.nick ? ', dikenali sebagai ' + p.nick : ''}${p.col ? '. Di belakang kad: poster Sekretariat 2024/2025' : ''}. Buka poster`;
+  const label = p.col ? `${p.name}, ${COL}${p.was ? ', Sesi 2024, 2025: ' + p.was : ''}. Di belakang kad: poster Sekretariat 2024/2025. Buka poster`
+    : `${p.name}${p.deg ? ' (Degree)' : ''}, ${p.role}${rank ? ' ' + p.dept : ''}${p.nick ? ', dikenali sebagai ' + p.nick : ''}. Buka poster`;
   const vip = p.dept === 'Penasihat';
   return `<button class="card${vip ? ' vip' : ''}${p.col ? ' col' : ''}${tplOf(p.img) === 'org' ? ' org' : ''}" type="button" data-i="${i}" style="--d:${Math.min(k, 7) * 70}ms" aria-label="${esc(label)}">
     <span class="tilt">${p.col ? `<span class="old" aria-hidden="true"><img src="${p.old}" alt="" width="400" height="500" loading="lazy" decoding="async"></span>` : ''}<span class="face"><img src="${p.img}" alt="" width="400" height="500" loading="lazy" decoding="async"><span class="sheen"></span>${vip ? '<span class="glint"></span><span class="dust"></span>' : ''}</span>
-    <span class="plate" aria-hidden="true">${vip ? '<img class="crest-s" src="logo-pub.webp" alt="" width="38" height="39">' : ''}<span class="nm">${split(p.name)}</span><span class="rl">${esc(p.role)}${rank ? ` <em>${esc(p.dept)}</em>` : ''}</span>${p.nick ? `<span class="nk">dikenali sebagai ${esc(p.nick)}</span>` : ''}</span></span>
+    <span class="plate" aria-hidden="true">${vip ? '<img class="crest-s" src="logo-pub.webp" alt="" width="38" height="39">' : ''}<span class="nm">${split(p.name)}${p.deg ? ' <span class="dg">(Degree)</span>' : ''}</span>${p.col ? `<span class="rl">${COL}</span>${p.was ? `<span class="nk">Sesi 2024, 2025: ${esc(p.was)}</span>` : ''}` : `<span class="rl">${esc(p.role)}${rank ? ` <em>${esc(p.dept)}</em>` : ''}</span>${p.nick ? `<span class="nk">dikenali sebagai ${esc(p.nick)}</span>` : ''}`}</span></span>
   </button>`;
 }
 /* desktop: the card follows the pointer; the nameplate floats in front, the two back cards fan out */
@@ -1018,12 +1024,19 @@ const ORG_READ = ['kom', 'mt', 'ker', 'alu', 'aka', 'keb', 'kep', 'suk', 'mul', 
 let orgOn = null;
 const placeAt = (el, r) => Object.assign(el.style, { left: r[0] / 4 + '%', top: r[1] / 5 + '%', width: (r[2] - r[0]) / 4 + '%', height: (r[3] - r[1]) / 5 + '%' });
 const orgPart = c => ORG.parts.find(p => p.c === c);
+/* an image is ready once it has loaded; decoding ahead is tried too but never waited on for long, since some browsers
+   hold decoding back while the page is in the background */
+const imgReady = im => new Promise((ok, no) => {
+  const go = () => Promise.race([im.decode ? im.decode().catch(() => {}) : 0, new Promise(r => setTimeout(r, 400))]).then(ok);
+  if (im.complete && im.naturalWidth) return go();
+  im.addEventListener('load', go, { once: true }); im.addEventListener('error', () => no(new Error('image failed: ' + im.src)), { once: true });
+});
 function preloadOrg() { [ORG.base, ...ORG.parts.flatMap(p => ORG_KIND.map(k => `img/org/${p.c}-${k}-3.webp`))].forEach(u => { const i = new Image(); i.src = u; }); }
 async function buildOrg(my) {
   const base = document.createElement('div'); base.className = 'lyr base org-base'; base.style.setProperty('--k', 0);
   const bi = new Image(); bi.alt = ''; bi.draggable = false; bi.src = ORG.base;
   const holo = document.createElement('span'); holo.className = 'holo'; base.append(bi, holo);
-  const els = [base], loads = [bi.decode()];
+  const els = [base], loads = [imgReady(bi)];
   ORG.parts.forEach(p => {
     const part = document.createElement('div'); part.className = 'opart';
     const sh = document.createElement('span'); sh.className = 'osh'; placeAt(sh, p.t); part.appendChild(sh);
@@ -1031,7 +1044,7 @@ async function buildOrg(my) {
     p.sl = ORG_KIND.map(k => {
       const w = document.createElement('div'); w.className = 'osl ' + k;
       const im = new Image(); im.alt = ''; im.draggable = false; im.dataset.c = p.c; im.src = `img/org/${p.c}-${k}-3.webp`;
-      loads.push(im.decode()); w.appendChild(im); part.appendChild(w); return w;
+      loads.push(imgReady(im)); w.appendChild(im); part.appendChild(w); return w;
     });
     p.mode = 'place'; orgPlace(p);
     p.sl[0].addEventListener('transitionend', e => { if (e.propertyName === 'transform' && orgOn !== p.c) orgMode(p, 'place'); });
@@ -1092,7 +1105,7 @@ function orgFocus(c) {
   if (!p.hi) {
     p.hi = true;
     const ims = ORG_KIND.map(k => { const im = new Image(); im.src = `img/org/${c}-${k}-6.webp`; return im; });
-    Promise.all(ims.map(im => im.decode())).then(() => {
+    Promise.all(ims.map(imgReady)).then(() => {
       if (!p.sl) return;
       p.sl.forEach(w => w.classList.add('nt'));
       p.r = p.r6; ims.forEach((im, j) => { p.sl[j].firstChild.src = im.src; }); orgPlace(p); orgPose();
@@ -1149,8 +1162,9 @@ function show(i, dir = 0) {
   $('#lbHint').textContent = p.old ? 'Balikkan kad untuk melihat poster 2024/2025.' : 'Seret kad untuk memusing dan membalikkannya.';
   orgOff(); lb.classList.toggle('org', tplOf(p.img) === 'org');
   if (tplOf(p.img) === 'org') { orgHint(); stage.setAttribute('aria-label', 'Carta organisasi PERUBAHAN 2024/2025'); }
-  $('#lbName').textContent = p.name; $('#lbRole').textContent = p.role === p.dept || p.dept === 'Carta organisasi' ? p.role : `${p.role}, ${p.dept}`;
+  $('#lbName').textContent = p.name + (p.deg ? ' (Degree)' : ''); $('#lbRole').textContent = p.role === p.dept || p.dept === 'Carta organisasi' ? p.role : `${p.role}, ${p.dept}`;
   $('#lbNick').textContent = p.nick ? 'dikenali sebagai ' + p.nick : ''; counter.textContent = `${at + 1} / ${list.length}`;
+  if (p.col) { $('#lbRole').textContent = COL; $('#lbNick').textContent = p.was ? 'Sesi 2024, 2025: ' + p.was : ''; }
   $('#lbBackSesi').textContent = S[cur].title.toUpperCase();
   lb.classList.remove('ready');
   V.back = false; lb.classList.remove('flipped'); V.ink = false;
@@ -1167,9 +1181,12 @@ function closeLb() {
   deal.getAnimations().forEach(x => x.cancel());
   const a = deal.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(36px) rotateX(16deg) scale(.92)', opacity: 0 }], { duration: 260, easing: EASE_IN, fill: 'forwards' });
   cap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
-  a.onfinish = () => { lb.close(); a.cancel(); cap.getAnimations().forEach(x => x.cancel()); };
+  const tok = lbTok, done = () => { if (!lb.open || tok !== lbTok) return; lb.close(); a.cancel(); cap.getAnimations().forEach(x => x.cancel()); };
+  /* the timer closes it even where animations are paused, such as a page in the background */
+  a.onfinish = done; setTimeout(done, 420);
 }
-$('#groups').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return; V.hx = V.hy = 0; $('#lbImg').removeAttribute('src'); if (lb.showModal) lb.showModal(); else lb.setAttribute('open', ''); show(+c.dataset.i); });
+let lbTok = 0;
+$('#groups').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return; lbTok++; V.hx = V.hy = 0; $('#lbImg').removeAttribute('src'); if (lb.showModal) lb.showModal(); else lb.setAttribute('open', ''); show(+c.dataset.i); });
 $('#lbPrev').addEventListener('click', () => show(at - 1, -1));
 $('#lbNext').addEventListener('click', () => show(at + 1, 1));
 $('#lbX').addEventListener('click', closeLb);
@@ -1177,6 +1194,7 @@ lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
 lb.addEventListener('cancel', e => { e.preventDefault(); if (orgOn) orgUnfocus(); else closeLb(); });
 lb.addEventListener('close', () => { stopFx(); capOut(); });
 lb.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); if (orgOn) orgUnfocus(); else closeLb(); return; }
   /* with a compartment brought forward, the arrows walk through the chart instead of the posters */
   if (orgOn && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); orgStep(e.key === 'ArrowLeft' ? -1 : 1); return; }
   if (e.key === 'ArrowLeft') show(at - 1, -1);
