@@ -585,3 +585,11 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-beh
 .projbox.mini #projList em{font-size:12.5px}
 .mg-b{background:#2a3d63;box-shadow:inset 2px 2px 0 #4a64a0,inset -2px -2px 0 #111b30;font-weight:700}
 .mg-b:hover{background:#34508a}
+
+/* ---------- cosy look: soft vignette and a light colour wash per mood (one composited layer, no WebGL cost) ---------- */
+.labels{z-index:1}
+.stagecol::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(10,8,20,.38) 100%)}
+body[data-mood="golden"] .stagecol::after{background:radial-gradient(120% 90% at 50% 40%,rgba(255,190,110,.06) 40%,rgba(60,25,10,.38) 100%)}
+body[data-mood="night"] .stagecol::after{background:radial-gradient(110% 85% at 50% 45%,transparent 45%,rgba(2,4,15,.55) 100%)}
+body[data-mood="rain"] .stagecol::after{background:radial-gradient(120% 90% at 50% 45%,rgba(120,140,160,.08) 40%,rgba(20,26,34,.45) 100%)}
+#moodB::before{content:attr(data-i)}

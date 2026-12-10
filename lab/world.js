@@ -20,7 +20,7 @@ const rndOf = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^
 export const emit = (t, v) => { try { dispatchEvent(new CustomEvent('qs', { detail: { t, v } })); } catch (e) { /* old browser */ } };
 
 /* ---------- sound: a tiny synth, no audio files ---------- */
-let AC = null, OUT = null, NZ = null, muted = false;
+let AC = null, OUT = null, NZ = null, ECHO = null, AMB = null, muted = false;
 const lastSfx = {};
 try { muted = localStorage.getItem('qsflix-lab-mute') === '1'; } catch (e) { /* private mode */ }
 function audio() {
@@ -29,6 +29,11 @@ function audio() {
     try {
       AC = new (window.AudioContext || window.webkitAudioContext)();
       OUT = AC.createGain(); OUT.gain.value = .25; OUT.connect(AC.destination);
+      // a soft echo for bells and chimes: makes the cute sounds feel "cosy" instead of dry
+      ECHO = AC.createGain(); ECHO.gain.value = .22; const dl = AC.createDelay(1), fb = AC.createGain(), lp = AC.createBiquadFilter();
+      dl.delayTime.value = .17; fb.gain.value = .28; lp.type = 'lowpass'; lp.frequency.value = 2600;
+      ECHO.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(OUT);
+      AMB = AC.createGain(); AMB.gain.value = .0001; AMB.connect(OUT); setTimeout(() => rainSound(rainLvl), 0);
       NZ = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = NZ.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     } catch (e) { AC = false; return null; }
   }
@@ -36,11 +41,22 @@ function audio() {
   return AC;
 }
 function env(g, t, peak, a, d) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
-function tone(f, type, t, d, peak = .3, f2) {
+function tone(f, type, t, d, peak = .3, f2, wet) {
   const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
   if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
-  env(g, t, peak, .01, d); o.connect(g); g.connect(OUT); o.start(t); o.stop(t + d + .05);
+  env(g, t, peak, .01, d); o.connect(g); g.connect(OUT); if (wet && ECHO) g.connect(ECHO); o.start(t); o.stop(t + d + .05);
 }
+// a soft bell: a sine plus a quiet inharmonic partial, long gentle decay, into the echo
+function bell(f, t, d = .5, peak = .16) {
+  [[1, peak], [2.76, peak * .22], [5.4, peak * .07]].forEach(([m, p]) => {
+    const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * m, t);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(p, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d / m ** .3);
+    o.connect(g); g.connect(OUT); if (ECHO) g.connect(ECHO); o.start(t); o.stop(t + d + .1);
+  });
+}
+// a bubbly "pop": quick upward pitch sweep, the core of cute UI clicks
+function pop(f, t, peak = .2, up = 1.9) { tone(f, 'sine', t, .07, peak, f * up); tone(f * 3, 'sine', t, .02, peak * .25); }
+const ST = n => Math.pow(2, n / 12);
 function hiss(t, d, peak, type, f, q = 1, f2) {
   const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain();
   s.buffer = NZ; s.loop = true; fl.type = type; fl.frequency.setValueAtTime(f, t); fl.Q.value = q;
@@ -61,24 +77,50 @@ const SFX = {
   trim: t => { for (let i = 0; i < 6; i++) hiss(t + i * .08, .05, .3, 'highpass', 3200, .7); },
   mow: t => { tone(110, 'sawtooth', t, .7, .07); hiss(t, .7, .15, 'bandpass', 1500, 1); },
   engine: t => { tone(55, 'sawtooth', t, 1.2, .12, 80); hiss(t, 1.2, .1, 'lowpass', 300, 1); },
-  ok: t => { tone(880, 'sine', t, .12, .22); tone(1320, 'sine', t + .08, .2, .2); },
-  bad: t => tone(150, 'square', t, .26, .1, 105),
-  merge: t => { tone(523, 'triangle', t, .08, .26, 784); tone(1047, 'sine', t + .07, .14, .16); tone(1568, 'sine', t + .14, .22, .12); },
-  hover: t => tone(1900, 'sine', t, .03, .045),
-  pick: t => tone(620, 'sine', t, .07, .16, 990),
-  drop: t => tone(440, 'sine', t, .09, .12, 290),
-  tool: t => tone(2300, 'square', t, .025, .05),
+  // coin: two bright notes; the streak raises the pitch a semitone each time (combo feel)
+  ok: (t, v = 1) => { const k = ST(Math.min(12, Math.max(0, (v || 1) - 1))); tone(988 * k, 'triangle', t, .07, .2); tone(1319 * k, 'triangle', t + .065, .22, .2, 0, 1); bell(2637 * k, t + .07, .35, .05); },
+  bad: t => { tone(230, 'triangle', t, .18, .22, 150); tone(180, 'sine', t + .09, .2, .14, 120); },   // soft "bonk", never harsh
+  merge: t => { pop(330, t, .24, 2.2); [784, 988, 1175, 1568].forEach((f, i) => bell(f, t + .06 + i * .055, .6, .12)); },
+  hover: t => tone(2600, 'sine', t, .018, .03),
+  click: t => pop(520, t, .16),
+  tab: t => { pop(600, t, .13); pop(900, t + .05, .11); },
+  open: t => { hiss(t, .18, .06, 'bandpass', 900, .8, 2600); bell(1047, t + .08, .5, .09); bell(1568, t + .14, .5, .06); },
+  close: t => pop(700, t, .12, .55),
+  card: t => { hiss(t, .06, .14, 'bandpass', 3200, 1.5); pop(820, t + .02, .1); },
+  tick: t => tone(1800, 'sine', t, .015, .05),
+  pick: t => pop(560, t, .17, 1.7),
+  drop: t => pop(620, t, .15, .6),
+  tool: t => { tone(1400, 'square', t, .02, .035); pop(760, t + .01, .1, 1.4); },
   step: t => hiss(t, .05, .07, 'lowpass', 420, 1),
-  level: t => [523, 659, 784, 1047].forEach((f, i) => tone(f, 'triangle', t + i * .11, .3, .22)),
-  badge: t => [784, 988, 1175, 1568].forEach((f, i) => tone(f, 'sine', t + i * .08, .32, .18)),
+  level: t => { [523, 659, 784, 1047, 1319].forEach((f, i) => bell(f, t + i * .1, i === 4 ? 1.4 : .6, .16)); tone(262, 'triangle', t, .6, .1); },
+  badge: t => [1047, 1319, 1568, 2093, 2637].forEach((f, i) => bell(f, t + i * .06, .7, .1)),
+  // ambience, called by the scene every second or so depending on the mood
+  cricket: t => { const f = 4200 + Math.random() * 600; for (let i = 0; i < 3; i++) tone(f, 'sine', t + i * .045, .025, .018); },
+  bird: t => { const f = 2200 + Math.random() * 900; tone(f, 'sine', t, .09, .03, f * 1.5); tone(f * 1.3, 'sine', t + .12, .07, .025, f); },
 };
-export function sfx(n) {
+export function sfx(n, v) {
   if (muted || !SFX[n]) return; const now = performance.now(); if (now - (lastSfx[n] || 0) < 70) return; lastSfx[n] = now;
-  const a = audio(); if (!a) return; try { SFX[n](a.currentTime + .02); } catch (e) { /* audio not ready */ }
+  const a = audio(); if (!a) return; try { SFX[n](a.currentTime + .02, v); } catch (e) { /* audio not ready */ }
 }
-export function setMuted(m) { muted = !!m; try { localStorage.setItem('qsflix-lab-mute', muted ? '1' : '0'); } catch (e) { /* private mode */ } }
+// steady rain hiss for the rain mood; level 0..1
+let rainSrc = null, rainLvl = 0;
+export function rainSound(level) {
+  rainLvl = level; const a = AC; if (!a || !AMB) return;   // never starts audio by itself (browsers need a tap first)
+  if (level > 0 && !muted && !rainSrc) {
+    rainSrc = a.createBufferSource(); rainSrc.buffer = NZ; rainSrc.loop = true;
+    const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1500; rainSrc.connect(f); f.connect(AMB); rainSrc.start();
+  }
+  AMB.gain.setTargetAtTime(level > 0 && !muted ? .12 * level : .0001, a.currentTime, .6);
+}
+export function setMuted(m) { muted = !!m; setTimeout(() => rainSound(rainLvl), 0); try { localStorage.setItem('qsflix-lab-mute', muted ? '1' : '0'); } catch (e) { /* private mode */ } }
 export const isMuted = () => muted;
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { if (!muted) audio(); }, { once: true, capture: true }));
+// every game button gives a soft pop; tabs a double pop
+addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('button, a.bev, .lv-card'); if (!b || b.disabled) return;
+  if (b.matches('.slot, #muteB, #todoList button, [data-sb], .pj-b, #nextB')) return;   // these have their own sounds
+  sfx(b.matches('.mtabs button, .side-tabs button, .seg button') ? 'tab' : b.matches('.lg-x, .sheet-x, [data-pjx], [data-pvx="x"]') ? 'close' : 'click');
+}, true);
 
 /* ---------- textures drawn on a canvas (UVs are in metres) ---------- */
 let TEX = null;
@@ -221,10 +263,13 @@ export function createWorld(C) {
     G.cap = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, -yB), M.soil); G.cap.position.set((x0 + x1) / 2, yB / 2, C.secPlane.constant - .002); G.cap.visible = section; g.add(G.cap);
     fence(g, out); scenery(g, rndOf(sc.seed || 7)); hoarding(g);
     G.exc = excavator(); G.exc.g.position.set(x0 + 2.6, 0, z0 + 2.6); G.exc.g.rotation.y = Math.PI / 4; g.add(G.exc.g);
+    [[G.exc.g, 2.2, 2.4]].forEach(([o, sx, sz]) => { const b = new THREE.Mesh(blobGeo(), blobMat()); b.scale.set(sx, 1, sz); b.position.y = .03; o.add(b); });
     G.truck = tipper(); G.truck.home = new THREE.Vector3(x1 + 3.4, 0, centre.z - 3); G.truck.g.position.copy(G.truck.home); g.add(G.truck.g);
     if (S.lab === 'wb') { G.mixer = mixer(); G.mixer.g.position.set(x1 + 3.4, 0, centre.z + 5); g.add(G.mixer.g); }
     G.pump = pump(); g.add(G.pump);
-    particles(g); applyXray(); ensureDom(); cutUI();
+    [G.truck.g, G.mixer && G.mixer.g].filter(Boolean).forEach(o => { const b = new THREE.Mesh(blobGeo(), blobMat()); b.scale.set(1.6, 1, 3); b.position.y = .03; o.add(b); });
+    cosy(g);
+    particles(g); applyXray(); ensureDom(); cutUI(); applyMood();
     return ground;
   }
   function fieldGeom(out, cx, cz, R) {
@@ -279,20 +324,140 @@ export function createWorld(C) {
       });
     }).catch(() => {});
   }
+  /* ---------- cosy look: soft blob shadows, site lamps, a site cabin, fireflies, rain, four moods ----------
+     everything here is cheap on phones: no shadow maps, no post-processing, a fixed number of lights
+     (so changing the mood never recompiles shaders), particle counts cut on phones */
+  let BLOB = null, BLOBM = null;
+  function blobGeo() {
+    if (!BLOB) { BLOB = new THREE.CircleGeometry(1, 20); BLOB.rotateX(-Math.PI / 2); }
+    return BLOB;
+  }
+  function blobMat() {
+    if (!BLOBM) {
+      const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+      if (x) { const gr = x.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }
+      BLOBM = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: .8 });
+    }
+    return BLOBM;
+  }
+  let GLOWT = null;
+  function glowTex() {
+    if (GLOWT) return GLOWT;
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+    if (x) { const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,230,170,1)'); gr.addColorStop(.25, 'rgba(255,190,90,.55)'); gr.addColorStop(1, 'rgba(255,160,60,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }
+    GLOWT = new THREE.CanvasTexture(c); GLOWT.colorSpace = THREE.SRGBColorSpace; return GLOWT;
+  }
+  const PHONE = () => !!S.phone;
+  const MOODS = ['golden', 'day', 'night', 'rain'];
+  const MOOD_ICON = { day: '☀️', golden: '🌅', night: '🌙', rain: '🌧' };
+  let mood = 'golden'; try { const m = localStorage.getItem('qsflix-lab-mood'); if (MOODS.includes(m)) mood = m; } catch (e) { /* private */ }
+  const LAMPS = [];                                    // point lights live on the scene and survive site changes
+  let skies = null, fire = null, rain = null, ambT = 0;
+  function skyTex(stops, stars) {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'); if (!g) return T.sky;
+    const gr = g.createLinearGradient(0, 0, 0, 256); stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, 64, 256);
+    if (stars) for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(255,255,255,${.3 + Math.random() * .7})`; g.fillRect(Math.random() * 64, Math.random() * 150, Math.random() < .2 ? 1.5 : .8, .8); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  function cosy(g) {
+    if (!skies) skies = {
+      day: T.sky,
+      golden: skyTex([[0, '#4a6fb3'], [.45, '#e7a07a'], [.75, '#ffc98f'], [1, '#ffe2b8']]),
+      night: skyTex([[0, '#070d22'], [.6, '#18264d'], [1, '#33406b']], true),
+      rain: skyTex([[0, '#4c5763'], [.6, '#7d8893'], [1, '#a6b0b9']]),
+    };
+    const nL = PHONE() ? 2 : 4;
+    while (LAMPS.length < nL) { const l = new THREE.PointLight(0xffb45a, 0, 26, 2); scene.add(l); LAMPS.push(l); }
+    // lamp posts at the corners outside the fence: pole, warm head, soft glow sprite
+    const pts = [[G.x0 - 1.6, G.z0 - 1.2], [G.x1 + 1.6, G.z1 + 1.6], [G.x1 + 1.6, G.z0 - 1.2], [G.x0 - 1.6, G.z1 + 1.6]];
+    G.lampHeads = []; G.glows = [];
+    pts.forEach(([x, z], i) => {
+      const pole = cyl(.06, .08, 3.4, 6, lam(0x2b2f36)); pole.position.set(x, 1.7, z); g.add(pole);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(.36, .2, .36), new THREE.MeshBasicMaterial({ color: 0x8a8a7a })); head.position.set(x, 3.45, z); g.add(head); G.lampHeads.push(head);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+      sp.scale.set(3.4, 3.4, 1); sp.position.set(x, 3.35, z); g.add(sp); G.glows.push(sp);
+      const pool = new THREE.Mesh(blobGeo(), new THREE.MeshBasicMaterial({ map: glowTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+      pool.scale.set(4.5, 1, 4.5); pool.position.set(x, .04, z); g.add(pool); G.glows.push(pool);
+      if (LAMPS[i]) LAMPS[i].position.set(x, 3.1, z);
+    });
+    // site cabin with windows that light up at night
+    const cab = new THREE.Group(); cab.position.set(G.x0 - 5.2, 0, (G.z0 + G.z1) / 2 + 3); cab.rotation.y = Math.PI / 2; g.add(cab);
+    const body = box(4.8, 2.5, 2.3, lam(0x4f7aa8)); body.position.y = 1.35; cab.add(body);
+    const roof = box(5, .14, 2.5, lam(0xe9e4d6)); roof.position.y = 2.67; cab.add(roof);
+    const winM = new THREE.MeshBasicMaterial({ color: 0x2b3a4a }); G.winM = winM;
+    [-1.4, 0, 1.4].forEach(x => { const w = box(.8, .6, .05, winM); w.position.set(x, 1.6, 1.16); cab.add(w); });
+    const door = box(.7, 1.6, .05, lam(0x2b2f36)); door.position.set(2, .95, 1.16); cab.add(door);
+    const legs = box(4.6, .25, 2.1, lam(0x3a3f46)); legs.position.y = .12; cab.add(legs);
+    const csh = new THREE.Mesh(blobGeo(), blobMat()); csh.scale.set(3.4, 1, 2.2); csh.position.y = .03; cab.add(csh);
+    // fireflies around the site edge
+    const nF = PHONE() ? 28 : 60, fp = new Float32Array(nF * 3), fd = [];
+    for (let i = 0; i < nF; i++) { const a = Math.random() * TAU, r = (Math.hypot(G.x1 - G.x0, G.z1 - G.z0) / 2) + 2 + Math.random() * 10; fd.push({ x: G.cx + Math.cos(a) * r, z: G.cz + Math.sin(a) * r, y: .6 + Math.random() * 2, ph: Math.random() * TAU }); }
+    const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fp, 3));
+    fire = new THREE.Points(fg, new THREE.PointsMaterial({ map: glowTex(), size: .55, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xd8ff8a }));
+    fire.userData.d = fd; fire.frustumCulled = false; g.add(fire);
+    // rain streaks around the camera target
+    const nR = PHONE() ? 220 : 520, rp = new Float32Array(nR * 6), rd = [];
+    for (let i = 0; i < nR; i++) rd.push({ x: (Math.random() - .5) * 2, z: (Math.random() - .5) * 2, y: Math.random() * 14, v: 16 + Math.random() * 6 });
+    const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3));
+    rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xc7d6e6, transparent: true, opacity: .45, depthWrite: false }));
+    rain.userData.d = rd; rain.frustumCulled = false; g.add(rain);
+  }
+  function applyMood() {
+    if (!G) return;
+    const hemi = scene.children.find(o => o.isHemisphereLight), sun = scene.children.find(o => o.isDirectionalLight);
+    const M_ = {
+      day:    { hs: 0xffffff, hg: 0x8a8f7a, hi: 1.05, sc: 0xffffff, si: 1.2, sp: [-60, 120, 80], fog: 0xdde9f2, lamp: 0, glow: 0, win: 0x2b3a4a, head: 0x8a8a7a, fire: 0, rain: 0, blob: .8 },
+      golden: { hs: 0xffe3bf, hg: 0x6b5a3a, hi: .95, sc: 0xffbf7a, si: 1.55, sp: [-120, 55, 70], fog: 0xf3cfa4, lamp: 8, glow: .35, win: 0xffcf7a, head: 0xffe0a0, fire: 0, rain: 0, blob: .95 },
+      night:  { hs: 0x6f86c9, hg: 0x1b2233, hi: .5, sc: 0x9fb4ff, si: .38, sp: [60, 120, -40], fog: 0x1a2546, lamp: 40, glow: 1, win: 0xffc061, head: 0xfff0c0, fire: 1, rain: 0, blob: .45 },
+      rain:   { hs: 0xc9d3dc, hg: 0x55606a, hi: .85, sc: 0xdfe6ee, si: .5, sp: [-40, 120, 60], fog: 0x9aa5ae, lamp: 14, glow: .55, win: 0xffcf7a, head: 0xffe8b0, fire: 0, rain: 1, blob: .5 },
+    }[mood];
+    if (hemi) { hemi.color.setHex(M_.hs); hemi.groundColor.setHex(M_.hg); hemi.intensity = M_.hi; }
+    if (sun) { sun.color.setHex(M_.sc); sun.intensity = M_.si; sun.position.set(...M_.sp); }
+    scene.background = skies[mood]; if (scene.fog) { scene.fog.color.setHex(M_.fog); scene.fog.near = G.size * (mood === 'rain' ? 1.6 : mood === 'night' ? 2 : 2.6); scene.fog.far = G.size * (mood === 'rain' ? 5 : 8); }
+    LAMPS.forEach(l => { l.intensity = M_.lamp; });
+    (G.glows || []).forEach(s => { s.material.opacity = M_.glow * (s.isSprite ? 1 : .55); s.visible = M_.glow > 0; });
+    (G.lampHeads || []).forEach(h => h.material.color.setHex(M_.head));
+    if (G.winM) G.winM.color.setHex(M_.win);
+    if (fire) fire.visible = !!M_.fire; if (rain) rain.visible = !!M_.rain;
+    if (BLOBM) BLOBM.opacity = M_.blob;
+    rainSound(M_.rain);
+    document.body.dataset.mood = mood;
+    const b = document.getElementById('moodB'); if (b) { b.dataset.i = MOOD_ICON[mood]; b.textContent = MOOD_ICON[mood] + ' ' + mood[0].toUpperCase() + mood.slice(1); b.title = 'Light and weather: ' + mood + ' (tap to change)'; }
+  }
+  function setMood(m) { mood = MOODS.includes(m) ? m : MOODS[(MOODS.indexOf(mood) + 1) % MOODS.length]; try { localStorage.setItem('qsflix-lab-mood', mood); } catch (e) { /* private */ } applyMood(); sfx('tab'); }
+  function moodUpdate(dt, now) {
+    if (fire && fire.visible) {
+      const a = fire.geometry.attributes.position.array, t = now / 1000;
+      fire.userData.d.forEach((f, i) => { a[i * 3] = f.x + Math.sin(t * .7 + f.ph) * .8; a[i * 3 + 1] = f.y + Math.sin(t * 1.3 + f.ph * 2) * .35; a[i * 3 + 2] = f.z + Math.cos(t * .6 + f.ph) * .8; });
+      fire.geometry.attributes.position.needsUpdate = true; fire.material.opacity = .65 + .35 * Math.sin(t * 3);
+    }
+    if (rain && rain.visible) {
+      const a = rain.geometry.attributes.position.array, tg = controls.target, R = Math.max(14, G.size * .9);
+      rain.userData.d.forEach((r, i) => {
+        r.y -= r.v * dt; if (r.y < 0) { r.y = 12 + Math.random() * 4; r.x = (Math.random() - .5) * 2; r.z = (Math.random() - .5) * 2; }
+        const x = tg.x + r.x * R, z = tg.z + r.z * R; a.set([x, r.y, z, x + .05, r.y + .55, z + .02], i * 6);
+      });
+      rain.geometry.attributes.position.needsUpdate = true;
+    }
+    if (mood === 'night' && LAMPS.length) LAMPS[0].intensity = 40 * (.93 + .07 * Math.sin(now / 90) * Math.sin(now / 37));   // a gentle flicker
+    ambT -= dt; if (ambT <= 0) { ambT = .8 + Math.random() * 1.6; if (mood === 'night' && Math.random() < .7) sfx('cricket'); if (mood === 'day' && Math.random() < .25) sfx('bird'); if (mood === 'golden' && Math.random() < .12) sfx('bird'); }
+  }
   function scenery(g, rnd) {
     const n = 44, tr = new THREE.InstancedMesh(new THREE.CylinderGeometry(.16, .24, 2.4, 6), lam(0x6b4a2b), n), cr = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), lam(0xffffff), n);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color(), greens = [0x3f8f3f, 0x2f7a34, 0x4f9a3c, 0x5aa84a];
     const R0 = Math.hypot(G.x1 - G.x0, G.z1 - G.z0) / 2;
+    const sh = new THREE.InstancedMesh(blobGeo(), blobMat(), n);
     let k = 0, guard = 0;
     while (k < n && guard++ < 800) {
       const a = rnd() * TAU, r = R0 + 6 + rnd() * 18, x = G.cx + Math.cos(a) * r, z = G.cz + Math.sin(a) * r;
       if (x > G.x1 && x < G.x1 + 9 && Math.abs(z - G.cz) < 12) continue;            // keep the truck bay clear
       const h = .8 + rnd() * .7, cs = 1.4 + rnd() * 1.3;
       tr.setMatrixAt(k, m4.compose(p.set(x, 1.2 * h, z), q.identity(), s.set(h, h, h)));
+      sh.setMatrixAt(k, m4.compose(p.set(x + .35, .03, z + .3), q.identity(), s.set(cs * 1.15, 1, cs * 1.15)));
       cr.setMatrixAt(k, m4.compose(p.set(x, 2.4 * h + cs * .6, z), q.identity(), s.set(cs, cs * 1.1, cs)));
       cr.setColorAt(k, col.set(greens[Math.floor(rnd() * greens.length)])); k++;
     }
-    tr.count = cr.count = k; g.add(tr, cr);
+    tr.count = cr.count = sh.count = k; g.add(sh, tr, cr);
   }
 
   /* ---------- machines ---------- */
@@ -663,6 +828,7 @@ export function createWorld(C) {
       hud.insertBefore(b, document.getElementById('helpB'));
     }
     const rail = document.querySelector('.rail');
+    if (rail && !document.getElementById('moodB')) { const b = document.createElement('button'); b.className = 'ico'; b.id = 'moodB'; b.addEventListener('click', () => setMood()); rail.insertBefore(b, rail.firstChild); }
     if (rail && !document.getElementById('walkB')) { const b = document.createElement('button'); b.className = 'ico'; b.id = 'walkB'; b.title = 'Walk around the site (V)'; b.textContent = 'Walk (V)'; b.addEventListener('click', () => setWalk(!walk.on)); rail.appendChild(b); }
     const sec = document.getElementById('secB');
     if (sec && !document.getElementById('cutR')) {
@@ -682,7 +848,7 @@ export function createWorld(C) {
     excUpdate(G.exc, dt); truckUpdate(G.truck, dt);
     if (G.mixer) { G.mixer.spin = Math.max(0, G.mixer.spin - dt); G.mixer.rot.rotation.z += dt * (.6 + G.mixer.spin * 5); }
     if (G.pumpT > 0) { G.pumpT -= dt; if (G.pumpT <= 0) G.pump.visible = false; }
-    partsUpdate(dt);
+    partsUpdate(dt); moodUpdate(dt, now);
     gT += dt; guideMats.forEach(([f]) => { f.opacity = .2 + .25 * (.5 + .5 * Math.sin(gT * 4)); });
     G.arrows.forEach(a => { a.position.y = a.userData.y + Math.sin(gT * 4 + a.userData.ph) * .18; a.rotation.y += dt * 2; });
     if (shakeT > 0 && !walk.on) { shakeT -= dt; off.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(shakeA * Math.max(0, shakeT) * 6); camera.position.add(off); }
@@ -690,5 +856,5 @@ export function createWorld(C) {
   }
   function after() { if (off.lengthSq()) camera.position.sub(off); }
 
-  return { buildSite, afterPieces, fx, take, frame, after, celebrate, setXray, setSection, floorAt, walking: () => walk.on, setWalk, guide };
+  return { buildSite, afterPieces, fx, take, frame, after, celebrate, setXray, setSection, floorAt, walking: () => walk.on, setWalk, guide, setMood, mood: () => mood };
 }

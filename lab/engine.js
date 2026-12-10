@@ -15,7 +15,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createWorld, sfx, emit } from './world.js?v=6';
+import { createWorld, sfx, emit } from './world.js?v=7';
 import { mergeGuide, guideSeen } from './learn.js?v=1';
 
 /* =====================================================================
@@ -684,7 +684,7 @@ function mergeCoach() {
     if (!pair) return;
     setTimeout(() => [lineById(pair[0].lids[0]), lineById(pair[1].lids[0])].forEach(l => { const el = l && document.querySelector(`.ln[data-l="${l.id}"]`); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('coach'); setTimeout(() => el.classList.remove('coach'), 4500); } }), 120);
   };
-  if (!guideSeen()) { mergeGuide({ lab: S.lab, onTry: showPair }); return; }   // first time: the picture story
+  if (!guideSeen()) { (sfx('open'), mergeGuide)({ lab: S.lab, onTry: showPair }); return; }   // first time: the picture story
   if (!pair) return;
   const la = lineById(pair[0].lids[0]), lb = lineById(pair[1].lids[0]), p = repPiece(pair[0]), R = LIB[p.type], same = lineSig(la) === lineSig(lb);
   const row = (l, cls = '') => `<div class="mc-ln ${cls}"><span class="mc-a">${partsHtml(l)}</span><span class="mc-b">${l.dims.map(f2).join(' × ')}</span></div>`;
@@ -776,7 +776,7 @@ function addPieceCard(p) {
   const sh = $('#shelf'), d = document.createElement('div');
   d.className = 'pc new'; d.dataset.p = p.id; d.tabIndex = 0;
   d.innerHTML = `<b>${esc(p.tag)}</b> · ${LIB[p.type].unit}${sketchSVG(p)}${esc(tPart(p.t).l)}/ ${p.dims.map(f2).join(' × ')}<br>= <span class="q">${LIB[p.type].unit === 'Item' ? 'Item' : (p.ddt ? '−' : '') + f2(Math.abs(pieceSq(p)))}</span>`;
-  sh.appendChild(d); d.scrollIntoView({ block: 'nearest', inline: 'end', behavior: SPEED ? 'smooth' : 'auto' });
+  sh.appendChild(d); sfx('card'); d.scrollIntoView({ block: 'nearest', inline: 'end', behavior: SPEED ? 'smooth' : 'auto' });
 }
 
 /* =====================================================================
@@ -791,7 +791,7 @@ function computePhases() {
 }
 function msg(t) { $('#msg').textContent = t; }
 function score(ok, mistake) {
-  sfx(ok ? 'ok' : 'bad');
+  sfx(ok ? 'ok' : 'bad', ok ? (S.game.streak || 0) + 1 : 0);
   if (S.sandbox) return;                  // sandbox: nothing is marked
   const g = S.game; g.att++;
   if (ok) { g.ok++; g.streak++; if (g.streak > g.best) { g.best = g.streak; try { localStorage.setItem('qsflix-lab-streak', g.best); } catch (e) {} } }
@@ -967,7 +967,7 @@ function finalCard() { setPhase('done'); roundCard('All rounds done', S.game.mis
 let modalNext = null;
 function modal(title, body, next, go = 'Close') {
   $('#mTitle').textContent = title; $('#mBody').innerHTML = body; $('#mGo').textContent = next ? go : 'Close';
-  modalNext = next || null; $('#modal').hidden = false; $('#mGo').focus();
+  modalNext = next || null; $('#modal').hidden = false; $('#mGo').focus(); sfx('open');
 }
 function closeModal() { $('#modal').hidden = true; const n = modalNext; modalNext = null; if (n) n(); }
 function infoDrawer(it) {
@@ -1301,8 +1301,8 @@ export function startLab(cfg) {
     const vs2 = $('.viewseg'); if (vs2) { const pb = document.createElement('button'); pb.className = 'bev pj-b pj-top'; pb.hidden = true; pb.textContent = '🏗 View finished project'; vs2.before(pb); }
     document.querySelectorAll('.pj-b').forEach(b => b.addEventListener('click', viewProject));
     // the picture guide to merging, any time
-    const vsg = $('.viewseg'); if (vsg) { const g = document.createElement('button'); g.className = 'bev mg-b'; g.innerHTML = '🎬 How merging works'; g.onclick = () => mergeGuide({ lab: S.lab }); vsg.appendChild(g); }
-    const qs = $('.q-sub'); if (qs) { const g = document.createElement('button'); g.className = 'bev'; g.innerHTML = '🎬 Merging'; g.title = 'How merging works (picture guide)'; g.onclick = () => mergeGuide({ lab: S.lab }); qs.appendChild(g); }
+    const vsg = $('.viewseg'); if (vsg) { const g = document.createElement('button'); g.className = 'bev mg-b'; g.innerHTML = '🎬 How merging works'; g.onclick = () => (sfx('open'), mergeGuide)({ lab: S.lab }); vsg.appendChild(g); }
+    const qs = $('.q-sub'); if (qs) { const g = document.createElement('button'); g.className = 'bev'; g.innerHTML = '🎬 Merging'; g.title = 'How merging works (picture guide)'; g.onclick = () => (sfx('open'), mergeGuide)({ lab: S.lab }); qs.appendChild(g); }
     $('#projBox .pj-h').insertAdjacentHTML('beforeend', '<button class="bev pj-list" data-pjl aria-label="Show the full list">☰ List</button>');
   }
   // paper interaction
