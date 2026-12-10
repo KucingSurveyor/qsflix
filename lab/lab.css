@@ -828,3 +828,12 @@ body.dig-done .hotbar,body.dig-done .toolcard,body.dig-done .tray{display:none!i
 .num-tip{max-width:240px}
 .paper .item.pv-on{scroll-margin-top:8px}
 .dockL .pv-t,body.pj-open .pv-t{flex:1}.dockL .pv-t b,body.pj-open .pv-t b{white-space:normal}
+/* loose (unmerged) lines: one neutral icon, no heading, so the description has to be read */
+.item .hdg.loose{font:700 11px/1.2 var(--mono);color:#7a6a45;text-decoration:none;letter-spacing:0;cursor:default}
+.hdg-i.lq{background:#efe6cc;color:#7a6a45;box-shadow:inset 0 0 0 2px #b9a77a;font:900 14px/1 var(--dsp)}
+/* demo captions */
+.demo-cap{position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:65;display:flex;align-items:center;gap:10px;width:min(560px,calc(100% - 16px));padding:10px 12px;background:#0f141b;color:var(--ink);border-radius:8px;box-shadow:inset 0 0 0 2px var(--gold),0 14px 34px rgba(0,0,0,.55);font-size:13.5px;line-height:1.45}
+.demo-cap .dc-t{flex:1;min-width:0}.demo-cap .dc-t>b:first-child{display:block;color:var(--gold);font:800 12px/1.3 var(--dsp);letter-spacing:.03em;text-transform:uppercase;margin-bottom:2px}
+.demo-cap code{font:700 12.5px var(--mono);color:#ffcc4d}.demo-cap small{display:block;font:500 11px/1.35 var(--mono);color:var(--muted)}
+.demo-cap .bev{flex:0 0 auto;padding:7px 10px;font-size:12px}
+#mergeB.coach{animation:canp 1s infinite;box-shadow:0 0 0 3px #ffcc4d}

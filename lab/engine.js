@@ -466,7 +466,7 @@ function srcHtml(pids) {
   const ps = pids.map(pieceById).filter(Boolean); if (!ps.length || LIB[ps[0].type].unit === 'Item') return '';
   const unit = LIB[ps[0].type].unit, names = unit === 'm' ? 'length' : unit === 'm²' ? 'length × width' : unit === 'm³' ? 'length × width × depth' : '';
   const row = p => { const d = p.dims || []; return `<li class="${p.ddt ? 'ddt' : ''}"><b>${p.ddt ? 'Ddt. ' : ''}${esc(p.tag)}</b>${p.label ? ` <i>${esc(p.label)}</i>` : ''}<code>${d.length ? esc(tPart(p.t).l) + '/ ' + d.map(f2).join(' × ') + ' = ' : ''}${p.ddt ? '−' : ''}${f2(Math.abs(pieceSq(p)))} ${unit}</code>${p.wnote ? `<small>from the drawing: ${esc(p.wnote)}</small>` : ''}</li>`; };
-  const d0 = descOf(ps[0]), rel = S.pieces.filter(q => q.type === ps[0].type && !ps.includes(q) && descOf(q) === d0), all = ps.concat(rel);
+  const d0 = descOf(ps[0]), rel = mergePending() ? [] : S.pieces.filter(q => q.type === ps[0].type && !ps.includes(q) && descOf(q) === d0), all = ps.concat(rel);
   const add = all.filter(p => !p.ddt), ddt = all.filter(p => p.ddt), sum = a => a.reduce((t, p) => t + Math.abs(pieceSq(p)), 0), cut = (a, n = 6) => a.slice(0, n).map(row).join('') + (a.length > n ? `<li><i>and ${a.length - n} more, on the paper</i></li>` : '');
   let h = `<h5>📐 Where the numbers come from</h5><p>${names ? `Each line is <b>timesing/ ${names}</b>. ` : ''}The figures are worked out from the drawing dimensions in the waste column first, then booked.</p><ul class="pv-src">${cut(ps)}</ul>`;
   h += '<h5 class="red">✂ How to deduct (Ddt.)</h5>';
@@ -523,7 +523,8 @@ function previewPieces(pids, title, sub, key) {
   });
   { // every card and paper line with the same description lights up too: blue = Add, red = Ddt.
     const ps = pids.map(pieceById).filter(Boolean), d0 = ps[0] && descOf(ps[0]);
-    if (ps[0]) S.pieces.filter(q => q.type === ps[0].type && descOf(q) === d0).forEach(q => {
+    const hush = mergePending();   // while lines are still to be merged, lighting up the whole group would give the answer away
+    if (ps[0]) S.pieces.filter(q => hush ? ps.includes(q) : q.type === ps[0].type && descOf(q) === d0).forEach(q => {
       const me = ps.includes(q), cls = [q.ddt ? 'rel-ddt' : 'rel-add'].concat(me ? ['rel-me'] : []);
       document.querySelectorAll(`#shelf .pc[data-p="${q.id}"]`).forEach(c => c.classList.add(...cls));
       S.lines.filter(l => l.pids.includes(q.id)).forEach(l => { const el = document.querySelector(`.ln[data-l="${l.id}"]`); if (el) el.classList.add(...cls); });
@@ -827,22 +828,27 @@ function icoHtml(type) {
   return `<span class="hdg-i" style="--tc:${t ? t.col : '#888'}">${t && IC[t.id] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[t.id]}</svg>` : '■'}</span>`;
 }
 function hdgHtml(type) { return `<div class="hdg">${icoHtml(type)}<span>${esc(LIB[type].heading)}</span></div>`; }
+/* a line that still has a twin with the same description somewhere on the paper: it gets one neutral icon and no heading,
+   so the student has to READ the descriptions to find what belongs together (the heading appears once it is merged) */
+const looseItem = it => S.phase === 'dig' && S.items.some(o => o !== it && o.key === it.key);
+const mergePending = () => S.phase === 'dig' && S.items.some(looseItem);
+const LOOSE_HDG = '<div class="hdg loose"><span class="hdg-i lq">?</span><span>Not merged yet · read the description</span></div>';
 function itemHtml(it, prev, mode) {
-  const p = repPiece(it), R = LIB[it.type];
+  const p = repPiece(it), R = LIB[it.type], loose = looseItem(it), prevLoose = prev && looseItem(prev);
   let txt = esc(descOf(p));
-  if (prev && prev.type === it.type) {                       // Ditto: same item, exactly one field differs
+  if (prev && prev.type === it.type && !loose && !prevLoose) {                       // Ditto: same item, exactly one field differs
     const a = segsOf(repPiece(prev)), b = segsOf(p);
     const diff = b.filter(s => s.k && !a.some(x => x.k === s.k && x.s === s.s));
     const fa = a.filter(s => s.k).length, fb = b.filter(s => s.k).length;
     if (diff.length === 1 && fa === fb) txt = `Ditto ${esc(diff[0].s.replace(/^, /, ''))} ditto`;
   }
-  const head = !prev || prev.type !== it.type ? hdgHtml(it.type) : '';
+  const head = loose ? LOOSE_HDG : !prev || prev.type !== it.type || prevLoose ? hdgHtml(it.type) : '';
   const lines = it.lids.map(id => lineHtml(lineById(id), it, mode)).join('');
   const multi = it.lids.length > 1 || it.lids.some(id => lineById(id).pids.length > 1);
   const chks = it.lids.map(lineById).filter(l => l.pids.length > 1).map(l => { const c = lineCheck(l); return `<div class="chk ${c.ok ? 'ok' : 'no'}">${c.ok ? '✓' : '✗'} ${l.pids.length} pieces: Σ ${f2(c.sumP)}${l.waste && l.waste.adj.length ? ' + girth adjustment' : ''} = merged ${f2(Math.abs(c.got))} ${R.unit}</div>`; }).join('');
   const ln = (S.scen.lectureNotes || []).filter(n => n.type === it.type).map(n => `<div class="lnote">Lecture sheet differs: ${esc(n.text)}</div>`).join('');
   const tot = mode !== 'square' && it.lids.length > 1 && R.unit !== 'Item' ? `<div class="tot"><div></div><div></div><div class="c">${f2(itemTotal(it))}</div><div class="d">SQD ${R.unit}</div></div>` : '';
-  return `<div class="item${multi ? ' brk' : ''}" data-i="${it.id}"><div class="desc">${head}<div class="txt">${txt}</div><button class="clause" data-info="${it.id}">ⓘ SMM2 ${esc(R.clause)} · ${R.unit}</button><button class="pv-b" data-pv="${it.id}">👁 Show on site</button></div>${lines}${tot}${chks}${ln}</div>`;
+  return `<div class="item${multi ? ' brk' : ''}${loose ? ' loose' : ''}" data-i="${it.id}"><div class="desc">${head}<div class="txt">${txt}</div>${loose ? '' : `<button class="clause" data-info="${it.id}">ⓘ SMM2 ${esc(R.clause)} · ${R.unit}</button>`}<button class="pv-b" data-pv="${it.id}">👁 Show on site</button></div>${lines}${tot}${chks}${ln}</div>`;
 }
 function renderPaper() {
   const el = $('#paper'); if (!el) return;
@@ -854,7 +860,7 @@ function renderPaper() {
     S.takenOrder.forEach((pid, n) => {
       const p = pieceById(pid), R = LIB[p.type], prevP = n ? pieceById(S.takenOrder[n - 1]) : null;
       const fake = { id: 'b' + pid, pids: [pid], parts: [tPart(p.t)], dims: p.dims.map(r2), ddt: !!p.ddt, waste: null };
-      h += `<div class="item"><div class="desc">${!prevP || prevP.type !== p.type ? hdgHtml(p.type) : ''}<div class="txt">${esc(descOf(p))}</div></div>
+      h += `<div class="item loose"><div class="desc">${LOOSE_HDG.replace('Not merged yet · read the description', 'Loose line')}<div class="txt">${esc(descOf(p))}</div></div>
         <div class="ln${p.ddt ? ' ddt' : ''}" data-b="${pid}"><div class="a">${esc(tPart(p.t).l)}/</div><div class="bcol">${dimsHtml(fake)}</div><div class="c">${R.unit === 'Item' ? 'Item' : f2(Math.abs(pieceSq(p)))}</div><div class="d"><span class="w">${p.ddt ? '<b class="sg">Ddt.</b> ' : ''}(${esc(p.tag)}</span></div></div></div>`;
     });
   } else {
@@ -1276,17 +1282,59 @@ function renderDetail(p) {
 }
 
 /* demo: take everything off, then merge like items ------------------- */
+/* a slow, captioned walk-through: the first piece of every tool is done step by step, then the first merge is shown
+   line by line; "Skip" runs the rest quickly */
+let demoFast = false;
+function demoCap(html) {
+  let c = $('#demoCap');
+  if (!c) { c = document.createElement('div'); c.id = 'demoCap'; c.className = 'demo-cap'; c.hidden = true; document.body.appendChild(c); c.addEventListener('click', e => { const b = e.target.closest('[data-dx]'); if (b) { demoFast = true; b.disabled = true; b.textContent = 'Skipping…'; } }); }
+  if (html == null) { c.hidden = true; return; }
+  c.innerHTML = `<div class="dc-t">${html}</div><button class="bev" data-dx ${demoFast ? 'disabled' : ''}>${demoFast ? 'Skipping…' : 'Skip ▸▸'}</button>`; c.hidden = false;
+}
+const dwait = ms => (demoFast || SPEED === 0) ? wait(40) : new Promise(r => setTimeout(r, ms));
 async function quickDemo() {
   if (S.phase === 'count') { countable().forEach(e => e.counted = true); refreshLegend(); setPhase('dig'); }
-  if (S.phase !== 'dig') { toast('Quick demo runs in the Dig & Merge round. Press Reset first.'); return; }
-  const prev = SPEED; if (SPEED > 0) SPEED = Math.max(SPEED, 4);
-  $('#demoB').disabled = true;
-  const order = S.pieces.filter(p => !p.taken).sort((a, b) => LIB[a.type].order - LIB[b.type].order);
-  for (const p of order) { const tl = toolFor(p.type); if (tl) setTool(tl.id, true); await takeOff(p, { quiet: true }); await wait(140); }
-  await wait(400);
+  if (S.phase !== 'dig') { toast('The demo runs in the Dig & Merge round. Press Reset first.'); return; }
+  const prev = SPEED, pace = () => { SPEED = prev === 0 ? 0 : demoFast ? Math.max(prev, 4) : Math.min(prev, 1); };
+  demoFast = false; $('#demoB').disabled = true; document.body.classList.add('demo-on');
+  const order = S.pieces.filter(p => !p.taken).sort((a, b) => LIB[a.type].order - LIB[b.type].order), seen = new Set();
+  let n = 0; toSite();
+  for (const p of order) {
+    const tl = toolFor(p.type), first = !seen.has(p.type); seen.add(p.type); pace();
+    if (condLocked(p)) continue;
+    if (first && !demoFast) {
+      demoCap(`<b>Step ${++n} · ${esc(LIB[p.type].heading)}</b>1. Pick tool <b>${tl ? tl.key + ' · ' + esc(tl.name) : ''}</b> from the bar.`);
+      if (tl) setTool(tl.id, true); await dwait(1500);
+      demoCap(`<b>Step ${n} · ${esc(LIB[p.type].heading)}</b>2. Click <b>${p.ddt ? 'Ddt. ' : ''}${esc(p.tag)}</b> on the site (or its glowing card).`);
+      setHover(p); await dwait(1400); setHover(null);
+      await takeOff(p, { quiet: true });
+      demoCap(`<b>Step ${n} · ${esc(LIB[p.type].heading)}</b>3. Its line is written on the paper: <code>${p.dims && p.dims.length ? esc(tPart(p.t).l) + '/ ' + p.dims.map(f2).join(' × ') : 'Item'}</code>${p.wnote ? `<small>${esc(p.wnote)}</small>` : ''}`);
+      await dwait(2300);
+    } else {
+      if (!demoFast) demoCap(`<b>${esc(LIB[p.type].heading)}</b>Same tool, next piece: <b>${p.ddt ? 'Ddt. ' : ''}${esc(p.tag)}</b>${p.ddt ? ' (a deduction, booked in red)' : ''}`);
+      if (tl) setTool(tl.id, true); await takeOff(p, { quiet: true }); await dwait(650);
+    }
+  }
+  for (const b of document.querySelectorAll('#condBox [data-cond]')) { if (!demoFast) demoCap('<b>Site conditions</b>The trenches are open, so rock and water show up. One tap books each.'); b.click(); await dwait(1800); }
+  for (const p of S.pieces.filter(q => !q.taken)) { pace(); const tl = toolFor(p.type); if (tl) setTool(tl.id, true); await takeOff(p, { quiet: true }); await dwait(400); }
+  // merging, shown slowly once
+  pace(); await dwait(600);
+  { const t = $('.mtabs button[data-tab="paper"]'); if (t && matchMedia('(max-width:900px)').matches) t.click(); }
+  const byKey = new Map(); S.items.forEach(it => { if (!byKey.has(it.key)) byKey.set(it.key, []); byKey.get(it.key).push(it); });
+  const grp = [...byKey.values()].find(a => a.length > 1 && !a.some(it => it.lids.some(id => lineById(id).pids.some(pid => pieceById(pid).girth))));
+  if (grp && !demoFast) {
+    const lids = grp.flatMap(it => it.lids), show = id => { const el = document.querySelector(`.ln[data-l="${id}"]`); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    demoCap('<b>Merging · 1</b>Every loose line has the same <b>?</b> icon. Read the descriptions and find two that say exactly the same thing.'); S.sel.clear(); renderPaper(); show(lids[0]); await dwait(2600);
+    for (let k = 0; k < lids.length; k++) { S.sel.add(lids[k]); renderPaper(); show(lids[k]); demoCap(`<b>Merging · 2</b>Tick line ${k + 1}: “${esc(descOf(repPiece(grp[0])).slice(0, 70))}…”`); sfx('hover'); await dwait(1700); }
+    demoCap('<b>Merging · 3</b>Same description on all of them, so press <b>Merge</b>.'); $('#mergeB').classList.add('coach'); await dwait(1700); $('#mergeB').classList.remove('coach');
+    if (!demoFast) { await mergeSelected({ quiet: true }); show(lids[0]);
+      demoCap('<b>Merging · 4</b>Now it is one description with its real heading. The plus line stays on top, every <b style="color:#ff6a5e">Ddt.</b> goes below in red, and the paper totals them.'); await dwait(3600); }
+    demoCap('<b>Merging · 5</b>The rest are merged the same way…'); await dwait(1500);
+  }
+  demoFast = true; pace();
   await autoMerge();
-  SPEED = prev; $('#demoB').disabled = false;
-  toast('Demo done: every piece is off and like descriptions are merged. Press “Check merging”.');
+  SPEED = prev; $('#demoB').disabled = false; demoCap(null); document.body.classList.remove('demo-on');
+  toast('Demo done: every piece is off and like descriptions are merged. Press Restart to try it yourself.');
 }
 export async function autoMerge() {
   const byKey = new Map(); S.items.forEach(it => { if (!byKey.has(it.key)) byKey.set(it.key, []); byKey.get(it.key).push(it); });
