@@ -548,6 +548,10 @@ function previewItem(it) {
   const q = R.unit === 'Item' ? 'Item' : f2(Math.abs(itemTotal(it))) + ' ' + R.unit;
   previewPieces(pids, R.heading, `${q} · ${pids.length} piece${pids.length > 1 ? 's' : ''}${nd ? ` (${nd} deducted, in red)` : ''}`, 'it-' + it.id);
   document.querySelectorAll(`#paper .item[data-i="${it.id}"], #projList [data-pi="${it.id}"]`).forEach(x => x.classList.add('pv-on'));
+  if (!S.phone) {   // the calculation for this item comes into view on the dimension paper as well
+    const tb = document.querySelector('.side-tabs button[data-st="paper"]'); if (tb && !tb.classList.contains('on')) tb.click();
+    setTimeout(() => { const el = document.querySelector(`#paper .item[data-i="${it.id}"]`); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
+  }
 }
 
 /* view the finished project: the built site plus the final bill of quantities */
@@ -1567,6 +1571,41 @@ export function startLab(cfg) {
   $('#dotB').addEventListener('click', toggleDotted);
   $('#vAfter').addEventListener('click', () => { S.view = 'after'; syncViewBtns(); renderPaper(); });
   $('#vBefore').addEventListener('click', () => { S.view = 'before'; S.sel.clear(); syncViewBtns(); renderPaper(); });
+  { // hover any number on the dimension paper: a tip says what it is and where it comes from on the drawing; the piece lights up on site
+    const tip = document.createElement('div'); tip.className = 'pm-tip num-tip'; tip.hidden = true; document.body.appendChild(tip);
+    const eq = (t, v) => Math.abs(+t / 1000 - v) < .006 || (t.includes('.') && Math.abs(+t - v) < .006), nums = x => String(x || '').match(/\d+(?:\.\d+)?/g) || [];
+    const segs = q => String(q.wnote || '').split(/;| · /).map(x => x.trim()).filter(Boolean), order = p => [p].concat(S.pieces.filter(q => q !== p && q.tag === p.tag), S.pieces.filter(q => q !== p && q.tag !== p.tag));
+    const src = (p, v) => {          // best first: a working that ends in this figure, the girth note, any working or label that mentions it
+      const qs = order(p); let r;
+      for (const q of qs) { r = segs(q).find(sg => { const n = nums(sg); return n.length && eq(n[n.length - 1], v); }); if (r) return 'from the drawing: ' + r; }
+      const g = Object.values(S.scen.girth || {}).map(x => x.note).find(n => { const m = nums(n); return m.length && eq(m[m.length - 1], v); }); if (g) return 'centre-line girth. ' + g;
+      for (const q of qs.filter(q => q.tag === p.tag)) { r = segs(q).find(sg => !sg.includes('=') && nums(sg).some(n => eq(n, v))); if (r) return 'from the drawing: ' + r; }
+      for (const q of qs) if (nums(q.label).some(n => eq(n, v))) return 'from the section drawing: ' + q.label + ' (' + q.tag + ')';
+      return '';
+    };
+    const off = () => { tip.hidden = true; if (tip._p) { tip._p = null; setHover(null); } };
+    $('#paper').addEventListener('pointermove', e => {
+      const cell = e.target.closest('.ln .a, .ln .bcol, .ln .c'), ln = cell && cell.closest('.ln'), l = ln && lineById(ln.dataset.l);
+      if (!l || document.body.classList.contains('exam') || e.target.closest('input')) { off(); return; }
+      const ps = l.pids.map(pieceById).filter(Boolean), p0 = ps[0]; if (!p0) { off(); return; }
+      const R = LIB[p0.type], unit = R.unit, names = unit === 'm' ? ['length'] : ['length', 'width', unit === 'm³' ? 'depth / thickness' : 'height'], many = ps.length > 1 ? `<small>same for ${ps.length} merged pieces: ${esc(ps.map(q => q.tag).join(', '))}</small>` : '';
+      let h = '';
+      if (cell.classList.contains('bcol')) {
+        const sp = e.target.closest('.bcol span'), i = sp ? [...cell.children].indexOf(sp) : -1; if (i < 0) { off(); return; }
+        const v = r2(l.dims[i]), sg = l.waste ? '' : src(p0, v);
+        h = `<b>${f2(v)} m · ${names[i] || 'dimension'}</b><small>${sg ? esc(sg) : i === 2 ? 'read from the section drawing and the description (depth or thickness)' : p0.wnote ? 'from the drawing: ' + esc(p0.wnote) : 'taken from the plan dimensions of ' + esc(p0.label || p0.tag)}</small>${many}`;
+      } else if (cell.classList.contains('a')) {
+        const T = l.parts.map(q => q.l + '/').join(' + '); if (!T) { off(); return; }
+        h = `<b>${esc(T)} · timesing</b><small>The dimensions beside it are multiplied by this.${p0.type === 'formwork' && l.parts.some(q => q.v === 2) ? ' 2/ = the external face + the internal face.' : ''}${l.parts.some(q => /14|π/.test(q.l)) ? ' A fraction like this turns a square or a radius into a curved shape.' : ''}${p0.label ? ' ' + esc(p0.label) + '.' : ''}</small>${many}`;
+      } else {
+        if (unit === 'Item' || S.phase === 'square') { off(); return; }
+        h = `<b>= ${l.ddt ? '−' : ''}${f2(Math.abs(lineSq(l)))} ${unit}</b><small>${esc(fracLabel(r2(lineV(l))))} × ${l.dims.map(f2).join(' × ')}${l.ddt ? ' · Ddt.: taken away from the total of this description' : ''}</small>`;
+      }
+      tip.innerHTML = h; tip.hidden = false; tip.style.left = Math.max(8, Math.min(innerWidth - 250, e.clientX - 250)) + 'px'; tip.style.top = Math.min(innerHeight - 90, e.clientY + 16) + 'px';
+      if (tip._p !== p0) { tip._p = p0; setHover(p0); }
+    });
+    $('#paper').addEventListener('pointerleave', off);
+  }
   $('#shelf').addEventListener('click', e => { const c = e.target.closest('.pc'); if (!c) return; const p = pieceById(c.dataset.p); previewPieces([p.id], (p.ddt ? 'Ddt. ' : '') + p.tag + ' · ' + LIB[p.type].heading, `${tPart(p.t).l}/ ${p.dims.map(f2).join(' × ')} = ${LIB[p.type].unit === 'Item' ? 'Item' : f2(Math.abs(pieceSq(p))) + ' ' + LIB[p.type].unit}`, 'pc-' + p.id); const l = S.lines.find(x => x.pids.includes(p.id)); if (l && S.view === 'after' && S.phase === 'dig') { S.sel.add(l.id); renderPaper(); } });
   $('#todoT').addEventListener('click', () => { const u = $('#todoList'); u.hidden = !u.hidden; $('#todoT').setAttribute('aria-expanded', !u.hidden); });
   $('#todoList').addEventListener('click', e => {

@@ -822,3 +822,9 @@ body.dig-done .hotbar,body.dig-done .toolcard,body.dig-done .tray{display:none!i
   body.pj-open .pv-bar{left:118px;top:10px;bottom:auto;transform:none;width:min(340px,34%);max-width:none;max-height:calc(100% - 20px);overflow:auto;animation:none}
   body.pj-open .pv-why{max-height:none;overflow:visible}
 }
+/* dimension paper: every number can be hovered to see where it comes from */
+.ln .bcol span,.ln .a,.ln .c{cursor:help}
+.ln .bcol span:hover{background:rgba(255,204,77,.45);border-radius:2px}
+.num-tip{max-width:240px}
+.paper .item.pv-on{scroll-margin-top:8px}
+.dockL .pv-t,body.pj-open .pv-t{flex:1}.dockL .pv-t b,body.pj-open .pv-t b{white-space:normal}
