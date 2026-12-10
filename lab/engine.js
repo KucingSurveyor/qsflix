@@ -15,7 +15,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createWorld, sfx, emit } from './world.js';
+import { createWorld, sfx, emit } from './world.js?v=5';
 
 /* =====================================================================
    0. MEASUREMENT LIBRARY
@@ -1014,7 +1014,7 @@ function applyNext() {
 function nextFor(t) { return t ? S.pieces.filter(p => !p.taken && t.types.includes(p.type)).sort((a, b) => LIB[a.type].order - LIB[b.type].order)[0] || null : null; }
 function guide() {
   const t = toolList.find(x => x.id === S.tool), on = S.phase === 'dig' && S.opts.guide && !document.body.classList.contains('exam');
-  W.guide(on && t ? { types: t.types, col: t.col, next: nextFor(t) } : null);
+  if (W.guide) W.guide(on && t ? { types: t.types, col: t.col, next: nextFor(t) } : null);
 }
 function renderMap() {
   const box = $('#planMap'); if (!box || !S.scen) return;
