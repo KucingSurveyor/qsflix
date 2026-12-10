@@ -15,7 +15,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createWorld, sfx, emit } from './world.js?v=5';
+import { createWorld, sfx, emit } from './world.js?v=6';
 
 /* =====================================================================
    0. MEASUREMENT LIBRARY
@@ -202,6 +202,16 @@ function prism(pts, y0, y1) {
   const g = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.01, y1 - y0), bevelEnabled: false });
   g.rotateX(-Math.PI / 2); g.translate(0, y0, 0); return g;
 }
+// built pieces are drawn 3 mm inside their true outline, so faces shared with the next layer or the
+// excavation wall never sit on the same plane (no flicker, "z-fighting"); measured sizes are untouched
+function inset(g, e = .003) {
+  const c = g.clone(); c.computeBoundingBox(); const b = c.boundingBox, m = new THREE.Vector3(), z = new THREE.Vector3();
+  if (!b || !b.getCenter) return c;
+  b.getCenter(m); b.getSize(z);
+  const f = (d, k = 2) => d > e * k * 2 ? (d - e * k) / d : 1;
+  c.translate(-m.x, -m.y, -m.z); c.scale(f(z.x), f(z.y, 1.4), f(z.z)); c.translate(m.x, m.y, m.z);
+  return c;
+}
 function arcPts(cx, cz, rIn, rOut, a0, a1, n = 20) {
   const o = [], i = [];
   for (let k = 0; k <= n; k++) { const a = a0 + (a1 - a0) * k / n; o.push([cx + rOut * Math.cos(a), cz + rOut * Math.sin(a)]); i.push([cx + rIn * Math.cos(a), cz + rIn * Math.sin(a)]); }
@@ -255,6 +265,7 @@ function initScene() {
 
 function clearScene() {
   for (let i = scene.children.length - 1; i >= 0; i--) { const o = scene.children[i]; if (!o.isLight) scene.remove(o); }
+  pvMeshes = []; pvOn = null; { const b = document.getElementById('pvBar'); if (b) b.hidden = true; const pj = document.getElementById('projBox'); if (pj) pj.hidden = true; }
   proxies.length = 0; labels.length = 0; labelsEl.innerHTML = ''; heapMeshes = {}; heapVol = {}; bushData = [];
 }
 
@@ -262,6 +273,7 @@ function buildSite() {
   const sc = S.scen, out = sc.outline;
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; out.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); });
   centre.set((x0 + x1) / 2, 0, (z0 + z1) / 2); siteSize = Math.max(x1 - x0, z1 - z0, 10); if (controls) controls.maxDistance = siteSize * 4;
+  camera.near = .25; camera.far = siteSize * 20; camera.updateProjectionMatrix();     // tighter depth range = steadier surfaces
   secPlane.constant = (sc.sectionZ != null ? sc.sectionZ : centre.z); secPlane.normal.set(0, 0, -1);
   siteMesh = W.buildSite(sc, out, centre, siteSize);          // sky, field, soil block, fence, machines
   // boundary line
@@ -346,7 +358,7 @@ function buildPieceMeshes() {
       p.mesh = geos.map(g => { const m = new THREE.Mesh(g, p.type === 'topsoil' ? MAT.topsoil : MAT.soil); m.visible = false; scene.add(m); return m; });
     } else {
       const mm = MAT[TYPE_MAT[p.type]] || MAT.concrete;
-      p.mesh = geos.map(g => { const m = new THREE.Mesh(g, mm); m.visible = false; scene.add(m); return m; });
+      p.mesh = geos.map(g => { const m = new THREE.Mesh(inset(g), mm); m.visible = false; scene.add(m); return m; });
     }
     if (S.lab === 'wb') addLabel(centroidOf(p), `<b>${esc(p.tag)}</b>`, 'pc-' + p.id, null, p);
     else if (p.type === 'clear') addLabel(centroidOf(p), `<b>${esc(p.tag)}</b>`, 'pc-' + p.id, null, p);
@@ -433,6 +445,59 @@ function setHover(p) {
   hoverKey = p ? (p.ent ? 'ent-' + p.ent : (p.id ? 'pc-' + p.id : null)) : null;
   if (p && p.proxy) p.proxy.forEach(m => { const h = new THREE.Mesh(m.geometry, MAT.hover); scene.add(h); hoverMeshes.push(h); });
   canvas.style.cursor = p ? 'pointer' : 'grab';
+}
+
+/* preview: tap an item or a piece card and the site shows exactly what it measures */
+let pvMeshes = [], pvOn = null, pvMat = null;
+function clearPreview() {
+  pvMeshes.forEach(m => scene.remove(m)); pvMeshes = []; pvOn = null;
+  const b = $('#pvBar'); if (b) b.hidden = true;
+  document.querySelectorAll('.pv-on').forEach(x => x.classList.remove('pv-on'));
+}
+function toSite() { if ($('.lab').dataset.tab === 'paper') { const b = $('.mtabs button[data-tab="site"]'); if (b) b.click(); } }
+function previewPieces(pids, title, sub, key) {
+  if (pvOn === key) { clearPreview(); return; }
+  clearPreview(); pvOn = key;
+  if (!pvMat) pvMat = { add: new THREE.MeshBasicMaterial({ color: 0xffcc4d, transparent: true, opacity: .6, depthWrite: false, depthTest: false }), ddt: new THREE.MeshBasicMaterial({ color: 0xff3b2f, transparent: true, opacity: .6, depthWrite: false, depthTest: false }) };
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, yt = 0;
+  const grow = (x, z, r = 0) => { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); z0 = Math.min(z0, z - r); z1 = Math.max(z1, z + r); };
+  pids.map(pieceById).filter(Boolean).forEach(p => {
+    const ms = p.proxy && p.proxy.length ? p.proxy : proxies.filter(m => p.ent && m.userData.ent === p.ent);
+    ms.forEach(m => { const h = new THREE.Mesh(m.geometry, p.ddt ? pvMat.ddt : pvMat.add); h.renderOrder = 999; scene.add(h); pvMeshes.push(h); });
+    geomList(p).forEach(q => { q.pts.forEach(([x, z]) => grow(x, z)); yt = Math.max(yt, q.y1 || 0); });
+    if (p.ent) { const e = S.ents.get(p.ent); if (e && e.x !== undefined) grow(e.x, e.z, 2); }
+  });
+  const b = $('#pvBar'); if (b) { b.querySelector('b').textContent = title; b.querySelector('small').textContent = sub; b.hidden = false; }
+  toSite();
+  if (x0 < 1e8) {
+    const c = new THREE.Vector3((x0 + x1) / 2, Math.max(0, yt - .5), (z0 + z1) / 2), r = Math.max(6, Math.max(x1 - x0, z1 - z0) * .9);
+    setTimeout(() => flyCam(new THREE.Vector3(c.x + r * .45, c.y + r * 1.05, c.z + r * .95), c, 750), 40);
+  }
+  sfx('hover');
+}
+function previewItem(it) {
+  if (!it) return;
+  const R = LIB[it.type], pids = it.lids.flatMap(id => lineById(id).pids), nd = pids.map(pieceById).filter(p => p && p.ddt).length;
+  const q = R.unit === 'Item' ? 'Item' : f2(Math.abs(itemTotal(it))) + ' ' + R.unit;
+  previewPieces(pids, R.heading, `${q} · ${pids.length} piece${pids.length > 1 ? 's' : ''}${nd ? ` (${nd} deducted, in red)` : ''}`, 'it-' + it.id);
+  document.querySelectorAll(`#paper .item[data-i="${it.id}"], #projList [data-pi="${it.id}"]`).forEach(x => x.classList.add('pv-on'));
+}
+
+/* view the finished project: the built site plus the final bill of quantities */
+function allTaken() { return S.pieces.length > 0 && S.pieces.every(p => p.taken) && S.items.length > 0; }
+function refreshProj() { const ok = allTaken(); document.querySelectorAll('.pj-b').forEach(b => { b.hidden = !ok; }); }
+function viewProject() {
+  clearPreview(); toSite();
+  const box = $('#projBox'); if (!box) return;
+  const sc = S.scen;
+  box.querySelector('.pj-t').textContent = sc.title;
+  $('#projList').innerHTML = S.items.map(it => {
+    const R = LIB[it.type], n = it.lids.reduce((a, id) => a + lineById(id).pids.length, 0);
+    return `<button data-pi="${it.id}"><span><b>${esc(R.heading)}</b><small>${esc(descOf(repPiece(it))).slice(0, 90)}</small></span><em>${R.unit === 'Item' ? 'Item' : f2(Math.abs(itemTotal(it)))}<i>${R.unit === 'Item' ? '' : R.unit} · ${n}</i></em></button>`;
+  }).join('');
+  box.hidden = false;
+  setTimeout(() => fitCamera(), 40);
+  if (!S.sandbox) W.celebrate();
 }
 
 /* =====================================================================
@@ -660,7 +725,7 @@ function itemHtml(it, prev, mode) {
   const chks = it.lids.map(lineById).filter(l => l.pids.length > 1).map(l => { const c = lineCheck(l); return `<div class="chk ${c.ok ? 'ok' : 'no'}">${c.ok ? '✓' : '✗'} ${l.pids.length} pieces: Σ ${f2(c.sumP)}${l.waste && l.waste.adj.length ? ' + girth adjustment' : ''} = merged ${f2(Math.abs(c.got))} ${R.unit}</div>`; }).join('');
   const ln = (S.scen.lectureNotes || []).filter(n => n.type === it.type).map(n => `<div class="lnote">Lecture sheet differs: ${esc(n.text)}</div>`).join('');
   const tot = mode !== 'square' && it.lids.length > 1 && R.unit !== 'Item' ? `<div class="tot"><div></div><div></div><div class="c">${f2(itemTotal(it))}</div><div class="d">SQD ${R.unit}</div></div>` : '';
-  return `<div class="item${multi ? ' brk' : ''}" data-i="${it.id}"><div class="desc">${head}<div class="txt">${txt}</div><button class="clause" data-info="${it.id}">ⓘ SMM2 ${esc(R.clause)} · ${R.unit}</button></div>${lines}${tot}${chks}${ln}</div>`;
+  return `<div class="item${multi ? ' brk' : ''}" data-i="${it.id}"><div class="desc">${head}<div class="txt">${txt}</div><button class="clause" data-info="${it.id}">ⓘ SMM2 ${esc(R.clause)} · ${R.unit}</button><button class="pv-b" data-pv="${it.id}">👁 Show on site</button></div>${lines}${tot}${chks}${ln}</div>`;
 }
 function renderPaper() {
   const el = $('#paper'); if (!el) return;
@@ -679,7 +744,8 @@ function renderPaper() {
     S.items.forEach((it, i) => { h += itemHtml(it, S.items[i - 1], mode); });
   }
   el.innerHTML = h;
-  refreshTools();
+  if (pvOn && pvOn.startsWith('it-')) { const x = el.querySelector(`.item[data-i="${pvOn.slice(3)}"]`); if (x) x.classList.add('pv-on'); }
+  refreshTools(); refreshProj();
 }
 function refreshTools() {
   const ls = selectedLines();
@@ -1216,11 +1282,23 @@ export function startLab(cfg) {
       if (k === 'gen') { vs.value = 'gen'; pick('gen'); }
     });
   }
+  // preview bar, finished project panel, View project buttons
+  {
+    const st = $('.stagecol');
+    st.insertAdjacentHTML('beforeend', `<div class="pv-bar" id="pvBar" hidden><span class="pv-dot"></span><span class="pv-t"><b></b><small></small></span><button class="bev pv-back" data-pvx="paper">📜 Paper</button><button class="bev" data-pvx="x" aria-label="Clear highlight">✕</button></div>
+      <div class="projbox" id="projBox" hidden><div class="pj-h"><span>🏗 Finished project</span><button class="bev" data-pjx aria-label="Close">✕</button></div><p class="pj-t"></p><p class="pj-k">Tap an item to see exactly what it measures. <i class="a"></i> measured <i class="d"></i> deducted</p><div id="projList"></div></div>`);
+    $('#pvBar').addEventListener('click', e => { const b = e.target.closest('[data-pvx]'); if (!b) return; clearPreview(); if (b.dataset.pvx === 'paper') { const t = $('.mtabs button[data-tab="paper"]'); if (t) t.click(); } });
+    $('#projBox').addEventListener('click', e => { if (e.target.closest('[data-pjx]')) { $('#projBox').hidden = true; clearPreview(); fitCamera(); return; } const r = e.target.closest('[data-pi]'); if (r) previewItem(S.items.find(i => i.id === r.dataset.pi)); });
+    const qb = document.createElement('button'); qb.className = 'bev pj-b'; qb.hidden = true; qb.textContent = '🏗 View finished project'; $('#nextB').after(qb);
+    const vs2 = $('.viewseg'); if (vs2) { const pb = document.createElement('button'); pb.className = 'bev pj-b pj-top'; pb.hidden = true; pb.textContent = '🏗 View finished project'; vs2.before(pb); }
+    document.querySelectorAll('.pj-b').forEach(b => b.addEventListener('click', viewProject));
+  }
   // paper interaction
   const paper = $('#paper');
   paper.addEventListener('click', e => {
     if (paper._drag) { paper._drag = false; return; }
     const info = e.target.closest('[data-info]'); if (info) { infoDrawer(S.items.find(i => i.id === info.dataset.info)); return; }
+    const pv = e.target.closest('[data-pv], .item .hdg'); if (pv && S.view !== 'before') { const it = S.items.find(i => i.id === (pv.dataset.pv || pv.closest('.item').dataset.i)); previewItem(it); return; }
     if (e.target.closest('input')) return;
     const ln = e.target.closest('.ln[data-l]'); if (!ln || S.view === 'before') return;
     const id = ln.dataset.l; if (S.sel.has(id)) S.sel.delete(id); else S.sel.add(id);
@@ -1275,7 +1353,7 @@ export function startLab(cfg) {
   $('#dotB').addEventListener('click', toggleDotted);
   $('#vAfter').addEventListener('click', () => { S.view = 'after'; syncViewBtns(); renderPaper(); });
   $('#vBefore').addEventListener('click', () => { S.view = 'before'; S.sel.clear(); syncViewBtns(); renderPaper(); });
-  $('#shelf').addEventListener('click', e => { const c = e.target.closest('.pc'); if (!c) return; const p = pieceById(c.dataset.p); flyTo(p); const l = S.lines.find(x => x.pids.includes(p.id)); if (l && S.view === 'after' && S.phase === 'dig') { S.sel.add(l.id); renderPaper(); } });
+  $('#shelf').addEventListener('click', e => { const c = e.target.closest('.pc'); if (!c) return; const p = pieceById(c.dataset.p); previewPieces([p.id], (p.ddt ? 'Ddt. ' : '') + p.tag + ' · ' + LIB[p.type].heading, `${tPart(p.t).l}/ ${p.dims.map(f2).join(' × ')} = ${LIB[p.type].unit === 'Item' ? 'Item' : f2(Math.abs(pieceSq(p))) + ' ' + LIB[p.type].unit}`, 'pc-' + p.id); const l = S.lines.find(x => x.pids.includes(p.id)); if (l && S.view === 'after' && S.phase === 'dig') { S.sel.add(l.id); renderPaper(); } });
   $('#todoT').addEventListener('click', () => { const u = $('#todoList'); u.hidden = !u.hidden; $('#todoT').setAttribute('aria-expanded', !u.hidden); });
   $('#todoList').addEventListener('click', e => {
     const b = e.target.closest('[data-tp]'); if (b) { const p = pieceById(b.dataset.tp); flyTo(p); takeOff(p); return; }

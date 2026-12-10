@@ -194,6 +194,7 @@ export function createWorld(C) {
     water: lam(0x3d8fe0, { transparent: true, opacity: .62 }),
     none: new THREE.MeshBasicMaterial({ visible: false }),
   };
+  M.hole.polygonOffset = true; M.hole.polygonOffsetFactor = 2; M.hole.polygonOffsetUnits = 4;   // excavation sides always sit behind anything on the same plane
   Object.assign(C.MAT, {
     concrete: lam(0xffffff, { map: T.concrete, side: THREE.DoubleSide }), blinding: lam(0xb0b4ba, { map: T.concrete, side: THREE.DoubleSide }),
     brick: lam(0xffffff, { map: T.brick, side: THREE.DoubleSide }), hardcore: lam(0xffffff, { map: T.gravel, side: THREE.DoubleSide }),
@@ -218,7 +219,7 @@ export function createWorld(C) {
     g.add(new THREE.Mesh(fieldGeom(out, centre.x, centre.z, size * 9), M.field));
     const ground = new THREE.Mesh(C.prism(out, yB, 0), [M.grass, M.soil]); g.add(ground);
     G.cap = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, -yB), M.soil); G.cap.position.set((x0 + x1) / 2, yB / 2, C.secPlane.constant - .002); G.cap.visible = section; g.add(G.cap);
-    fence(g, out); scenery(g, rndOf(sc.seed || 7));
+    fence(g, out); scenery(g, rndOf(sc.seed || 7)); hoarding(g);
     G.exc = excavator(); G.exc.g.position.set(x0 + 2.6, 0, z0 + 2.6); G.exc.g.rotation.y = Math.PI / 4; g.add(G.exc.g);
     G.truck = tipper(); G.truck.home = new THREE.Vector3(x1 + 3.4, 0, centre.z - 3); G.truck.g.position.copy(G.truck.home); g.add(G.truck.g);
     if (S.lab === 'wb') { G.mixer = mixer(); G.mixer.g.position.set(x1 + 3.4, 0, centre.z + 5); g.add(G.mixer.g); }
@@ -243,6 +244,40 @@ export function createWorld(C) {
     posts.forEach(([x, z], i) => pm.setMatrixAt(i, m4.makeTranslation(x, .55, z))); g.add(pm);
     const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(tape, 3)); tg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
     g.add(new THREE.LineSegments(tg, new THREE.LineBasicMaterial({ vertexColors: true })));
+  }
+  /* ---------- site hoarding along the back edge, with sponsor boards (lab/sponsors.js) ---------- */
+  function boardTex() {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 410;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    t.draw = (sp, img) => {
+      const x = c.getContext('2d'); if (!x) return;
+      x.fillStyle = '#f6f3ea'; x.fillRect(0, 0, 1024, 410);
+      x.fillStyle = '#1f6f43'; x.fillRect(0, 0, 1024, 24); x.fillRect(0, 386, 1024, 24);
+      x.textAlign = 'center';
+      if (img) { const k = Math.min(940 / img.width, 330 / img.height); x.drawImage(img, 512 - img.width * k / 2, 205 - img.height * k / 2, img.width * k, img.height * k); }
+      else if (sp && sp.name) { x.fillStyle = '#22262c'; x.font = '900 96px Arial, sans-serif'; x.fillText(sp.name, 512, 200, 960); x.fillStyle = '#5b6470'; x.font = '600 34px Arial, sans-serif'; x.fillText(sp.line || 'Proud sponsor of QSflix', 512, 280, 960); }
+      else { x.fillStyle = '#ff6b45'; x.font = '900 118px Arial, sans-serif'; x.fillText('QSflix', 512, 175); x.fillStyle = '#22262c'; x.font = '800 46px Arial, sans-serif'; x.fillText('YOUR LOGO HERE', 512, 258); x.fillStyle = '#5b6470'; x.font = '500 30px Arial, sans-serif'; x.fillText('Sponsor this site board · qsflix.dpdns.org', 512, 322); }
+      t.needsUpdate = true;
+    };
+    t.draw(null); return t;
+  }
+  function hoarding(g) {
+    const W0 = G.x1 - G.x0 + 4, z = G.z0 - 2.6, cx = (G.x0 + G.x1) / 2, H = 2.4, paint = lam(0x1f6f43), postM = lam(0x3a3f46);
+    const wall = box(W0, H, .08, paint); wall.position.set(cx, H / 2, z); g.add(wall);
+    const cap = box(W0, .08, .16, lam(0xf4f4f4)); cap.position.set(cx, H + .04, z); g.add(cap);
+    for (let x = G.x0 - 2; x <= G.x1 + 2.01; x += 3) { const p = box(.1, H, .1, postM); p.position.set(x, H / 2, z - .1); g.add(p); }
+    const n = Math.max(1, Math.min(3, Math.floor(W0 / 13))), bw = Math.min(6, W0 / n - 1), boards = [];
+    for (let i = 0; i < n; i++) {
+      const t = boardTex(), m = new THREE.Mesh(new THREE.PlaneGeometry(bw, bw * .4), new THREE.MeshBasicMaterial({ map: t }));
+      m.position.set(G.x0 - 2 + W0 * (i + .5) / n, H / 2 + .05, z + .05); g.add(m); boards.push(t);
+    }
+    import('./sponsors.js?v=1').then(mod => {
+      const list = (mod.default || []).filter(sp => sp && (sp.name || sp.img)); if (!list.length) return;
+      boards.forEach((t, i) => {
+        const sp = list[i % list.length]; t.draw(sp, null);
+        if (sp.img) { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => t.draw(sp, im); im.src = new URL(sp.img, import.meta.url).href; }
+      });
+    }).catch(() => {});
   }
   function scenery(g, rnd) {
     const n = 44, tr = new THREE.InstancedMesh(new THREE.CylinderGeometry(.16, .24, 2.4, 6), lam(0x6b4a2b), n), cr = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), lam(0xffffff), n);
