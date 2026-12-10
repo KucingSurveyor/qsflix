@@ -582,8 +582,10 @@ function flashInit() {
   FL.root = root; FL.screen = root.querySelector('.fl-screen'); FL.sl = root.querySelectorAll('.fl-sl'); FL.eps = root.querySelectorAll('.fl-ep'); FL.at = -1;
   FL.cap = root.querySelector('.fl-cap b'); FL.num = root.querySelector('.fl-cap span');
   seen.observe(root.querySelector('.fl-sem'));
-  FL.io = new IntersectionObserver(es => { FL.vis = es[0].isIntersecting; if (FL.vis && FL.at < 0) flGo(0); flRun(); }, { threshold: .3 });
+  FL.io = new IntersectionObserver(es => { FL.vis = es[0].isIntersecting; flRun(); }, { threshold: .3 });
   FL.io.observe(FL.screen);
+  /* the first photo is up straight away; the screen only starts playing once it is in view */
+  flGo(0);
   FL.eps.forEach(e => e.addEventListener('click', () => flGo(FL.list.findIndex(x => x.b === +e.dataset.b))));
   const s = FL.screen; let down = null;
   s.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { FL.hold = true; flRun(); } });
