@@ -508,10 +508,10 @@ function clearPreview() {
 /* left sidebar menu: Task · Explain · Plan, one at a time (big screens) */
 function setLT(v) { document.body.dataset.lt = v; document.querySelectorAll('.ltabs button').forEach(b => b.classList.toggle('on', b.dataset.lt === v)); }
 function toSite() { if ($('.lab').dataset.tab === 'paper') { const b = $('.mtabs button[data-tab="site"]'); if (b) b.click(); } }
-function previewPieces(pids, title, sub, key) {
+function previewPieces(pids, title, sub, key, opts = {}) {
   if (pvOn === key) { clearPreview(); return; }
   clearPreview(); pvOn = key;
-  document.body.classList.add('pv-open');   // while a card is explained, the other panels step aside
+  if (!opts.lite) document.body.classList.add('pv-open');   // while a card is explained, the other panels step aside
   if (!pvMat) pvMat = { add: new THREE.MeshBasicMaterial({ color: 0xffcc4d, transparent: true, opacity: .6, depthWrite: false, depthTest: false }), ddt: new THREE.MeshBasicMaterial({ color: 0xff3b2f, transparent: true, opacity: .6, depthWrite: false, depthTest: false }) };
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, yt = 0;
   const grow = (x, z, r = 0) => { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); z0 = Math.min(z0, z - r); z1 = Math.max(z1, z + r); };
@@ -523,7 +523,7 @@ function previewPieces(pids, title, sub, key) {
     if (p.ent) { const e = S.ents.get(p.ent); if (e && e.x !== undefined) grow(e.x, e.z, 2); }
     if (p.type === 'tsdep' && heapMeshes.topsoil) grow(heapMeshes.topsoil.position.x, heapMeshes.topsoil.position.z, 4);
   });
-  { // every card and paper line with the same description lights up too: blue = Add, red = Ddt.
+  if (!opts.lite) { // every card and paper line with the same description lights up too: blue = Add, red = Ddt.
     const ps = pids.map(pieceById).filter(Boolean), d0 = ps[0] && descOf(ps[0]);
     const hush = mergePending();   // while lines are still to be merged, lighting up the whole group would give the answer away
     if (ps[0]) S.pieces.filter(q => hush ? ps.includes(q) : q.type === ps[0].type && descOf(q) === d0).forEach(q => {
@@ -535,10 +535,10 @@ function previewPieces(pids, title, sub, key) {
     });
     const f = document.querySelector('#shelf .pc.rel-me'); if (f && f.scrollIntoView && !S.phone) f.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
-  { const b = $('#pvBar'), dl = document.querySelector('.dockL'); if (b && dl) (document.body.classList.contains('pj-open') ? $('.stagecol') || dl : dl).appendChild(b); }
-  if (!document.body.classList.contains('pj-open')) { if (document.body.classList.contains('q-hide')) { S._qh = true; document.body.classList.remove('q-hide'); } setLT('why'); }   // a hidden task panel opens for the explanation, then hides again
-  { const p0 = pieceById(pids[0]), w = document.querySelector('#pvBar .pv-why'); if (w) { w.innerHTML = p0 ? whyHtml(p0.type, pids) : ''; w.hidden = !w.innerHTML; } }
-  const b = $('#pvBar'); if (b) { b.querySelector('b').textContent = title; b.querySelector('small').textContent = sub; b.hidden = false; }
+  if (!opts.lite) { const b = $('#pvBar'), dl = document.querySelector('.dockL'); if (b && dl) (document.body.classList.contains('pj-open') ? $('.stagecol') || dl : dl).appendChild(b); }
+  if (!opts.lite && !document.body.classList.contains('pj-open')) { if (document.body.classList.contains('q-hide')) { S._qh = true; document.body.classList.remove('q-hide'); } setLT('why'); }   // a hidden task panel opens for the explanation, then hides again
+  if (!opts.lite) { const p0 = pieceById(pids[0]), w = document.querySelector('#pvBar .pv-why'); if (w) { w.innerHTML = p0 ? whyHtml(p0.type, pids) : ''; w.hidden = !w.innerHTML; } }
+  const b = !opts.lite && $('#pvBar'); if (b) { b.querySelector('b').textContent = title; b.querySelector('small').textContent = sub; b.hidden = false; }
   toSite();
   if (x0 < 1e8) {
     const c = new THREE.Vector3((x0 + x1) / 2, Math.max(0, yt - .5), (z0 + z1) / 2), r = Math.max(6, Math.max(x1 - x0, z1 - z0) * .9);
@@ -1196,8 +1196,51 @@ function renderHotbar() {
 }
 /* the task card always says the very next thing to do: which tool is in hand and what it can take off now.
    "Check merging" only appears once the site work is finished. */
-function questSync() {
-  document.body.classList.toggle('dig-done', S.phase !== 'dig' || S.pieces.every(p => p.taken));   // nothing left to take off: put the tools and the empty tray away
+function questSync() { questSync0(); stepSync(); }
+/* the step bar in the middle, beside the tools: "Step 5 of 43 · what it is", the big next-step button, and ◀ Back,
+   which shows the steps already done one by one (look only: nothing is undone) */
+let revAt = null, revLen = 0;
+function stepSync() {
+  const sb = $('#stepBar'); if (!sb) return;
+  const cap = $('#stpCap'), bk = $('#stpBack'), nb = $('#nextB'), dig = S.phase === 'dig', done = S.takenOrder.length, n = S.pieces.length;
+  if (revAt != null && (done !== revLen || !dig)) revShow(null);
+  bk.hidden = !dig; bk.disabled = !done; cap.hidden = !dig; sb.classList.toggle('dig', dig);
+  stepHint(dig && !done);
+  if (!dig) { nb.title = ''; return; }
+  if (revAt != null) { cap.innerHTML = `<b>◀ Looking back</b> · step ${revAt + 1} of ${n}`; return; }
+  const left = S.pieces.filter(p => !p.taken && !condLocked(p));
+  if (!left.length) { cap.innerHTML = `<b>Site work done</b> · ${done} of ${n} pieces off · now merge`; nb.title = 'Checks the merging on the dimension paper'; return; }
+  const t = toolList.find(x => x.id === S.tool), nx = nextFor(t), p = nx || left.slice().sort((a, c) => LIB[a.type].order - LIB[c.type].order)[0];
+  cap.innerHTML = `<b>Step ${done + 1} of ${n}</b> · ${esc(LIB[p.type].heading)}${nx ? '' : ' · change tool first'}`;
+  nb.title = nx ? `Takes off ${nx.ddt ? 'Ddt. ' : ''}${nx.tag} with the tool in your hand. You can also click it on the site or on its glowing card.` : 'Picks the tool for the next job';
+}
+function revShow(i) {
+  const rv = $('#stpRev'), sb = $('#stepBar'); if (!rv || !sb) return;
+  if (i == null || i < 0 || i >= S.takenOrder.length) {
+    const was = revAt != null; revAt = null; rv.hidden = true; sb.classList.remove('rev');
+    if (was && pvOn && pvOn.startsWith('rv-')) clearPreview();
+    if (was) stepSync(); return;
+  }
+  revAt = i; revLen = S.takenOrder.length;
+  const p = pieceById(S.takenOrder[i]), R = LIB[p.type], tl = toolFor(p.type), dd = p.ddt ? ' red' : '';
+  const line = R.unit === 'Item' ? 'Item (no dimensions)' : `${tPart(p.t).l}/ ${(p.dims || []).map(f2).join(' × ')} = ${p.ddt ? '−' : ''}${f2(Math.abs(pieceSq(p)))} ${R.unit}`;
+  rv.innerHTML = `<div class="stp-rh"><b>Step ${i + 1} of ${S.pieces.length} · done ✓</b><button class="stp-x" data-rv="x" aria-label="Close and go back to now">✕</button></div>
+    <p class="stp-rt">${icoHtml(p.type)}<span>${esc(R.heading)}</span></p>
+    <ol class="stp-do"><li>Pick tool <b>${tl ? esc(tl.key + ' · ' + tl.name) : '—'}</b></li><li>Take off <b class="${dd}">${p.ddt ? 'Ddt. ' : ''}${esc(p.tag)}</b>${p.label ? ` <i>${esc(p.label)}</i>` : ''}</li><li>The paper books <code class="${dd}">${esc(line)}</code></li></ol>
+    ${p.wnote ? `<p class="stp-w">From the drawing: ${esc(p.wnote)}</p>` : ''}
+    <div class="stp-nav"><button class="bev" data-rv="older" ${i ? '' : 'disabled'}>◀ Older</button><span>${i + 1} / ${S.takenOrder.length}</span><button class="bev" data-rv="newer">${i + 1 < S.takenOrder.length ? 'Newer ▶' : 'Back to now ▶'}</button></div>`;
+  rv.hidden = false; sb.classList.add('rev'); stepHint(false, true);
+  previewPieces([p.id], R.heading, '', 'rv-' + p.id + '-' + i, { lite: true });
+  stepSync();
+}
+function stepHint(show, seen) {
+  const h = $('#stpHint'); if (!h) return;
+  let was = false; try { was = localStorage.getItem('qsflix-stephint') === '1'; } catch (e) {}
+  if (seen || (!show && S.takenOrder.length)) { if (!was) try { localStorage.setItem('qsflix-stephint', '1'); } catch (e) {} was = true; }
+  h.hidden = !(show && !was);
+}
+function questSync0() {
+  document.body.classList.toggle('dig-done', S.phase !== 'count' && (S.phase !== 'dig' || S.pieces.every(p => p.taken)));   // (the count round still needs its tray)   // nothing left to take off: put the tools and the empty tray away
   if (S.phase !== 'dig') { S.questAct = null; return; }
   renderTodo();
   const left = S.pieces.filter(p => !p.taken && !condLocked(p)), b = $('#nextB'); if (!b) return;
@@ -1592,6 +1635,28 @@ export function startLab(cfg) {
         rail.appendChild(g);
         side.dataset.st = 'paper';
         tabs.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) side.dataset.st = b.dataset.st; });
+      }
+    }
+    { // the big next-step button leaves the task card and sits in the middle of the site, beside the tools, with ◀ Back
+      const nb = $('#nextB'), hbx = $('#hotbar'), stg = $('.stagecol');
+      if (nb && hbx && stg && !$('#stepBar')) {
+        const row = document.createElement('div'); row.className = 'botrow'; row.id = 'botRow';
+        hbx.before(row); row.appendChild(hbx);
+        const sb = document.createElement('div'); sb.className = 'stepbar'; sb.id = 'stepBar';
+        sb.innerHTML = `<div class="stp-rev" id="stpRev" hidden></div>
+          <div class="stp-hint" id="stpHint" hidden><b>👇 This button is your next step.</b> Press it, or click the glowing piece on the site yourself. <b>◀</b> shows the steps you have already done, so you never miss one.<button class="bev" data-hint="ok">Got it</button></div>
+          <div class="stp-cap" id="stpCap"></div><div class="stp-row"><button class="bev stp-back" id="stpBack" aria-label="Look at the step before" title="Look at the step before (look only, nothing is undone)">◀</button></div>`;
+        sb.querySelector('.stp-row').appendChild(nb);
+        row.appendChild(sb);
+        $('#stpBack').addEventListener('click', () => { sfx('click'); revShow(revAt == null ? S.takenOrder.length - 1 : Math.max(0, revAt - 1)); });
+        sb.addEventListener('click', e => {
+          const r = e.target.closest('[data-rv]'); if (r) { const k = r.dataset.rv; if (k === 'x') revShow(null); else if (k === 'older') revShow(revAt - 1); else revShow(revAt + 1 < S.takenOrder.length ? revAt + 1 : null); return; }
+          if (e.target.closest('[data-hint]')) stepHint(false, true);
+        });
+        nb.addEventListener('click', () => { if (revAt != null) revShow(null); stepHint(false, true); }, true);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && revAt != null) revShow(null); });
+        new ResizeObserver(() => stg.style.setProperty('--botH', row.offsetHeight + 'px')).observe(row);
+        stepSync();
       }
     }
     $('#projBox .pj-h').insertAdjacentHTML('beforeend', '<button class="bev pj-list" data-pjl aria-label="Show the full list">☰ List</button>');

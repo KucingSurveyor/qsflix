@@ -887,3 +887,47 @@ body.pj-open .pv-bar:not(.open) .pv-why{display:none!important}
   .srail .side-tabs b{position:absolute;top:2px;right:2px;margin:0;padding:1px 4px;font-size:9px}
 }
 @media (min-width:901px) and (max-width:1440px){.lab{grid-template-columns:minmax(0,1fr) minmax(388px,448px)}}
+/* ---------- the big next-step button: in the middle, beside the tools, with ◀ Back ---------- */
+.botrow{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--trayH, 110px) + 22px);z-index:5;display:flex;flex-wrap:wrap-reverse;align-items:flex-start;justify-content:center;gap:8px;width:max-content;max-width:calc(100% - 24px);pointer-events:none}
+.botrow>*{pointer-events:auto}
+.botrow .hotbar{position:relative;left:auto;right:auto;bottom:auto;transform:none;flex:0 1 auto;min-width:0;max-width:100%}
+.stepbar{position:relative;flex:0 0 auto;display:flex;flex-direction:column;gap:4px;padding:6px;background:rgba(10,12,16,.84);border-radius:6px;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo),0 10px 24px rgba(0,0,0,.4)}
+.stp-cap{font:700 10.5px/1.2 var(--mono);color:var(--muted);letter-spacing:.03em;text-transform:uppercase;padding:1px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:342px}
+.stp-cap b{color:var(--gold)}
+.stp-row{display:flex;gap:6px;align-items:stretch}
+.stp-back{flex:0 0 auto;width:46px;padding:0!important;font-size:17px}
+.stp-back:disabled{opacity:.35;cursor:default}
+.stepbar.rev .stp-back{background:var(--gold);color:#1b1408}
+.stepbar #nextB{flex:0 0 290px;width:290px;min-width:0;padding:13px 14px;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stp-rev,.stp-hint{position:absolute;right:0;bottom:calc(100% + 8px);width:min(400px,calc(100vw - 32px));max-height:min(46vh,380px);overflow:auto;z-index:2;background:#0f141b;color:var(--ink);border-radius:8px;padding:10px 12px;box-shadow:inset 0 0 0 2px var(--gold),0 14px 34px rgba(0,0,0,.55);font-size:13px;line-height:1.45;text-align:left}
+.stp-hint{box-shadow:inset 0 0 0 2px #5aa2ff,0 14px 34px rgba(0,0,0,.55)}
+.stp-hint b{color:#9cc6ff}.stp-hint .bev{display:flex;margin:8px 0 0 auto;padding:6px 12px;font-size:12px}
+.stp-rh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stp-rh b{font:800 12px/1.2 var(--dsp);color:var(--good);letter-spacing:.03em;text-transform:uppercase}
+.stp-x{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;line-height:1;padding:2px 4px}
+.stp-rt{display:flex;align-items:center;gap:7px;margin:6px 0 4px;font:800 14px/1.2 var(--dsp);color:var(--gold)}
+.stp-do{margin:0;padding-left:18px}.stp-do li{margin:2px 0}.stp-do b{color:var(--ink)}.stp-do i{color:var(--muted);font-style:normal}
+.stp-do code{font:700 12px var(--mono);color:#ffcc4d}.stp-do .red{color:#ff6a5e!important}
+.stp-w{margin:6px 0 0;font:500 11px/1.4 var(--mono);color:var(--muted)}
+.stp-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.stp-nav span{font:700 11px var(--mono);color:var(--muted)}.stp-nav .bev{padding:6px 10px;font-size:12px}.stp-nav .bev:disabled{opacity:.35}
+body.pj-open .stepbar{display:none!important}
+body.demo-on .stepbar{pointer-events:none;opacity:.55}body.demo-on .stp-hint{display:none!important}
+body.boot .stepbar{animation:qsin .55s both;animation-delay:2.35s}
+@media (min-width:901px){
+  .dock{bottom:calc(var(--trayH, 110px) + var(--botH, var(--hbH, 72px)) + 30px)}
+  body.dig-done .dock{bottom:calc(var(--botH, 70px) + 34px)}
+}
+@media (max-width:900px){
+  .botrow{left:12px;right:12px;transform:none;width:auto;max-width:none;flex-direction:column-reverse;flex-wrap:nowrap;align-items:stretch;gap:6px}
+  .botrow .hotbar{max-width:none}
+  .stepbar{padding:5px}
+  .stp-cap{max-width:none;font-size:10px}
+  .stepbar #nextB{flex:1 1 auto;width:auto;padding:11px 12px;font-size:13.5px}
+  .stp-rev,.stp-hint{left:0;right:0;width:auto;max-height:42vh}
+  .rail{bottom:calc(var(--trayH, 52px) + var(--botH, 120px) + 30px)}
+  .planmap:not(.big),.detbox{bottom:calc(var(--trayH, 52px) + var(--botH, 120px) + 74px)}
+  body.pv-open:not(.pj-open) .stepbar{display:none!important}
+}
+@media (max-width:600px){.botrow{left:8px;right:8px}}
+@media (min-width:901px) and (max-width:1366px){.stepbar #nextB{flex-basis:250px;width:250px;font-size:13.5px;padding:12px 10px}.stp-cap{max-width:302px}}

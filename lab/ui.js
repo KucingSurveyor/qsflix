@@ -15,8 +15,9 @@ const ROUND = {
 };
 const STARS = { Starter: 1, Short: 1, Standard: 2, Full: 3, Random: 2 };
 const TOUR = [
-  { el: '.quest', t: 'Your mission', p: 'This card always tells you what to do now. The big button checks your work when you are ready.' },
+  { el: '.quest', t: 'Your mission', p: 'This card tells you which round you are in, what the tool in your hand does, and how far you have got.' },
   { el: '#hotbar', t: 'Pick the right tool', p: 'Press 1–9 or click a slot to choose the method: strip, dig, trench, concrete… Using the wrong tool on a piece is a miss. Enter takes off the next piece for your tool, and V lets you walk around the site.' },
+  { el: '#stepBar', t: 'Your next step', p: 'This big button always says the next thing to do. Press it, or click the glowing piece on the site yourself. ◀ shows the steps you have already done, one by one, so you never miss an instruction.' },
   { el: '.tray', t: 'Take off one piece at a time', p: 'Click a piece here, or click it on the 3D site. It is lifted out and written on the dimension paper as its own 1/ line.' },
 ];
 
