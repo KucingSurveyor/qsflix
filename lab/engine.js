@@ -15,7 +15,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createWorld, sfx, emit } from './world.js?v=8';
+import { createWorld, sfx, emit } from './world.js?v=9';
 import { mergeGuide, guideSeen } from './learn.js?v=1';
 
 /* =====================================================================
@@ -510,8 +510,38 @@ function newLineFor(p) {
   S.items.push({ id: 'I' + (S.nid++), key: keyOf(p), type: p.type, f: p.f, lids: [l.id] });
   return l;
 }
+/* site conditions: rock and groundwater are only discovered once the trenches are open, like on a real site.
+   They are booked from the Site conditions card in one tap (all rock pieces, or the one water Item). */
+const COND = ['rock', 'water'];
+function condLocked(p) { return S.lab === 'wb' && COND.includes(p.type) && !S.condShown; }
+function condCheck() {
+  if (S.lab !== 'wb' || S.condShown || S.phase !== 'dig') return;
+  const cp = S.pieces.filter(p => COND.includes(p.type)); if (!cp.length) return;
+  if (!S.pieces.filter(p => p.type === 'trench').every(p => p.taken)) return;
+  S.condShown = true; renderCond(); sfx('badge');
+  document.body.classList.remove('q-hide'); try { localStorage.setItem('qsflix-qhide', '0'); } catch (e) {}
+  toast('Trenches are open: you hit rock and groundwater. See Site conditions.');
+}
+function renderCond() {
+  const box = $('#condBox'); if (!box) return;
+  const rows = [['rock', '🪨', 'Rock at the trench bottom', 'About 10% of each trench. Measured extra over the excavation (SMM2 D.12).', 'Break out the rock'],
+                ['water', '💧', 'Groundwater in the trenches', 'Keep the excavations dry: one Item, not a volume (SMM2 D.15).', 'Pump it out']]
+    .map(([t, ic, h, d, btn]) => { const ps = S.pieces.filter(p => p.type === t); if (!ps.length) return ''; const left = ps.filter(p => !p.taken).length;
+      return `<div class="cond-r${left ? '' : ' done'}"><span class="cond-i">${ic}</span><span class="cond-t"><b>${h}</b><small>${d}</small></span>${left ? `<button class="bev hot" data-cond="${t}">${btn}${ps.length > 1 ? ` · ${left}` : ''}</button>` : '<em>✓ booked</em>'}</div>`; }).join('');
+  box.innerHTML = `<div class="cond-h">⚠️ Site conditions found</div>${rows}`;
+  box.hidden = !S.condShown || S.phase !== 'dig' || S.pieces.filter(p => COND.includes(p.type)).every(p => p.taken) && !box.dataset.keep;
+}
+async function condTake(type) {
+  const t = toolFor(type), ps = S.pieces.filter(p => p.type === type && !p.taken); if (!ps.length) return;
+  if (t) setTool(t.id, true);
+  score(true);
+  for (const p of ps) { await takeOff(p, { quiet: true, batch: true }); await wait(type === 'rock' ? 260 : 120); }
+  renderCond();
+}
 async function takeOff(p, opts = {}) {
   if (!p || p.taken) return;
+  if (condLocked(p)) { toast('Not found yet: rock and groundwater only show up once the trenches are dug.'); sfx('bad'); return; }
+  if (COND.includes(p.type) && !opts.batch && S.lab === 'wb') { condTake(p.type); return; }
   if (S.phase !== 'dig' && !opts.force) { toast(S.phase === 'count' ? 'Count round: click trees and stumps to count them first.' : 'Take-off is finished for this round.'); return; }
   if (!toolOk(p, opts)) return;
   const remaining = S.pieces.filter(q => !q.taken);
@@ -526,6 +556,7 @@ async function takeOff(p, opts = {}) {
   animateTake(p);
   emit('take', p.type);
   setTimeout(() => { l.fresh = false; }, 1200);
+  condCheck(); if (S.condShown) renderCond();
   if (S.pieces.every(q => q.taken)) { msg('Site work done! Now merge: drag a line onto another line with the same description (or tick both and press Merge).'); if (!opts.quiet) setTimeout(mergeCoach, 900); }
 }
 function animateTake(p) {
@@ -994,8 +1025,9 @@ function renderTodo() {
   const ul = $('#todoList'), left = S.pieces.filter(p => !p.taken);
   $('#todoN').textContent = left.length;
   if (S.phase === 'count') { ul.innerHTML = countable().filter(e => !e.counted).map(e => `<li><button data-ce="${e.id}"><span class="tg">${e.id}</span>${e.type} · ${e.range ? e.range.join('–') : e.girth}mm</button></li>`).join(''); return; }
-  let h = '', last = '', minOrd = left.length ? Math.min(...left.map(p => LIB[p.type].order)) : 0;
-  left.slice().sort((a, b) => LIB[a.type].order - LIB[b.type].order).forEach(p => {
+  const vis = left.filter(p => !condLocked(p));
+  let h = '', last = '', minOrd = vis.length ? Math.min(...vis.map(p => LIB[p.type].order)) : 0;
+  vis.slice().sort((a, b) => LIB[a.type].order - LIB[b.type].order).forEach(p => {
     if (p.type !== last) { h += `<li class="grp">${esc(LIB[p.type].heading)}</li>`; last = p.type; }
     h += `<li class="${LIB[p.type].order === minOrd ? 'next' : ''}"><button data-tp="${p.id}" style="--tc:${(toolFor(p.type) || {}).col || 'transparent'}"><span class="tg">${esc(p.tag)}</span>${p.ddt ? 'Ddt. ' : ''}${esc(p.label || '')}</button></li>`;
   });
@@ -1088,13 +1120,13 @@ function toolOk(p, opts) {
   return false;
 }
 function applyNext() {
-  const t = toolList.find(x => x.id === S.tool), left = S.pieces.filter(p => !p.taken).sort((a, b) => LIB[a.type].order - LIB[b.type].order);
+  const t = toolList.find(x => x.id === S.tool), left = S.pieces.filter(p => !p.taken && !condLocked(p)).sort((a, b) => LIB[a.type].order - LIB[b.type].order);
   const p = t && left.find(q => t.types.includes(q.type));
   if (!p) { toast(left.length ? `Nothing left for ${t ? t.name : 'this tool'}. Pick another tool.` : 'Everything is taken off.'); return; }
   flyTo(p); takeOff(p);
 }
 /* where to dig: highlight every piece for the tool in hand, ▼ on the next one; and the 2D layout plan */
-function nextFor(t) { return t ? S.pieces.filter(p => !p.taken && t.types.includes(p.type)).sort((a, b) => LIB[a.type].order - LIB[b.type].order)[0] || null : null; }
+function nextFor(t) { return t ? S.pieces.filter(p => !p.taken && !condLocked(p) && t.types.includes(p.type)).sort((a, b) => LIB[a.type].order - LIB[b.type].order)[0] || null : null; }
 function guide() {
   const t = toolList.find(x => x.id === S.tool), on = S.phase === 'dig' && S.opts.guide && !document.body.classList.contains('exam');
   if (W.guide) W.guide(on && t ? { types: t.types, col: t.col, next: nextFor(t) } : null);
@@ -1118,6 +1150,38 @@ function renderMap() {
   });
   box.querySelector('.pm-svg').innerHTML = `<svg viewBox="0 0 ${w} ${h.toFixed(0)}" role="img" aria-label="Layout plan of the drawing">${g}</svg>`;
   box.querySelector('.pm-t').textContent = `${S.scen.drawingNo || ''}${S.scen.scale ? ' · ' + S.scen.scale : ''}`;
+  renderDetail(nx);
+}
+/* detail drawing: when the next piece is small (a pier projection, a bit of rock, a notch), show it enlarged on a
+   little plan with its neighbours, its size and where it sits, so nobody has to hunt for it in 3D */
+let detFor = null, detOff = false;
+function renderDetail(p) {
+  const box = $('#detBox'); if (!box) return;
+  const gl = p && !p.ent ? geomList(p) : [];
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; gl.forEach(q => q.pts.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }));
+  const small = gl.length && (footArea(p) < 2.5 || Math.max(x1 - x0, z1 - z0) < 1.6 || p.type === 'rock');
+  if (!small || detOff || S.phase !== 'dig') { box.hidden = true; detFor = null; return; }
+  if (detFor === p.id && !box.hidden) return; detFor = p.id;
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, half = Math.max(2.2, Math.max(x1 - x0, z1 - z0) * .9 + 1.2);
+  const W = 220, H = 150, k = Math.min(W, H) / (2 * half), P = ([x, z]) => `${(W / 2 + (x - cx) * k).toFixed(1)},${(H / 2 + (z - cz) * k).toFixed(1)}`;
+  const siteSpan = (() => { const o = S.scen.outline; let a = 1e9, b = -1e9; o.forEach(([x]) => { a = Math.min(a, x); b = Math.max(b, x); }); return b - a; })();
+  const zoom = Math.max(1, Math.round(siteSpan / (2 * half)));
+  let g = `<rect width="${W}" height="${H}" fill="#1b2a1c"/>`;
+  S.pieces.forEach(q => { if (q.ent || q === p || q.type === 'topsoil' || q.type === 'tsdep' || q.type === 'rl') return; geomList(q).forEach(r => { g += `<polygon points="${r.pts.map(P).join(' ')}" fill="${LIB[q.type] && q.taken ? '#5b4a38' : '#3d4a3a'}" stroke="#8fa08a" stroke-width=".6" opacity=".75"/>`; }); });
+  const col = (toolFor(p.type) || {}).col || '#ffcc4d';
+  g += gl.map(r => `<polygon class="det-p" points="${r.pts.map(P).join(' ')}" fill="${col}" stroke="#fff" stroke-width="1.6"/>`).join('');
+  // a dimension line under the piece
+  const bx0 = W / 2 + (x0 - cx) * k, bx1 = W / 2 + (x1 - cx) * k, by = H / 2 + (z1 - cz) * k + 12;
+  g += `<g stroke="#ffcc4d" stroke-width="1"><line x1="${bx0}" x2="${bx1}" y1="${by}" y2="${by}"/><line x1="${bx0}" x2="${bx0}" y1="${by - 4}" y2="${by + 4}"/><line x1="${bx1}" x2="${bx1}" y1="${by - 4}" y2="${by + 4}"/></g>`;
+  g += `<text x="${(bx0 + bx1) / 2}" y="${by + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="#ffcc4d" font-family="IBM Plex Mono,monospace">${f2(x1 - x0)} m</text>`;
+  g += `<text x="6" y="${H - 6}" font-size="9" fill="#cfd6dc" font-family="IBM Plex Mono,monospace">plan · zoomed ${zoom}×</text>`;
+  const R = LIB[p.type];
+  box.innerHTML = `<div class="det-h"><span>🔍 Small part</span><button class="det-x" aria-label="Hide detail">✕</button></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Enlarged plan of ${esc(p.tag)}">${g}</svg>
+    <p class="det-t"><b style="color:${col}">${esc(p.tag)}</b> · ${esc(R.heading)}</p>
+    <p class="det-d">${esc(p.label || '')}${p.dims && p.dims.length ? ` · <span>${esc(tPart(p.t).l)}/ ${p.dims.map(f2).join(' × ')}</span>` : ''}</p>
+    <button class="bev det-go" data-tp="${p.id}">📍 Show me on site</button>`;
+  box.hidden = false;
 }
 
 /* demo: take everything off, then merge like items ------------------- */
@@ -1177,7 +1241,7 @@ setInterval(() => { const el = document.getElementById('sTime'); if (!el || S.ph
 
 /* scenario loading -------------------------------------------------------- */
 function loadScenario(sc) {
-  S.scen = sc; S.pieces = []; S.ents = new Map(); S.lines = []; S.items = []; S.sel.clear(); S.takenOrder = []; S.nid = 1; S.squared = false;
+  S.scen = sc; S.pieces = []; S.ents = new Map(); S.lines = []; S.items = []; S.sel.clear(); S.takenOrder = []; S.nid = 1; S.squared = false; S.condShown = false; { const cb = document.getElementById('condBox'); if (cb) cb.hidden = true; }
   S.game.mistakes = []; S.game.att = 0; S.game.ok = 0; S.game.streak = 0;
   // entities → pieces (one piece each)
   (sc.entities || []).forEach(e => {
@@ -1276,8 +1340,21 @@ export function startLab(cfg) {
   {
     const dL = document.createElement('div'), dR = document.createElement('div'); dL.className = 'dock dockL'; dR.className = 'dock dockR';
     stage.append(dL, dR);
-    [$('.quest'), tc, $('#legendBox')].forEach(e => { if (e) dL.appendChild(e); });
-    [railEl, pm].forEach(e => { if (e) dR.appendChild(e); });
+    const cb = document.createElement('div'); cb.className = 'condbox'; cb.id = 'condBox'; cb.hidden = true;
+    cb.addEventListener('click', e => { const b = e.target.closest('[data-cond]'); if (b) { b.disabled = true; condTake(b.dataset.cond); } });
+    [$('.quest'), cb, tc, $('#legendBox')].forEach(e => { if (e) dL.appendChild(e); });
+    // hide / show the task panel (left), remembered on this device
+    const qt = document.createElement('button'); qt.className = 'qtog'; qt.id = 'qTog';
+    const syncQ = () => { const h = document.body.classList.contains('q-hide'); qt.innerHTML = h ? '<span>▶</span> Task' : '◀'; qt.title = h ? 'Show the task panel' : 'Hide the task panel'; qt.setAttribute('aria-expanded', String(!h)); };
+    qt.addEventListener('click', () => { const h = document.body.classList.toggle('q-hide'); try { localStorage.setItem('qsflix-qhide', h ? '1' : '0'); } catch (e) {} syncQ(); });
+    try { if (localStorage.getItem('qsflix-qhide') === '1') document.body.classList.add('q-hide'); } catch (e) {}
+    stage.appendChild(qt); syncQ();
+    const db = document.createElement('div'); db.className = 'detbox'; db.id = 'detBox'; db.hidden = true;
+    db.addEventListener('click', e => {
+      if (e.target.closest('.det-x')) { detOff = true; db.hidden = true; return; }
+      const b = e.target.closest('[data-tp]'); if (b) { const p = pieceById(b.dataset.tp); if (p) { flyTo(p); setHover(p); setTimeout(() => setHover(null), 2500); } }
+    }); new MutationObserver(syncQ).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    [railEl, db, pm].forEach(e => { if (e) dR.appendChild(e); });
     new ResizeObserver(() => stage.style.setProperty('--hbH', hb.offsetHeight + 'px')).observe(hb);
   }
   pm.addEventListener('click', e => {

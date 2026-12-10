@@ -95,6 +95,8 @@ const SFX = {
   level: t => { [523, 659, 784, 1047, 1319].forEach((f, i) => bell(f, t + i * .1, i === 4 ? 1.4 : .6, .16)); tone(262, 'triangle', t, .6, .1); },
   badge: t => [1047, 1319, 1568, 2093, 2637].forEach((f, i) => bell(f, t + i * .06, .7, .1)),
   // ambience, called by the scene every second or so depending on the mood
+  horn: t => { tone(392, 'square', t, .14, .07); tone(392, 'square', t + .2, .2, .07); tone(494, 'triangle', t, .14, .08); tone(494, 'triangle', t + .2, .2, .08); },
+  splash: t => hiss(t, .25, .2, 'bandpass', 1800, 1, 700),
   cricket: t => { const f = 4200 + Math.random() * 600; for (let i = 0; i < 3; i++) tone(f, 'sine', t + i * .045, .025, .018); },
   bird: t => { const f = 2200 + Math.random() * 900; tone(f, 'sine', t, .09, .03, f * 1.5); tone(f * 1.3, 'sine', t + .12, .07, .025, f); },
 };
@@ -265,6 +267,10 @@ export function createWorld(C) {
     G.exc = excavator(); G.exc.g.position.set(x0 + 2.6, 0, z0 + 2.6); G.exc.g.rotation.y = Math.PI / 4; g.add(G.exc.g);
     [[G.exc.g, 2.2, 2.4]].forEach(([o, sx, sz]) => { const b = new THREE.Mesh(blobGeo(), blobMat()); b.scale.set(sx, 1, sz); b.position.y = .03; o.add(b); });
     G.truck = tipper(); G.truck.home = new THREE.Vector3(x1 + 3.4, 0, centre.z - 3); G.truck.g.position.copy(G.truck.home); g.add(G.truck.g);
+    // spoil heap: dug soil and broken rock land here first, then the lorry carts it away load by load
+    G.spoil = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 18), lam(0x7a5a3a)); G.spoil.position.set(x1 + 7.6, 0, centre.z - 3.2); G.spoil.scale.set(.001, .001, .001); g.add(G.spoil);
+    { const b = new THREE.Mesh(blobGeo(), blobMat()); b.scale.set(2.6, 1, 2.6); b.position.set(x1 + 7.6, .03, centre.z - 3.2); g.add(b); }
+    G.spoilVol = 0;
     if (S.lab === 'wb') { G.mixer = mixer(); G.mixer.g.position.set(x1 + 3.4, 0, centre.z + 5); g.add(G.mixer.g); }
     G.pump = pump(); g.add(G.pump);
     [G.truck.g, G.mixer && G.mixer.g].filter(Boolean).forEach(o => { const b = new THREE.Mesh(blobGeo(), blobMat()); b.scale.set(1.6, 1, 3); b.position.y = .03; o.add(b); });
@@ -486,8 +492,9 @@ export function createWorld(C) {
     [-.9, .9].forEach(x => { const s = box(.1, .7, 3.2, grey); s.position.set(x, .35, 0); bed.add(s); });
     [1.6, -1.6].forEach(z => { const s = box(1.9, .7, .1, grey); s.position.set(0, .35, z); bed.add(s); });
     const load = box(1.7, .6, 3, lam(0x7a5a3a)); load.position.y = .06; load.scale.y = .001; bed.add(load);
-    [[-1, 1.7], [1, 1.7], [-1, -1.4], [1, -1.4], [-1, -2.3], [1, -2.3]].forEach(([x, z]) => { const w = cyl(.42, .42, .3, 14, D); w.rotation.z = Math.PI / 2; w.position.set(x, .42, z); g.add(w); });
-    return { g, load, fill: 0, state: 'park', t: 0, home: null };
+    const wheels = [];
+    [[-1, 1.7], [1, 1.7], [-1, -1.4], [1, -1.4], [-1, -2.3], [1, -2.3]].forEach(([x, z]) => { const w = cyl(.42, .42, .3, 14, D); w.rotation.z = Math.PI / 2; w.position.set(x, .42, z); g.add(w); wheels.push(w); });
+    return { g, load, bed, wheels, fill: 0, state: 'park', t: 0, home: null };
   }
   function mixer() {
     const g = new THREE.Group(), D = lam(0x22262c), Wt = lam(0xf4f4f4), O = lam(0xff6b45);
@@ -529,21 +536,40 @@ export function createWorld(C) {
       e.arm.position.y = e.kind === 'break' ? Math.sin(performance.now() / 16) * .04 * k : 0;
     }
   }
+  function spoilTop() { return G && G.spoil ? G.spoil.position.clone().setY(Math.max(.6, G.spoil.scale.y) + .3) : truckBed(); }
+  function spoilScale() { const s = G.spoilVol > 0 ? Math.max(.5, Math.cbrt(G.spoilVol) * .75) : .001; return s; }
+  function addSpoil(v) {
+    if (!G || !G.spoil) return truckLoad();
+    G.spoilVol += v; const m = G.spoil, s0 = m.scale.x, s1 = spoilScale();
+    burst(m.position.clone().setY(.4), 'dirt', 10, { r: 1.2 }); sfx('thud');
+    tween({ dur: 500, ease: E.back, update: k => { const q = s0 + (s1 - s0) * k; m.scale.set(q, q * .6, q); m.position.y = q * .3; } });
+  }
+  // the lorry: park → reverse to the heap and get loaded → beep → drive off the site with dust → come back empty
   function truckUpdate(t, dt) {
-    if (!t || (t.state !== 'go' && t.state !== 'back')) return;
-    t.t += dt * Math.min(spd(), 6); const k = Math.min(1, t.t / 2.2), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-    t.g.position.z = t.home.z + (t.state === 'go' ? e : 1 - e) * 34;
-    if (k >= 1) { if (t.state === 'go') { t.state = 'back'; t.t = 0; t.fill = 0; t.load.scale.y = .001; } else t.state = 'park'; }
+    if (!t) return;
+    const sp = Math.min(spd(), 6);
+    if (t.state === 'park' && G.spoilVol > .05) { t.state = 'load'; t.t = 0; }
+    if (t.state === 'load') {
+      t.t += dt * sp;
+      if (Math.random() < dt * 6) { const a = G.spoil.position.clone().setY(G.spoil.scale.y * .6 + .2); burst(a, 'dirt', 3, { up: 2.2, spread: .6 }); }
+      const take = Math.min(G.spoilVol, dt * sp * 6); G.spoilVol -= take; t.fill = Math.min(1, t.fill + take / 12);
+      t.load.scale.y = Math.max(.001, t.fill); const q = spoilScale(); G.spoil.scale.set(q, q * .6, q); G.spoil.position.y = q * .3;
+      if (t.fill >= .99 || (G.spoilVol <= .05 && t.t > .8)) { t.state = 'go'; t.t = 0; sfx('horn'); later(250, () => sfx('engine')); }
+      return;
+    }
+    if (t.state !== 'go' && t.state !== 'back') return;
+    t.t += dt * sp; const k = Math.min(1, t.t / 2.6), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    t.g.position.z = t.home.z + (t.state === 'go' ? e : 1 - e) * 38;
+    t.g.position.y = Math.abs(Math.sin(t.t * 18)) * .04;                       // a little bounce on the track
+    (t.wheels || []).forEach(w => { w.rotation.x += dt * sp * 9 * (t.state === 'go' ? 1 : -1); });
+    if (t.state === 'go' && Math.random() < dt * 10) burst(t.g.position.clone().add(new THREE.Vector3(0, .3, -3)), 'dust', 2, { up: .8, spread: .8 });
+    if (k >= 1) { if (t.state === 'go') { t.state = 'back'; t.t = 0; t.fill = 0; t.load.scale.y = .001; } else { t.state = 'park'; t.g.position.y = 0; } }
   }
   function truckBed() {
     const t = G && G.truck; if (!t) return new THREE.Vector3(G ? G.cx - G.size * 1.4 : 0, 0, G ? G.cz : 0);
     t.g.updateMatrixWorld(true); return t.g.localToWorld(new THREE.Vector3(0, 1.5, -.8));
   }
-  function truckLoad() {
-    const t = G && G.truck; if (!t) return;
-    t.fill = Math.min(1, t.fill + .34); t.load.scale.y = Math.max(.001, t.fill); burst(truckBed(), 'dirt', 6, { up: 1.5, spread: .8 });
-    if (t.fill >= .99 && t.state === 'park') { t.state = 'wait'; later(500, () => { t.state = 'go'; t.t = 0; sfx('engine'); }); }
-  }
+  function truckLoad() { if (G && G.spoil) addSpoil(4); }
 
   /* ---------- particles: one instanced mesh of little cubes ---------- */
   const PAL = { dirt: [0x6b4a2b, 0x8a6a44, 0x5b4330, 0x9c7a52], leaf: [0x3f8f3f, 0x5aa84a, 0x2f7a34, 0x7cbf5a], dust: [0xc9cdd2, 0xb0b5bb, 0xdfe2e6], rock: [0x8a8f96, 0x6c6f74, 0xa3a8ae], wood: [0xc49a6c, 0xa77b4f, 0xe0c08f], water: [0x4aa3ff, 0x9fd3ff, 0x2f86e0], brick: [0xb5532f, 0x9c3f26, 0xcfc4b4], gravel: [0x9a8f7b, 0x7d7462, 0xb5ab95], confetti: [0xff6b45, 0xffcc4d, 0x4cc38a, 0x5aa2ff, 0xffffff] };
@@ -559,6 +585,7 @@ export function createWorld(C) {
       if (G.parts.length >= G.N) G.parts.shift();
       const a = Math.random() * TAU, sp = (o.spread || 2.2) * (.4 + Math.random() * .8), r = o.r || .6;
       const q = { p: new THREE.Vector3(pos.x + (Math.random() - .5) * r, pos.y + Math.random() * .2, pos.z + (Math.random() - .5) * r), v: new THREE.Vector3(Math.cos(a) * sp, (o.up || 3.5) * (.6 + Math.random() * .7), Math.sin(a) * sp), life: 0, max: .9 + Math.random() * .8, s: (o.size || .12) * (.6 + Math.random() * .8), c: pal[i % pal.length], rx: Math.random() * TAU, g: o.g == null ? 9.8 : o.g };
+      if (o.to) { const T = .75 + Math.random() * .2; q.v.set((o.to.x - q.p.x) / T + (Math.random() - .5) * .6, (o.up || 3) * (.9 + Math.random() * .2), (o.to.z - q.p.z) / T + (Math.random() - .5) * .6); q.max = 1.3; q.g = 2 * ((o.up || 3) * T + q.p.y - o.to.y) / (T * T); }
       q.fl = floorAt(q.p.x, q.p.z); G.parts.push(q);
     }
   }
@@ -666,9 +693,9 @@ export function createWorld(C) {
     syncVoids();
     const c = C.centroidOf(p); goDig(c); sfx('dig'); shake(p.type === 'trench' ? .08 : .05);
     burst(new THREE.Vector3(c.x, 0, c.z), 'dirt', 22, { r: 1.2 });
-    const heap = p.type === 'topsoil' && C.heaps().topsoil, dest = heap ? heap.position.clone().setY(1) : truckBed();
+    const heap = p.type === 'topsoil' && C.heaps().topsoil, dest = heap ? heap.position.clone().setY(1) : spoilTop();
     const vol = Math.abs(C.pieceSq(p) * (p.type === 'topsoil' ? (S.scen.topsoilDepth || .15) : 1));
-    (p.mesh || []).forEach((m, i) => { center(m); m.visible = true; m.position.copy(m.userData.cent); m.scale.set(1, 1, 1); flyObj(m, dest, 250 + i * 60, () => { if (i === 0) { if (heap) C.growHeap('topsoil', vol); else truckLoad(); } }); });
+    (p.mesh || []).forEach((m, i) => { center(m); m.visible = true; m.position.copy(m.userData.cent); m.scale.set(1, 1, 1); flyObj(m, dest, 250 + i * 60, () => { if (i === 0) { if (heap) C.growHeap('topsoil', vol); else addSpoil(vol); } }); });
     if (p.type === 'trench') seep(p);
   }
   function restore(p) {                              // a deduction: that part was never dug, put the ground back
@@ -692,7 +719,7 @@ export function createWorld(C) {
     (p.mesh || []).forEach((m, i) => {
       center(m); const c0 = m.userData.cent.clone(); m.visible = true;
       tween({ dur: 700, update: k => { m.position.set(c0.x + (Math.random() - .5) * .08 * (1 - k), c0.y, c0.z + (Math.random() - .5) * .08 * (1 - k)); } })
-        .then(() => { burst(c0.clone().setY(c0.y + .25), 'rock', 8, { up: 2.5, spread: 1.2 }); flyObj(m, truckBed(), 0, () => { if (i === 0) truckLoad(); }); });
+        .then(() => { burst(c0.clone().setY(c0.y + .25), 'rock', 8, { up: 2.5, spread: 1.2 }); flyObj(m, spoilTop(), 0, () => { if (i === 0) addSpoil(Math.abs(C.pieceSq(p)) + 1); }); });
     });
   }
   function seep(p) {                                 // ground water collects in an open trench until it is pumped
@@ -710,8 +737,18 @@ export function createWorld(C) {
       tween({ dur: 1400, update: k => { m.material.opacity = .45 * (1 - k); } }).then(() => G.g.remove(m));
       C.toast('Disposal of water is one Item: the pump keeps every excavation dry while the work goes on.'); return;
     }
-    const [ax, az] = G.waters[0].userData.at; G.pump.position.set(ax - .9, 0, az - .9); G.pump.visible = true; G.pumpT = 2.6;
-    G.waters.forEach(w => { burst(new THREE.Vector3(w.userData.at[0], w.userData.y0 + .3, w.userData.at[1]), 'water', 6, { up: 2 }); tween({ dur: 1600, update: k => { const s = Math.max(.001, 1 - k); w.scale.y = s; w.position.y = w.userData.y0 * (1 - s); } }).then(() => G.g.remove(w)); });
+    const [ax, az] = G.waters[0].userData.at, px = ax - .9, pz = az - .9;
+    G.pump.position.set(px, 3, pz); G.pump.visible = true; G.pumpT = 5.5;
+    tween({ dur: 600, ease: E.back, update: k => { G.pump.position.y = 3 * (1 - k); } });
+    // spray: water arcs from the pump out over the fence into the drain, for a few seconds
+    const out = new THREE.Vector3(G.x0 - 3, .2, pz);
+    for (let i = 0; i < 18; i++) later(700 + i * 200, () => {
+      if (!G.pump.visible) return;
+      G.pump.position.x = px + (Math.random() - .5) * .05; G.pump.position.z = pz + (Math.random() - .5) * .05;
+      burst(new THREE.Vector3(px - .4, .9, pz), 'water', 4, { up: 3, spread: .3, to: out });
+      if (i % 4 === 0) { sfx('splash'); burst(out, 'water', 4, { up: 1, spread: .6 }); }
+    });
+    G.waters.forEach(w => { tween({ dur: 3800, delay: 700, update: k => { const s = Math.max(.001, 1 - k); w.scale.y = s; w.position.y = w.userData.y0 * (1 - s); } }).then(() => G.g.remove(w)); });
     G.waters = [];
   }
   function heapBump(p) {
