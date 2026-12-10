@@ -27,7 +27,7 @@ export function startUI() {
   if (oldLink) {
     const on = (lab, sb) => here === lab && SB === sb ? ' class="on" aria-current="page"' : '';
     const w = document.createElement('div'); w.className = 'menu';
-    w.innerHTML = `<button class="bev menu-b" aria-haspopup="true" aria-expanded="false">☰ Menu</button><div class="menu-p" hidden>
+    w.innerHTML = `<button class="bev menu-b" aria-haspopup="true" aria-expanded="false" aria-label="Menu">☰<span class="mt"> Menu</span></button><div class="menu-p" hidden>
       <p class="menu-h">Part 1 · take-off labs</p>
       <a href="../wblff/"${on('wb', false)}><b>WBLFF Lab</b><small>Topsoil to slab · scored levels</small></a>
       <a href="../site-clearance/"${on('sc', false)}><b>Site Clearance Lab</b><small>Trees, stumps, hedges, undergrowth · scored levels</small></a>
@@ -41,6 +41,14 @@ export function startUI() {
     b.addEventListener('click', e => { e.stopPropagation(); set(p.hidden); });
     document.addEventListener('click', e => { if (!w.contains(e.target)) set(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+  }
+  // phone: the task card shows two lines; "More" opens the rest
+  const qc = document.querySelector('.quest'), qm = document.getElementById('msg');
+  if (qc && qm) {
+    const mb = document.createElement('button'); mb.className = 'q-more'; mb.type = 'button'; mb.textContent = 'More ▾';
+    qm.after(mb);
+    const tog = () => { const o = qc.classList.toggle('open'); mb.textContent = o ? 'Less ▴' : 'More ▾'; };
+    mb.addEventListener('click', tog); qm.addEventListener('click', () => { if (matchMedia('(max-width:600px)').matches) tog(); });
   }
   if (SB) {
     const k = document.querySelector('.lv-k'); if (k) k.textContent = (here === 'wb' ? 'WBLFF' : 'Site Clearance') + ' Sandbox · free play, no marks';
