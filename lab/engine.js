@@ -498,6 +498,7 @@ function clearPreview() {
   document.body.classList.remove('pv-open');
   document.querySelectorAll('.rel-add,.rel-ddt,.rel-me').forEach(x => x.classList.remove('rel-add', 'rel-ddt', 'rel-me'));
   if (document.body.dataset.lt === 'why') setLT('task');
+  if (S._qh) { S._qh = false; document.body.classList.add('q-hide'); }
   const b = $('#pvBar'); if (b) b.hidden = true;
   document.querySelectorAll('.pv-on').forEach(x => x.classList.remove('pv-on'));
 }
@@ -531,7 +532,7 @@ function previewPieces(pids, title, sub, key) {
     const f = document.querySelector('#shelf .pc.rel-me'); if (f && f.scrollIntoView && !S.phone) f.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   { const b = $('#pvBar'), dl = document.querySelector('.dockL'); if (b && dl) (document.body.classList.contains('pj-open') ? $('.stagecol') || dl : dl).appendChild(b); }
-  if (!document.body.classList.contains('pj-open')) setLT('why');
+  if (!document.body.classList.contains('pj-open')) { if (document.body.classList.contains('q-hide')) { S._qh = true; document.body.classList.remove('q-hide'); } setLT('why'); }   // a hidden task panel opens for the explanation, then hides again
   { const p0 = pieceById(pids[0]), w = document.querySelector('#pvBar .pv-why'); if (w) { w.innerHTML = p0 ? whyHtml(p0.type, pids) : ''; w.hidden = !w.innerHTML; } }
   const b = $('#pvBar'); if (b) { b.querySelector('b').textContent = title; b.querySelector('small').textContent = sub; b.hidden = false; }
   toSite();
