@@ -498,6 +498,8 @@ function clearPreview() {
   pvMeshes.forEach(m => scene.remove(m)); pvMeshes = []; pvOn = null;
   document.body.classList.remove('pv-open');
   document.querySelectorAll('.rel-add,.rel-ddt,.rel-me').forEach(x => x.classList.remove('rel-add', 'rel-ddt', 'rel-me'));
+  document.querySelectorAll('#projList .pj-rel').forEach(x => x.remove()); document.querySelectorAll('#projList .pj-same').forEach(x => x.classList.remove('pj-same'));
+  { const pb = $('#pvBar'); if (pb) { pb.classList.remove('open'); const m = pb.querySelector('.pv-more'); if (m) { m.classList.remove('on'); m.setAttribute('aria-expanded', 'false'); } } }
   if (document.body.dataset.lt === 'why') setLT('task');
   if (S._qh) { S._qh = false; document.body.classList.add('q-hide'); }
   const b = $('#pvBar'); if (b) b.hidden = true;
@@ -550,6 +552,13 @@ function previewItem(it) {
   const q = R.unit === 'Item' ? 'Item' : f2(Math.abs(itemTotal(it))) + ' ' + R.unit;
   previewPieces(pids, R.heading, `${q} · ${pids.length} piece${pids.length > 1 ? 's' : ''}${nd ? ` (${nd} deducted, in red)` : ''}`, 'it-' + it.id);
   document.querySelectorAll(`#paper .item[data-i="${it.id}"], #projList [data-pi="${it.id}"]`).forEach(x => x.classList.add('pv-on'));
+  { // finished project rail: the picked item says how many Add and Ddt. pieces it has; items measured over the same places are marked too
+    const ps = pids.map(pieceById).filter(Boolean), tags = new Set(ps.map(q => q.tag)), me = document.querySelector(`#projList [data-pi="${it.id}"]`);
+    if (me) { const na = ps.filter(q => !q.ddt).length; me.insertAdjacentHTML('beforeend', `<span class="pj-rel">${na ? `<i class="a">Add ${na}</i>` : ''}${nd ? `<i class="d">Ddt. ${nd}</i>` : ''}</span>`); }
+    S.items.forEach(o => { if (o === it) return; const el = document.querySelector(`#projList [data-pi="${o.id}"]`); if (!el) return;
+      const ot = o.lids.flatMap(id => lineById(id).pids).map(pieceById).filter(Boolean); if (!ot.some(q => tags.has(q.tag))) return;
+      const od = ot.filter(q => q.ddt && tags.has(q.tag)).length; el.classList.add('pj-same'); el.insertAdjacentHTML('beforeend', `<span class="pj-rel"><i class="s">same place</i>${od ? `<i class="d">Ddt. ${od}</i>` : ''}</span>`); });
+  }
   if (!S.phone) {   // the calculation for this item comes into view on the dimension paper as well
     const tb = document.querySelector('.side-tabs button[data-st="paper"]'); if (tb && !tb.classList.contains('on')) tb.click();
     setTimeout(() => { const el = document.querySelector(`#paper .item[data-i="${it.id}"]`); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
@@ -1548,9 +1557,9 @@ export function startLab(cfg) {
   // preview bar, finished project panel, View project buttons
   {
     const st = $('.stagecol');
-    st.insertAdjacentHTML('beforeend', `<div class="pv-bar" id="pvBar" hidden><span class="pv-dot"></span><span class="pv-t"><b></b><small></small></span><button class="bev pv-back" data-pvx="paper">📜 Paper</button><button class="bev" data-pvx="x" aria-label="Clear highlight">✕</button><div class="pv-why" hidden></div></div>
+    st.insertAdjacentHTML('beforeend', `<div class="pv-bar" id="pvBar" hidden><span class="pv-dot"></span><span class="pv-t"><b></b><small></small></span><button class="bev pv-more" data-pvx="more" aria-expanded="false" title="Show or hide the explanation">💡 Explain</button><button class="bev pv-back" data-pvx="paper">📜 Paper</button><button class="bev" data-pvx="x" aria-label="Clear highlight">✕</button><div class="pv-why" hidden></div></div>
       <div class="projbox" id="projBox" hidden><div class="pj-h"><span>🏗 Finished project</span><button class="bev" data-pjx aria-label="Back to the game">← Back</button></div><p class="pj-t"></p><p class="pj-k">Tap an item to see exactly what it measures. <i class="a"></i> measured <i class="d"></i> deducted</p><div id="projList"></div></div>`);
-    $('#pvBar').addEventListener('click', e => { const b = e.target.closest('[data-pvx]'); if (!b) return; clearPreview(); if (b.dataset.pvx === 'paper') { const t = $('.mtabs button[data-tab="paper"]'); if (t) t.click(); } });
+    $('#pvBar').addEventListener('click', e => { const b = e.target.closest('[data-pvx]'); if (!b) return; if (b.dataset.pvx === 'more') { const o = $('#pvBar').classList.toggle('open'); b.setAttribute('aria-expanded', String(o)); b.classList.toggle('on', o); return; } clearPreview(); if (b.dataset.pvx === 'paper') { const t = $('.mtabs button[data-tab="paper"]'); if (t) t.click(); } });
     $('#projBox').addEventListener('click', e => { if (e.target.closest('[data-pjx]')) { document.body.classList.remove('pj-open'); $('#projBox').hidden = true; clearPreview(); fitCamera(); return; } if (e.target.closest('[data-pjl]')) { $('#projBox').classList.remove('mini'); return; } const r = e.target.closest('[data-pi]'); if (r) { previewItem(S.items.find(i => i.id === r.dataset.pi)); if (matchMedia('(max-width:900px)').matches) { $('#projBox').classList.add('mini'); r.scrollIntoView({ inline: 'center', block: 'nearest' }); } } });
     const qb = document.createElement('button'); qb.className = 'bev pj-b'; qb.hidden = true; qb.textContent = '🏗 View finished project'; $('#nextB').after(qb);
     const vs2 = $('.viewseg'); if (vs2) { const pb = document.createElement('button'); pb.className = 'bev pj-b pj-top'; pb.hidden = true; pb.textContent = '🏗 View finished project'; vs2.before(pb); }
