@@ -60,6 +60,7 @@ a{color:inherit}
     <div class="mark"><b>QSflix</b><span>Visualise before you measure</span></div>
     <button class="navbtn" id="navbtn" aria-expanded="false" aria-controls="topnav">☰ Menu</button>
     <nav class="topnav" id="topnav" aria-label="Main">
+      <a class="navplay" href="#play">▶ Play</a>
       <details><summary>Part 1</summary><div class="dd">
         <p>Take-off labs · scored</p>
         <a href="lab/wblff/"><b>WBLFF Lab</b><small>Work below lowest floor finish: topsoil to slab, dig, pour, merge</small></a>
@@ -88,11 +89,56 @@ a{color:inherit}
 }
 </script>
 
+<section class="hub" id="play">
+  <div class="wrap">
+    <div class="hub-top">
+      <div>
+        <p class="eyebrow">QSflix · 3D take-off game</p>
+        <h1 class="hub-h">Pick a mode. <em>Start digging.</em></h1>
+      </div>
+      <div class="hub-stats" aria-label="Your progress on this device">
+        <span class="hs"><i>★</i><b id="hsLv">0/5</b><em>levels cleared</em></span>
+        <span class="hs"><i>🏅</i><b id="hsBg">0/8</b><em>badges</em></span>
+        <span class="hs"><i>🔥</i><b id="hsSt">0</b><em>best streak</em></span>
+      </div>
+    </div>
+    <div class="modes">
+      <div class="mode">
+        <div class="mode-h"><span class="pill camp">Part 1 · Campaign</span><span class="mode-s">Scored levels · stars · badges</span></div>
+        <div class="gcards"><a class="gcard" href="lab/wblff/"><span class="gart"><svg viewBox="0 0 240 120" aria-hidden="true"><defs><linearGradient id="sk1a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c4a6b"/><stop offset="1" stop-color="#16202b"/></linearGradient></defs><rect width="240" height="120" fill="url(#sk1a)"/><polygon points="20,78 120,48 220,78 120,108" fill="#5f8f3f"/><polygon points="20,78 120,108 120,118 20,88" fill="#6b4a2b"/><polygon points="220,78 120,108 120,118 220,88" fill="#55391f"/><polygon points="62,74 120,57 178,74 120,91" fill="#3b2a1b"/><polygon points="74,74 120,61 166,74 120,87" fill="#9aa0a8"/><g fill="#b5532f" stroke="#7a3216" stroke-width=".6"><polygon points="74,70 120,57 120,63 74,76"/><polygon points="120,57 166,70 166,76 120,63"/></g><polygon points="96,40 112,34 112,46 96,52" fill="#f2b21b"/><rect x="110" y="30" width="5" height="18" fill="#2b2f36" transform="rotate(30 112 39)"/><circle cx="200" cy="40" r="9" fill="#3f8f3f"/><circle cx="30" cy="46" r="7" fill="#2f7a34"/></svg></span><span class="gc-b"><span class="gc-k">Lab · WBLFF</span><h3>WBLFF Lab</h3><span class="gc-p">Topsoil to slab: strip, dig, pour, build, then merge on dimension paper.</span><span class="gc-f"><span class="gc-n">3 levels</span><span class="gstars" data-lab="wb">☆☆☆</span><span class="gplay">▶ PLAY</span></span></span></a><a class="gcard" href="lab/site-clearance/"><span class="gart"><svg viewBox="0 0 240 120" aria-hidden="true"><defs><linearGradient id="sk2a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5b4a"/><stop offset="1" stop-color="#16202b"/></linearGradient></defs><rect width="240" height="120" fill="url(#sk2a)"/><polygon points="20,78 120,48 220,78 120,108" fill="#6aa046"/><polygon points="20,78 120,108 120,118 20,88" fill="#6b4a2b"/><polygon points="220,78 120,108 120,118 220,88" fill="#55391f"/><polygon points="40,78 120,54 150,63 70,87" fill="#4e8a37"/><rect x="78" y="56" width="4" height="14" fill="#6b4a2b"/><circle cx="80" cy="50" r="11" fill="#3f8f3f" stroke="#ffcc4d" stroke-width="2"/><rect x="128" y="62" width="4" height="14" fill="#6b4a2b"/><circle cx="130" cy="55" r="13" fill="#2f7a34" stroke="#ff6b45" stroke-width="2"/><rect x="168" y="70" width="4" height="10" fill="#6b4a2b"/><circle cx="170" cy="65" r="9" fill="#4f9a3c" stroke="#5aa2ff" stroke-width="2"/><ellipse cx="112" cy="88" rx="6" ry="3" fill="#d9c49b" stroke="#8a6a44"/><g fill="#3e7d30"><circle cx="150" cy="92" r="4"/><circle cx="158" cy="90" r="4"/><circle cx="166" cy="88" r="4"/><circle cx="174" cy="86" r="4"/></g></svg></span><span class="gc-b"><span class="gc-k">Lab · Site clearance</span><h3>Site Clearance Lab</h3><span class="gc-p">Count girths, fell trees, grub stumps and hedges, clear the undergrowth.</span><span class="gc-f"><span class="gc-n">2 levels + random</span><span class="gstars" data-lab="sc">☆☆☆</span><span class="gplay">▶ PLAY</span></span></span></a></div>
+      </div>
+      <div class="mode">
+        <div class="mode-h"><span class="pill sbx">Sandbox · Free play</span><span class="mode-s">Any tool, any order, nothing marked</span></div>
+        <div class="gcards"><a class="gcard sb" href="lab/wblff/?mode=sandbox"><span class="rib">NO MARKS</span><span class="gart"><svg viewBox="0 0 240 120" aria-hidden="true"><defs><linearGradient id="sk1b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c4a6b"/><stop offset="1" stop-color="#16202b"/></linearGradient></defs><rect width="240" height="120" fill="url(#sk1b)"/><polygon points="20,78 120,48 220,78 120,108" fill="#5f8f3f"/><polygon points="20,78 120,108 120,118 20,88" fill="#6b4a2b"/><polygon points="220,78 120,108 120,118 220,88" fill="#55391f"/><polygon points="62,74 120,57 178,74 120,91" fill="#3b2a1b"/><polygon points="74,74 120,61 166,74 120,87" fill="#9aa0a8"/><g fill="#b5532f" stroke="#7a3216" stroke-width=".6"><polygon points="74,70 120,57 120,63 74,76"/><polygon points="120,57 166,70 166,76 120,63"/></g><polygon points="96,40 112,34 112,46 96,52" fill="#f2b21b"/><rect x="110" y="30" width="5" height="18" fill="#2b2f36" transform="rotate(30 112 39)"/><circle cx="200" cy="40" r="9" fill="#3f8f3f"/><circle cx="30" cy="46" r="7" fill="#2f7a34"/></svg></span><span class="gc-b"><span class="gc-k">Sandbox · WBLFF</span><h3>WBLFF Sandbox</h3><span class="gc-p">Dig the whole site, pour, lay bricks, X-ray it, walk it, cut a section.</span><span class="gc-f"><span class="gc-n">Free play</span><span class="gplay">▶ EXPLORE</span></span></span></a><a class="gcard sb" href="lab/site-clearance/?mode=sandbox"><span class="rib">NO MARKS</span><span class="gart"><svg viewBox="0 0 240 120" aria-hidden="true"><defs><linearGradient id="sk2b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5b4a"/><stop offset="1" stop-color="#16202b"/></linearGradient></defs><rect width="240" height="120" fill="url(#sk2b)"/><polygon points="20,78 120,48 220,78 120,108" fill="#6aa046"/><polygon points="20,78 120,108 120,118 20,88" fill="#6b4a2b"/><polygon points="220,78 120,108 120,118 220,88" fill="#55391f"/><polygon points="40,78 120,54 150,63 70,87" fill="#4e8a37"/><rect x="78" y="56" width="4" height="14" fill="#6b4a2b"/><circle cx="80" cy="50" r="11" fill="#3f8f3f" stroke="#ffcc4d" stroke-width="2"/><rect x="128" y="62" width="4" height="14" fill="#6b4a2b"/><circle cx="130" cy="55" r="13" fill="#2f7a34" stroke="#ff6b45" stroke-width="2"/><rect x="168" y="70" width="4" height="10" fill="#6b4a2b"/><circle cx="170" cy="65" r="9" fill="#4f9a3c" stroke="#5aa2ff" stroke-width="2"/><ellipse cx="112" cy="88" rx="6" ry="3" fill="#d9c49b" stroke="#8a6a44"/><g fill="#3e7d30"><circle cx="150" cy="92" r="4"/><circle cx="158" cy="90" r="4"/><circle cx="166" cy="88" r="4"/><circle cx="174" cy="86" r="4"/></g></svg></span><span class="gc-b"><span class="gc-k">Sandbox · Site clearance</span><h3>Site Clearance Sandbox</h3><span class="gc-p">Clear a site your way, then roll a brand-new random layout.</span><span class="gc-f"><span class="gc-n">Random sites</span><span class="gplay">▶ EXPLORE</span></span></span></a></div>
+      </div>
+    </div>
+    <div class="spons" id="spons">
+      <span class="sp-k">Site partners</span>
+      <div class="sp-row" id="spRow"><span class="sp-empty">Your logo on the site hoarding of every lab · sponsor slots open</span></div>
+    </div>
+  </div>
+</section>
+<script type="module">
+  const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const best = load('qsflix-lab-best', {}), badges = load('qsflix-lab-badges', []);
+  const B = best && typeof best === 'object' ? best : {}, tot = { wb: 3, sc: 2 };
+  const done = lab => Object.keys(B).filter(k => k.startsWith(lab + ':') && !/gen|random/i.test(k)).length;
+  document.getElementById('hsLv').textContent = (Math.min(3, done('wb')) + Math.min(2, done('sc'))) + '/5';
+  document.getElementById('hsBg').textContent = (Array.isArray(badges) ? badges.length : 0) + '/8';
+  document.getElementById('hsSt').textContent = +(localStorage.getItem('qsflix-lab-streak') || 0) || 0;
+  document.querySelectorAll('.gstars').forEach(el => { const lab = el.dataset.lab, n = Math.min(tot[lab], done(lab)), k = Math.round(n / tot[lab] * 3); el.textContent = '★'.repeat(k) + '☆'.repeat(3 - k); el.title = n + ' of ' + tot[lab] + ' levels cleared'; });
+  import('./lab/sponsors.js').then(m => {
+    const list = (m.default || []).filter(s => s && (s.name || s.img)); if (!list.length) return;
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    document.getElementById('spRow').innerHTML = list.map(s => `<span class="sp">${s.img ? `<img src="${esc(new URL(s.img, new URL('lab/', location.href)).href)}" alt="${esc(s.name || 'Sponsor')}">` : `<b>${esc(s.name)}</b>`}</span>`).join('');
+  }).catch(() => {});
+</script>
+
 <style>
 .hero{padding:clamp(40px,7vw,84px) 0 clamp(28px,4vw,44px)}
 .hero .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,64px);align-items:center}
-.hero h1{font-size:clamp(38px,6.2vw,66px)}
-.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .hero-h{font-size:clamp(38px,6.2vw,66px)}
+.hero .hero-h em{font-style:normal;color:var(--accent)}
 .hero .lede{margin-top:20px;font-size:clamp(16px,1.35vw,18.5px);color:var(--muted);max-width:46ch}
 .hero .eyebrow{margin-bottom:18px}
 .cta{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
@@ -111,7 +157,7 @@ a{color:inherit}
   <div class="wrap grid">
     <div>
       <p class="eyebrow">Quantity surveying · UiTM</p>
-      <h1>Visualise <em>before</em> you measure.</h1>
+      <h2 class="hero-h">Visualise <em>before</em> you measure.</h2>
       <p class="lede">Your notes describe a pad footing in three lines of text. QSflix shows you the footing, the blinding under it and the pit around it &mdash; then walks you through taking it off, dimension by dimension.</p>
       <div class="cta">
         <a class="btn solid" href="#takeoff">Try the take-off</a>
@@ -321,6 +367,101 @@ table.sheet td.desc .hd{display:block;font:700 11.5px/1.3 var(--bdy);text-transf
     <p>In development · built by a UiTM quantity surveying student · measured to SMM2</p>
   </div>
 </footer>
+
+<style id="game">
+/* ---------- game look for the whole home page (same palette as the 3D labs) ---------- */
+:root,:root[data-theme]{--paper:#0f141b;--panel:#1a2029;--ink:#e8edf3;--muted:#98a6b6;--rule:#2b3542;--accent:#ff6b45;--gold:#ffcc4d;--good:#4cc38a;--hi:#3e4a5a;--lo:#06080b;--slate2:#232b36;--slate3:#2b3542;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0f141b;--panel:#1a2029;--ink:#e8edf3;--muted:#98a6b6;--rule:#2b3542;--accent:#ff6b45}}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:#0f141b radial-gradient(1200px 600px at 75% -10%,rgba(255,107,69,.14),transparent 60%),radial-gradient(900px 500px at 0% 20%,rgba(76,195,138,.10),transparent 60%);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:40px 40px}
+.eyebrow{color:var(--gold)}
+/* HUD top bar */
+.topbar{background:linear-gradient(#1d2430,#151b23);border-bottom:2px solid var(--lo);box-shadow:0 1px 0 var(--hi)}
+.mark b{font-size:23px;font-weight:900}.mark b::first-letter{color:var(--accent)}
+.mark span{color:var(--gold)}
+.topnav>a,.topnav summary{border-radius:4px}
+.topnav>a:hover,.topnav summary:hover,.topnav details[open] summary{background:var(--slate2)}
+.navplay{background:var(--accent)!important;color:#1b0d08!important;font-weight:800;box-shadow:inset 2px 2px 0 #ffa58b,inset -2px -2px 0 #9b2f14}
+.dd{background:var(--panel);border:0;border-radius:6px;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo),0 16px 36px rgba(0,0,0,.5)}
+.dd a{border-radius:4px}.dd a:hover{background:var(--slate2)}
+.dd p{color:var(--gold)}
+.navbtn{border:0;background:var(--slate2);border-radius:4px;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo)}
+/* the mode hub */
+.hub{padding:clamp(26px,5vw,56px) 0 clamp(26px,4vw,44px)}
+.hub-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.hub-h{font-size:clamp(30px,5vw,54px);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;margin-top:10px}
+.hub-h em{font-style:normal;color:var(--gold);text-shadow:0 0 24px rgba(255,204,77,.35)}
+.hub-stats{display:flex;gap:8px;flex-wrap:wrap}
+.hs{display:flex;align-items:center;gap:7px;background:var(--panel);padding:8px 12px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--hi);font:600 14px/1 var(--mono)}
+.hs i{font-style:normal;color:var(--gold)}.hs em{font:500 10.5px/1 var(--bdy);font-style:normal;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mode{background:rgba(26,32,41,.75);border-radius:10px;padding:14px;box-shadow:inset 2px 2px 0 rgba(255,255,255,.05),inset -2px -2px 0 rgba(0,0,0,.5),0 18px 40px rgba(0,0,0,.35)}
+.mode-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 2px 12px}
+.pill{font:800 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;border-radius:3px;color:#1b0d08}
+.pill.camp{background:var(--gold)}.pill.sbx{background:var(--good)}
+.mode-s{font-size:12.5px;color:var(--muted)}
+.gcards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gcard{position:relative;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:var(--slate2);border-radius:8px;overflow:hidden;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo),0 8px 20px rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s}
+.gcard:hover,.gcard:focus-visible{transform:translateY(-4px);box-shadow:inset 0 0 0 2px var(--gold),0 16px 30px rgba(0,0,0,.5)}
+.gcard.sb:hover,.gcard.sb:focus-visible{box-shadow:inset 0 0 0 2px var(--good),0 16px 30px rgba(0,0,0,.5)}
+.gart svg{display:block;width:100%;height:auto;aspect-ratio:2/1}
+.gcard.sb .gart svg{filter:saturate(1.25) hue-rotate(-8deg)}
+.gc-b{display:flex;flex-direction:column;gap:5px;padding:11px 12px 12px;flex:1}
+.gc-k{font:700 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.gcard h3{font:900 19px/1.1 var(--dsp);text-transform:uppercase}
+.gc-p{font-size:13px;color:var(--muted);line-height:1.45;flex:1}
+.gc-f{display:flex;align-items:center;gap:8px;margin-top:6px}
+.gc-n{white-space:nowrap;font:600 11px/1 var(--mono);color:var(--muted);background:var(--slate3);padding:5px 7px;border-radius:3px}
+.gstars{color:var(--gold);letter-spacing:1px}
+.gplay{margin-left:auto;white-space:nowrap;font:900 13px/1 var(--dsp);letter-spacing:.04em;padding:9px 12px;border-radius:3px;background:var(--accent);color:#1b0d08;box-shadow:inset 2px 2px 0 #ffa58b,inset -2px -2px 0 #9b2f14}
+.gcard.sb .gplay{background:var(--good);box-shadow:inset 2px 2px 0 #8be3b6,inset -2px -2px 0 #1f6f43}
+.rib{position:absolute;top:10px;right:-30px;transform:rotate(35deg);background:var(--good);color:#06210f;font:800 10px/1 var(--mono);letter-spacing:.1em;padding:5px 34px;z-index:1;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.spons{display:flex;align-items:center;gap:14px;margin-top:16px;padding:10px 14px;border-radius:8px;background:rgba(26,32,41,.6);box-shadow:inset 0 0 0 1px var(--hi);flex-wrap:wrap}
+.sp-k{font:700 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.sp-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{display:flex;align-items:center;height:44px;padding:4px 12px;background:#f6f3ea;border-radius:4px;color:#22262c}
+.sp img{max-height:36px;max-width:160px;display:block}
+.sp-empty{font-size:12.5px;color:var(--muted);border:1px dashed var(--hi);padding:8px 12px;border-radius:4px}
+@media (max-width:980px){.modes{grid-template-columns:1fr}}
+@media (max-width:1100px) and (min-width:981px){.gc-n{display:none}}
+@media (max-width:520px){.mark span{display:none}}
+@media (max-width:520px){.gcards{grid-template-columns:1fr 1fr;gap:8px}.gcard h3{font-size:15px}.gc-p{display:none}.gc-b{padding:9px}.gplay{padding:7px 8px;font-size:11px}.gc-n{display:none}.mode{padding:10px}.hs em{display:none}}
+/* the rest of the page: game panels */
+section{border-top-color:var(--rule)!important}
+.why,.sem,.road{background:rgba(26,32,41,.55)}
+.hero .hero-h em,.hero h1 em{color:var(--gold);text-shadow:0 0 24px rgba(255,204,77,.3)}
+.btn{border:0;border-radius:4px;font-weight:700;background:var(--slate2);color:var(--ink);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo)}
+.btn.solid{background:var(--accent);color:#1b0d08;box-shadow:inset 2px 2px 0 #ffa58b,inset -2px -2px 0 #9b2f14}
+.btn.solid:hover{background:#ff7f5d}.btn.ghost:hover{background:var(--slate3)}
+.stage{border:0;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--hi),0 18px 40px rgba(0,0,0,.4)}
+.stage .tag{background:var(--gold);color:#241a00;font-weight:700;border-radius:0 0 4px 0}
+.tabs{border:0;gap:6px}
+.tabs button{border:0!important;border-radius:4px;background:var(--slate2);color:var(--ink);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo);font-weight:600}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#1b0d08;box-shadow:inset 2px 2px 0 #ffa58b,inset -2px -2px 0 #9b2f14}
+.sheetwrap{border:0;border-radius:6px;background:#f6efdc;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+table.sheet{color:#1b2330}
+table.sheet thead th{background:#efe4c6;color:#6b5a33;border-bottom-color:#cbb98c}
+table.sheet td{border-bottom-color:#e2d4ae}
+table.sheet td.times,table.sheet td.dims,table.sheet td.sq{border-right-color:#cbb98c}
+table.sheet td.sq{color:#c33d20}
+table.sheet tr.aside td{color:#6b6250}
+.labbtn{border-radius:4px;background:var(--accent);color:#1b0d08;font-weight:800;box-shadow:inset 2px 2px 0 #ffa58b,inset -2px -2px 0 #9b2f14}
+.cards{background:transparent;border:0;gap:10px}
+.card{border-radius:8px;background:var(--slate2);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo)}
+a.card:hover{box-shadow:inset 0 0 0 2px var(--gold)}
+.card .n{color:var(--gold)}
+.step{background:var(--slate2);border-radius:8px;border-top:3px solid var(--gold)!important;padding:16px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.step:nth-child(3){border-top-color:var(--accent)!important}
+.course{background:var(--slate2);border:0;border-radius:8px;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo)}
+.chip{border-radius:3px}.chip.live{background:var(--accent);color:#1b0d08;border-color:var(--accent)}
+.lanes{background:transparent;border:0;gap:10px}
+.lane{background:var(--slate2);border-radius:8px;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo)}
+.lane .k{color:var(--gold)}
+.note{border-left-color:var(--gold)}
+.end{background:linear-gradient(#151b23,#0d1217)}
+.end b::first-letter{color:var(--accent)}
+</style>
 
 <script>
 (function(){

@@ -786,7 +786,7 @@ function score(ok, mistake) {
   sfx(ok ? 'ok' : 'bad');
   if (S.sandbox) return;                  // sandbox: nothing is marked
   const g = S.game; g.att++;
-  if (ok) { g.ok++; g.streak++; if (g.streak > g.best) { g.best = g.streak; try { localStorage.setItem('qsflix-lab-best', g.best); } catch (e) {} } }
+  if (ok) { g.ok++; g.streak++; if (g.streak > g.best) { g.best = g.streak; try { localStorage.setItem('qsflix-lab-streak', g.best); } catch (e) {} } }
   else { g.streak = 0; if (mistake) g.mistakes.push(mistake); }
   refreshStats();
 }
@@ -1198,7 +1198,7 @@ export function startLab(cfg) {
   S.cfg = cfg; S.lab = cfg.lab; S.opts.count = cfg.lab === 'sc';
   S.sandbox = /[?&]mode=sandbox\b/.test(location.search);
   if (S.sandbox) { Object.assign(S.opts, { count: false, sort: false, method: false }); document.body.classList.add('sandbox'); }
-  try { S.game.best = +(localStorage.getItem('qsflix-lab-best') || 0); } catch (e) {}
+  try { S.game.best = +(localStorage.getItem('qsflix-lab-streak') || 0); } catch (e) {}
   initScene();
   const vs = $('#version');
   vs.innerHTML = cfg.scenarios.map((s, i) => `<option value="${i}">${esc(s.title)}${s.difficulty ? ' · ' + esc(s.difficulty) : ''}</option>`).join('') + (cfg.generate ? '<option value="gen">Random layout</option>' : '');
