@@ -451,6 +451,14 @@ function setHover(p) {
 
 /* preview: tap an item or a piece card and the site shows exactly what it measures */
 let pvMeshes = [], pvOn = null, pvMat = null;
+/* plain-language "why" for the card that was tapped; shown under the highlight bar */
+const FW_SVG = '<svg viewBox="0 0 220 84" role="img" aria-label="Plan of a footing corner: external face, centre line and internal face"><rect width="220" height="84" rx="4" fill="#121820"/><path d="M14 70V14h192" fill="none" stroke="#9aa0a8" stroke-width="22" stroke-linejoin="miter"/><path d="M3 70V3h203" fill="none" stroke="#ff8a3d" stroke-width="3"/><path d="M25 70V25h181" fill="none" stroke="#5aa2ff" stroke-width="3"/><path d="M14 70V14h192" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="5 4"/><text x="112" y="11" font-size="8.5" font-weight="700" fill="#ff8a3d" font-family="monospace" text-anchor="middle" dy="-1">external face (longer)</text><text x="118" y="38" font-size="8.5" font-weight="700" fill="#5aa2ff" font-family="monospace" text-anchor="middle">internal face (shorter)</text><text x="118" y="56" font-size="8.5" fill="#fff" font-family="monospace" text-anchor="middle">- - centre line = the average</text></svg>';
+const WHY = {
+  formwork: () => FW_SVG + '<p><b>Formwork goes on both faces of the footing:</b> the <span style="color:#ff8a3d">external face</span> and the <span style="color:#5aa2ff">internal face</span>. At every corner the external line is longer and the internal line is shorter by the same amount, so external + internal = 2 × the centre line. That is why the paper books <b>2/ centre-line girth</b> in metres (height band n.e 250 or 250–500), not two separate lengths. The yellow strips on site are those two faces.</p>',
+  water: () => '<p><b>Disposal of water is one Item, with no dimensions.</b> Nobody can measure how much rain or groundwater will come into the trenches, so SMM2 D.15 does not ask for a volume. The contractor prices keeping every excavation dry for the whole job. That is why this card has no numbers and nothing to point at: on site it is the pump you saw running.</p>',
+  tsdep: () => '<p><b>Deposited topsoil is the same soil you stripped, measured again as a volume.</b> Stripping is in m² (area only). The soil is then carried to the temporary spoil heap and kept for landscaping, and that is paid in m³: the same areas × the topsoil depth. So Area A, and the same Ddt. pieces, appear a second time with the depth added as a third dimension. On site it is the heap, not a hole.</p>',
+};
+function whyHtml(type) { const R = LIB[type] || {}; return WHY[type] ? WHY[type]() : (R.rule ? `<p>${esc(R.rule)} <i>(SMM2 ${esc(R.clause || '')})</i></p>` : ''); }
 function pvLabel(pos, html, cls = '') {
   const el = document.createElement('div'); el.className = 'lab3d dim ' + cls; el.innerHTML = html; labelsEl.appendChild(el);
   labels.push({ pos, el, key: 'pv', pv: true });
@@ -458,7 +466,8 @@ function pvLabel(pos, html, cls = '') {
 // write the booked dimensions on the site, on the edges they measure
 function pvDims(p, few) {
   if (p.ent) { const e = S.ents.get(p.ent); if (e && e.x !== undefined) pvLabel(new THREE.Vector3(e.x, e.top || 2, e.z), `<b>${esc(e.id)}</b>`, 'tagd'); return; }
-  const gl = geomList(p); if (!gl.length) return;
+  const gl = geomList(p);
+  if (!gl.length) { const hm = p.type === 'tsdep' && heapMeshes.topsoil; if (hm) pvLabel(hm.position.clone().setY(2.2), `<b>${p.ddt ? 'Ddt. ' : ''}${esc(p.tag)}</b> ${esc(tPart(p.t).l)}/ ${(p.dims || []).map(f2).join(' × ')}<small>goes to this heap</small>`, 'tagd' + (p.ddt ? ' red' : '')); return; }
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, yt = -99; gl.forEach(q => { q.pts.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }); yt = Math.max(yt, q.y1 || 0); });
   const y = Math.max(yt, 0) + .3, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, d = p.dims || [], unit = LIB[p.type].unit, T = tPart(p.t).l;
   const sq = unit === 'Item' ? 'Item' : `${p.ddt ? '−' : ''}${f2(Math.abs(pieceSq(p)))} ${unit}`;
@@ -467,7 +476,7 @@ function pvDims(p, few) {
     pvLabel(new THREE.Vector3(cx, y, z1), `↔ ${f2(dx)}`);
     pvLabel(new THREE.Vector3(x1, y, cz), `↕ ${f2(dz)}`);
     pvLabel(new THREE.Vector3(cx, y + .2, cz), `<b>${p.ddt ? 'Ddt. ' : ''}${esc(p.tag)}</b> ${esc(T)}/ ${d.map(f2).join(' × ')} = ${sq}${d[2] ? `<small>${unit === 'm³' ? 'depth / thickness ' + f2(d[2]) : ''}</small>` : ''}`, 'tagd' + (p.ddt ? ' red' : ''));
-  } else pvLabel(new THREE.Vector3(cx, y, cz), `<b>${p.ddt ? 'Ddt. ' : ''}${esc(p.tag)}</b> ${d.length ? esc(T) + '/ ' + d.map(f2).join(' × ') : sq}`, 'tagd' + (p.ddt ? ' red' : ''));
+  } else pvLabel(new THREE.Vector3(cx, y, cz), `<b>${p.ddt ? 'Ddt. ' : ''}${esc(p.tag)}</b> ${d.length ? esc(T) + '/ ' + d.map(f2).join(' × ') : sq}${p.type === 'formwork' && tPart(p.t).v === 2 ? '<small>2/ = external + internal face</small>' : ''}`, 'tagd' + (p.ddt ? ' red' : ''));
 }
 function clearPreview() {
   for (let i = labels.length - 1; i >= 0; i--) if (labels[i].pv) { labels[i].el.remove(); labels.splice(i, 1); }
@@ -488,7 +497,9 @@ function previewPieces(pids, title, sub, key) {
     geomList(p).forEach(q => { q.pts.forEach(([x, z]) => grow(x, z)); yt = Math.max(yt, q.y1 || 0); });
     pvDims(p, pids.length <= 3);
     if (p.ent) { const e = S.ents.get(p.ent); if (e && e.x !== undefined) grow(e.x, e.z, 2); }
+    if (p.type === 'tsdep' && heapMeshes.topsoil) grow(heapMeshes.topsoil.position.x, heapMeshes.topsoil.position.z, 4);
   });
+  { const p0 = pieceById(pids[0]), w = document.querySelector('#pvBar .pv-why'); if (w) { w.innerHTML = p0 ? whyHtml(p0.type) : ''; w.hidden = !w.innerHTML; } }
   const b = $('#pvBar'); if (b) { b.querySelector('b').textContent = title; b.querySelector('small').textContent = sub; b.hidden = false; }
   toSite();
   if (x0 < 1e8) {
@@ -1432,7 +1443,7 @@ export function startLab(cfg) {
   // preview bar, finished project panel, View project buttons
   {
     const st = $('.stagecol');
-    st.insertAdjacentHTML('beforeend', `<div class="pv-bar" id="pvBar" hidden><span class="pv-dot"></span><span class="pv-t"><b></b><small></small></span><button class="bev pv-back" data-pvx="paper">📜 Paper</button><button class="bev" data-pvx="x" aria-label="Clear highlight">✕</button></div>
+    st.insertAdjacentHTML('beforeend', `<div class="pv-bar" id="pvBar" hidden><span class="pv-dot"></span><span class="pv-t"><b></b><small></small></span><button class="bev pv-back" data-pvx="paper">📜 Paper</button><button class="bev" data-pvx="x" aria-label="Clear highlight">✕</button><div class="pv-why" hidden></div></div>
       <div class="projbox" id="projBox" hidden><div class="pj-h"><span>🏗 Finished project</span><button class="bev" data-pjx aria-label="Back to the game">← Back</button></div><p class="pj-t"></p><p class="pj-k">Tap an item to see exactly what it measures. <i class="a"></i> measured <i class="d"></i> deducted</p><div id="projList"></div></div>`);
     $('#pvBar').addEventListener('click', e => { const b = e.target.closest('[data-pvx]'); if (!b) return; clearPreview(); if (b.dataset.pvx === 'paper') { const t = $('.mtabs button[data-tab="paper"]'); if (t) t.click(); } });
     $('#projBox').addEventListener('click', e => { if (e.target.closest('[data-pjx]')) { document.body.classList.remove('pj-open'); $('#projBox').hidden = true; clearPreview(); fitCamera(); return; } if (e.target.closest('[data-pjl]')) { $('#projBox').classList.remove('mini'); return; } const r = e.target.closest('[data-pi]'); if (r) { previewItem(S.items.find(i => i.id === r.dataset.pi)); if (matchMedia('(max-width:900px)').matches) { $('#projBox').classList.add('mini'); r.scrollIntoView({ inline: 'center', block: 'nearest' }); } } });

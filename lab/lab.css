@@ -765,3 +765,10 @@ body.boot .slot{animation:qsin .4s both;animation-delay:2.35s}
 .lab3d.dim.tagd{background:#10151c;color:#fff;box-shadow:inset 0 0 0 2px #ffcc4d,0 3px 10px rgba(0,0,0,.45);font-weight:600}
 .lab3d.dim.tagd b{color:#ffcc4d}.lab3d.dim.tagd.red{box-shadow:inset 0 0 0 2px #ff5a52,0 3px 10px rgba(0,0,0,.45)}.lab3d.dim.tagd.red b{color:#ff8a84}
 .lab3d.dim small{display:block;font:500 10.5px var(--mono);color:#b9c4d0}
+
+/* ---------- the "why" under the highlight bar ---------- */
+.pv-bar{flex-wrap:wrap;max-width:min(520px,calc(100% - 24px))}
+.pv-why{flex:1 0 100%;border-top:1px dashed var(--hi);padding-top:7px;font-size:12.5px;line-height:1.5;color:var(--ink);max-height:38vh;overflow:auto}
+.pv-why p{margin:0}.pv-why b{color:#ffcc4d}.pv-why i{color:var(--muted);font-style:normal}
+.pv-why svg{display:block;width:100%;max-width:300px;height:auto;margin:0 auto 6px;border-radius:4px}
+@media (max-width:900px){.pv-why{font-size:12px;max-height:30vh}}

@@ -19,6 +19,11 @@ const R1B = {
   S1: [[0, 4.7, 17.4375, 18.3375]], S2: [[9.7, 14.4, 17.4375, 18.3375]],
   I1: [[4.1375, 5.0375, 12.2375, 18.3375]], I2: [[9.3625, 10.2625, 12.2375, 18.3375]], R1: [[4.7, 9.7, 12.2375, 13.1375]],
 };
+// formwork faces follow the true wall lines (not the corner-filled dig boxes above)
+const R1F = {
+  W1: [[-0.3375, 0.5625, 0, 4.6625], [-0.3375, 0.5625, 8.3375, 18]], N1: [[0, 11.2, -0.3375, 0.5625]], E1: [[13.8375, 14.7375, 3.2, 18]],
+  S1: [[0, 4.7, 17.4375, 18.3375]], S2: [[9.7, 14.4, 17.4375, 18.3375]], I1: [[4.1375, 5.0375, 13.1375, 17.4375]], I2: [[9.3625, 10.2625, 13.1375, 17.4375]], R1: [[4.7, 9.7, 12.2375, 13.1375]],
+};
 const HALF = [10.25, 14.05, 11.625, 12.375];
 const PROJ = [[6.9375, 8.0625, 0.5625, 0.675], [0.5625, 0.675, 10.4375, 11.5625]];
 const ARC = (y0, y1) => ({ arc: [11.2, 3.2, 2.6375, 3.5375, -Q, 0], y0, y1 });
@@ -72,7 +77,7 @@ const pieces = [
   { tag: 'C.O.P', type: 'fdn', f: { mix: mixF }, t: q, dims: [3.20, 0.90, 0.30], label: 'curved footing', geom: ARC(yTB + .05, yTB + .35) },
   // formwork to edges & faces of foundation (m)
   { tag: '1½B', type: 'formwork', f: { h: .3 }, t: 2, dims: [3.68], label: 'both faces, 300 high', geom: { parts: sides(T15, yTB + .05, yTB + .35) } },
-  { tag: '1B', type: 'formwork', f: { h: .3 }, t: 2, dims: [65.13], label: 'both faces, girth', geom: { parts: Object.values(R1B).flat().flatMap(b => sides(b, yTB + .05, yTB + .35)) } },
+  { tag: '1B', type: 'formwork', f: { h: .3 }, t: 2, dims: [65.13], label: 'both faces, girth', geom: { parts: Object.values(R1F).flat().flatMap(b => sides(b, yTB + .05, yTB + .35)) } },
   { tag: 'Proj. edges', type: 'formwork', f: { h: .3 }, t: { v: 6, l: '3/2' }, dims: [0.11], label: 'edges of piers & 1½B', geom: { parts: PROJ.flatMap(b => sides(b, yTB + .05, yTB + .35)) } },
   { tag: '½B', type: 'formwork', f: { h: .225 }, t: 2, dims: [4.48], label: 'both faces, 225 high', geom: { parts: sides(HALF, yTBh + .05, yTBh + .275) } },
   { tag: 'C.O.P int.', type: 'formwork', f: { h: .3, cop: 2750, side: 'internal' }, t: q, dims: [2.75], wnote: '3200 − 112.5 − 337.5 = 2750', label: 'inner curve', geom: { arc: [11.2, 3.2, 2.6, 2.65, -Q, 0], y0: yTB + .05, y1: yTB + .35 } },
