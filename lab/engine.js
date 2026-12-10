@@ -444,7 +444,7 @@ async function takeOff(p, opts = {}) {
   if (!toolOk(p, opts)) return;
   const remaining = S.pieces.filter(q => !q.taken);
   const minOrd = Math.min(...remaining.map(q => typeOf(q).order));
-  if (S.lab === 'wb' && typeOf(p).order > minOrd && !opts.quiet) {
+  if (S.lab === 'wb' && typeOf(p).order > minOrd && !opts.quiet && !S.sandbox) {
     const nxt = remaining.find(q => typeOf(q).order === minOrd);
     toast(`Usual order: ${LIB[nxt.type].heading} comes before ${LIB[p.type].heading}. Booked anyway.`);
   }
@@ -704,6 +704,7 @@ function addPieceCard(p) {
    ===================================================================== */
 const ROUND_NAME = { count: 'Count', dig: 'Dig & Merge', sort: 'Sort', order: 'Order', square: 'Square', query: 'Query list', done: 'Done' };
 function computePhases() {
+  if (S.sandbox) return ['dig'];
   const ph = [];
   if (S.lab === 'sc' && S.opts.count) ph.push('count');
   ph.push('dig'); if (S.opts.sort) ph.push('sort'); ph.push('order', 'square', 'query'); return ph;
@@ -711,6 +712,7 @@ function computePhases() {
 function msg(t) { $('#msg').textContent = t; }
 function score(ok, mistake) {
   sfx(ok ? 'ok' : 'bad');
+  if (S.sandbox) return;                  // sandbox: nothing is marked
   const g = S.game; g.att++;
   if (ok) { g.ok++; g.streak++; if (g.streak > g.best) { g.best = g.streak; try { localStorage.setItem('qsflix-lab-best', g.best); } catch (e) {} } }
   else { g.streak = 0; if (mistake) g.mistakes.push(mistake); }
@@ -733,6 +735,7 @@ function setPhase(ph) {
   $('#rpanel').innerHTML = ''; $('#rpanel').hidden = true;
   if (ph === 'count') msg('R0 Count (Kira). Click each tree and stump, then pick its girth stage. Drawing ranges like 650–850mm go into one 300 mm stage.');
   if (ph === 'dig') msg(S.lab === 'sc' ? 'R1 Dig & Merge. Pick a tool with keys 1–4 (or the hotbar), then click each tree, stump, hedge and area. Each piece gets its own 1/ line. Then merge lines with the same description.' : 'R1 Dig & Merge. Pick the right tool with the number keys, then take off pieces top layer first: strip topsoil → reduce level → trench → concrete… Enter takes off the next piece for your tool. Then merge lines with the same description.');
+  if (ph === 'dig' && S.sandbox) msg('Sandbox: play freely. Any tool works on any piece, in any order, and nothing is marked. Try walk mode (V), X-ray, the section cut, or dig and build everything at once.');
   if (ph === 'sort') startSort();
   if (ph === 'order') startOrder();
   if (ph === 'square') startSquare();
@@ -1121,6 +1124,8 @@ function loadScenario(sc) {
    ===================================================================== */
 export function startLab(cfg) {
   S.cfg = cfg; S.lab = cfg.lab; S.opts.count = cfg.lab === 'sc';
+  S.sandbox = /[?&]mode=sandbox\b/.test(location.search);
+  if (S.sandbox) { Object.assign(S.opts, { count: false, sort: false, method: false }); document.body.classList.add('sandbox'); }
   try { S.game.best = +(localStorage.getItem('qsflix-lab-best') || 0); } catch (e) {}
   initScene();
   const vs = $('#version');
@@ -1171,6 +1176,7 @@ export function startLab(cfg) {
     const lb = document.createElement('label'); lb.className = 'chk'; lb.innerHTML = '<input type="checkbox" id="optMethod" checked> Method check: wrong tool = miss';
     const ref = sp.querySelector('#optCount, #optSort'); sp.insertBefore(lb, ref ? ref.closest('label') : null);
     lb.querySelector('input').addEventListener('change', e => { S.opts.method = e.target.checked; });
+    lb.querySelector('input').checked = S.opts.method; const oc = $('#optCount'); if (oc) oc.checked = S.opts.count;
     const lc = document.createElement('label'); lc.className = 'chk'; lc.innerHTML = '<input type="checkbox" id="optCard" checked> Show the method card';
     sp.insertBefore(lc, lb.nextSibling); lc.querySelector('input').addEventListener('change', e => { S.opts.card = e.target.checked; renderToolCard(); });
     const lg = document.createElement('label'); lg.className = 'chk'; lg.innerHTML = '<input type="checkbox" id="optGuide" checked> Show where to dig (highlights)';
@@ -1192,6 +1198,18 @@ export function startLab(cfg) {
     flyTo(p); if (!p.taken && S.phase === 'dig') takeOff(p);
   });
   if (matchMedia('(max-width:900px)').matches) showMap(false);
+  if (S.sandbox) {                        // sandbox controls inside the task card
+    const sbx = document.createElement('div'); sbx.className = 'sb-row';
+    sbx.innerHTML = '<b>Sandbox tools</b><button class="bev" data-sb="all">⚡ Dig &amp; build everything</button><button class="bev" data-sb="merge">🔗 Auto-merge the paper</button><button class="bev" data-sb="reset">↺ Fresh site</button>' + (cfg.generate ? '<button class="bev" data-sb="gen">🎲 New random site</button>' : '');
+    const q = $('.quest'); if (q) q.appendChild(sbx);
+    sbx.addEventListener('click', async e => {
+      const b = e.target.closest('[data-sb]'); if (!b || b.disabled) return; const k = b.dataset.sb;
+      if (k === 'all') { b.disabled = true; for (const p of S.pieces.filter(x => !x.taken).sort((a, c) => LIB[a.type].order - LIB[c.type].order)) { const tl = toolFor(p.type); if (tl) setTool(tl.id, true); await takeOff(p, { quiet: true }); await wait(160); } b.disabled = false; }
+      if (k === 'merge') { await autoMerge(); renderAll(); }
+      if (k === 'reset') pick(vs.value);
+      if (k === 'gen') { vs.value = 'gen'; pick('gen'); }
+    });
+  }
   // paper interaction
   const paper = $('#paper');
   paper.addEventListener('click', e => {

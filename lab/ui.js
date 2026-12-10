@@ -21,6 +21,32 @@ const TOUR = [
 ];
 
 export function startUI() {
+  const SB = document.body.classList.contains('sandbox');
+  // the menu: Part 1 labs, Sandbox, home
+  const here = location.pathname.includes('wblff') ? 'wb' : 'sc', oldLink = document.querySelector('.hud-r a.bev.ghost');
+  if (oldLink) {
+    const on = (lab, sb) => here === lab && SB === sb ? ' class="on" aria-current="page"' : '';
+    const w = document.createElement('div'); w.className = 'menu';
+    w.innerHTML = `<button class="bev menu-b" aria-haspopup="true" aria-expanded="false">☰ Menu</button><div class="menu-p" hidden>
+      <p class="menu-h">Part 1 · take-off labs</p>
+      <a href="../wblff/"${on('wb', false)}><b>WBLFF Lab</b><small>Topsoil to slab · scored levels</small></a>
+      <a href="../site-clearance/"${on('sc', false)}><b>Site Clearance Lab</b><small>Trees, stumps, hedges, undergrowth · scored levels</small></a>
+      <p class="menu-h">Sandbox · explore and have fun</p>
+      <a href="../wblff/?mode=sandbox"${on('wb', true)}><b>WBLFF Sandbox</b><small>Dig, pour and build in any order · no marks</small></a>
+      <a href="../site-clearance/?mode=sandbox"${on('sc', true)}><b>Site Clearance Sandbox</b><small>Fell, grub and clear · random sites</small></a>
+      <p class="menu-h">QSflix</p>
+      <a href="../../"><b>Home</b><small>All modules and courses</small></a></div>`;
+    oldLink.replaceWith(w);
+    const b = w.querySelector('.menu-b'), p = w.querySelector('.menu-p'), set = v => { p.hidden = !v; b.setAttribute('aria-expanded', String(v)); };
+    b.addEventListener('click', e => { e.stopPropagation(); set(p.hidden); });
+    document.addEventListener('click', e => { if (!w.contains(e.target)) set(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+  }
+  if (SB) {
+    const k = document.querySelector('.lv-k'); if (k) k.textContent = (here === 'wb' ? 'WBLFF' : 'Site Clearance') + ' Sandbox · free play, no marks';
+    const t = document.getElementById('lvTitle'); if (t) t.textContent = 'Pick a site to play with';
+    const f = document.querySelector('.lv-foot'); if (f) f.textContent = 'Use any tool in any order, dig and build everything, walk the site, and try X-ray and the section cut. Nothing here is marked.';
+  }
   const S = window.__lab; if (!S) return;
   const vs = $('#version');
 
@@ -70,6 +96,7 @@ export function startUI() {
     if (t === 'xray' || t === 'section') badge('xray');
   });
   function finishLevel() {
+    if (document.body.classList.contains('sandbox')) return;
     const g = S.game, acc = g.att ? Math.round(g.ok / g.att * 100) : 100, all = load(KEYB, {}), k = idOf(S.scen);
     if (all[k] == null || acc > all[k]) { all[k] = acc; save(KEYB, all); }
     if (!g.mistakes.length) badge('clean');

@@ -466,3 +466,19 @@ body.exam .toolcard{display:none!important}
 .mc-arrow::before{content:"⇊ ";color:var(--accent);font-size:14px}
 .mc-res{background:rgba(76,195,138,.22);border-radius:4px;animation:mcr 2.4s infinite}
 @keyframes mcr{0%,50%{opacity:.3;transform:scale(.96)}70%,100%{opacity:1;transform:none}}
+
+/* ---------- menu, sandbox ---------- */
+.menu{position:relative}
+.menu-p{position:absolute;right:0;top:calc(100% + 6px);z-index:45;width:300px;max-width:calc(100vw - 24px);background:var(--slate);border-radius:6px;padding:8px;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo),0 16px 36px rgba(0,0,0,.55)}
+.menu-h{font:700 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:10px 8px 5px}
+.menu-h:first-child{margin-top:4px}
+.menu-p a{display:block;padding:8px 10px;border-radius:4px;text-decoration:none;color:var(--ink)}
+.menu-p a:hover,.menu-p a:focus-visible{background:var(--slate3)}
+.menu-p a.on{box-shadow:inset 3px 0 0 var(--gold);background:var(--slate2)}
+.menu-p a b{display:block;font:700 14px/1.25 var(--dsp)}
+.menu-p a small{color:var(--muted);font-size:11.5px}
+body.sandbox .stats{display:none}
+body.sandbox .lvl-k{background:var(--good)}
+.sb-row{display:flex;flex-wrap:wrap;gap:6px;padding-top:9px;border-top:1px dashed var(--hi)}
+.sb-row b{width:100%;font:800 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--good)}
+.sb-row .bev{flex:1 1 auto;font-size:12px;padding:7px 8px}

@@ -28,29 +28,65 @@ a{color:inherit}
 <body>
 
 <style>
-.topbar{border-bottom:1px solid var(--rule);background:var(--paper)}
+.topbar{border-bottom:1px solid var(--rule);background:var(--paper);position:sticky;top:0;z-index:30}
 .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
 .mark{display:flex;align-items:baseline;gap:10px}
 .mark b{font-family:var(--dsp);font-weight:800;font-size:21px;letter-spacing:-.03em}
 .mark span{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
-.topnav{display:flex;gap:22px;font-size:14px;color:var(--muted)}
-.topnav a{text-decoration:none}
-.topnav a:hover{color:var(--ink)}
-@media (max-width:560px){.topnav{display:none}}
+.topnav{display:flex;gap:4px;align-items:center;font-size:14px;color:var(--muted)}
+.topnav>a,.topnav summary{display:block;padding:8px 11px;text-decoration:none;cursor:pointer;list-style:none;border-radius:3px}
+.topnav summary::-webkit-details-marker{display:none}
+.topnav summary{color:var(--ink);font-weight:600}
+.topnav summary::after{content:"▾";margin-left:6px;font-size:11px;color:var(--muted)}
+.topnav>a:hover,.topnav summary:hover,.topnav details[open] summary{color:var(--ink);background:var(--panel)}
+.topnav details{position:relative}
+.dd{position:absolute;left:0;top:calc(100% + 6px);width:310px;background:var(--panel);border:1px solid var(--rule);box-shadow:0 16px 36px rgba(0,0,0,.18);padding:8px;z-index:40}
+.dd p{font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:10px 10px 6px}
+.dd p:first-child{margin-top:4px}
+.dd a{display:block;padding:9px 10px;text-decoration:none;color:var(--ink);border-left:3px solid transparent}
+.dd a:hover,.dd a:focus-visible{background:var(--paper);border-left-color:var(--accent)}
+.dd a b{display:block;font:700 15px/1.25 var(--dsp)}
+.dd a small{color:var(--muted);font-size:12.5px}
+.navbtn{display:none;border:1px solid var(--ink);background:none;color:var(--ink);font:600 14px/1 var(--bdy);padding:10px 14px;cursor:pointer}
+@media (max-width:760px){
+  .navbtn{display:inline-block}
+  .topnav{display:none;width:100%;flex-direction:column;align-items:stretch;padding-bottom:14px}
+  .topnav.open{display:flex}
+  .dd{position:static;width:auto;box-shadow:none;border:0;border-left:1px solid var(--rule);margin-left:11px}
+}
 </style>
 <header class="topbar">
   <div class="wrap">
     <div class="mark"><b>QSflix</b><span>Visualise before you measure</span></div>
-    <nav class="topnav">
+    <button class="navbtn" id="navbtn" aria-expanded="false" aria-controls="topnav">☰ Menu</button>
+    <nav class="topnav" id="topnav" aria-label="Main">
+      <details><summary>Part 1</summary><div class="dd">
+        <p>Take-off labs · scored</p>
+        <a href="lab/wblff/"><b>WBLFF Lab</b><small>Work below lowest floor finish: topsoil to slab, dig, pour, merge</small></a>
+        <a href="lab/site-clearance/"><b>Site Clearance Lab</b><small>Trees by girth stage, stumps, hedges and undergrowth</small></a>
+        <p>Courses</p>
+        <a href="#semester"><b>QSA101 · QSA102 · QSA107</b><small>What Part 1 covers and what is in build</small></a>
+      </div></details>
+      <details><summary>Sandbox</summary><div class="dd">
+        <p>Explore and have fun · no marks</p>
+        <a href="lab/wblff/?mode=sandbox"><b>WBLFF Sandbox</b><small>Dig, pour and build in any order, walk the site, X-ray it</small></a>
+        <a href="lab/site-clearance/?mode=sandbox"><b>Site Clearance Sandbox</b><small>Fell, grub and clear freely, with random sites</small></a>
+      </div></details>
       <a href="#takeoff">The take-off</a>
-      <a href="lab/site-clearance/">Site Clearance Lab</a>
-      <a href="lab/wblff/">WBLFF Lab</a>
       <a href="#module">Inside a module</a>
-      <a href="#semester">Part 1</a>
       <a href="#roadmap">Roadmap</a>
     </nav>
   </div>
 </header>
+<script>
+{
+  const nav = document.getElementById('topnav'), btn = document.getElementById('navbtn'), dds = [...nav.querySelectorAll('details')];
+  btn.addEventListener('click', () => { const o = nav.classList.toggle('open'); btn.setAttribute('aria-expanded', String(o)); });
+  dds.forEach(d => d.addEventListener('toggle', () => { if (d.open) dds.forEach(x => { if (x !== d) x.open = false; }); }));
+  document.addEventListener('click', e => { if (!nav.contains(e.target)) dds.forEach(d => { d.open = false; }); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') dds.forEach(d => { d.open = false; }); });
+}
+</script>
 
 <style>
 .hero{padding:clamp(40px,7vw,84px) 0 clamp(28px,4vw,44px)}
@@ -80,6 +116,7 @@ a{color:inherit}
       <div class="cta">
         <a class="btn solid" href="#takeoff">Try the take-off</a>
         <a class="btn ghost" href="#semester">See Part 1</a>
+        <a class="btn ghost" href="lab/wblff/?mode=sandbox">Play in the sandbox</a>
       </div>
     </div>
     <div class="stage">
