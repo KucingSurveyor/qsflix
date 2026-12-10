@@ -18,8 +18,6 @@ const TOUR = [
   { el: '.quest', t: 'Your mission', p: 'This card always tells you what to do now. The big button checks your work when you are ready.' },
   { el: '#hotbar', t: 'Pick the right tool', p: 'Press 1–9 or click a slot to choose the method: strip, dig, trench, concrete… Using the wrong tool on a piece is a miss. Enter takes off the next piece for your tool, and V lets you walk around the site.' },
   { el: '.tray', t: 'Take off one piece at a time', p: 'Click a piece here, or click it on the 3D site. It is lifted out and written on the dimension paper as its own 1/ line.' },
-  { el: '#paper', t: 'Find the same description', p: 'Tap two or more lines whose description is exactly the same. Different words (like 1200mm vs 1500mm high) can never merge.' },
-  { el: '#actbar', t: 'Merge', p: 'Press Merge and watch 1/ + 1/ become 2/. Trench runs can be added together in the waste column instead. Then press the big button to check.' },
 ];
 
 export function startUI() {

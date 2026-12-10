@@ -149,7 +149,7 @@ function toast(m, ms = 2600) {
    ===================================================================== */
 const S = {
   cfg: null, scen: null, lab: 'sc', pieces: [], ents: new Map(), lines: [], items: [], sel: new Set(), view: 'after',
-  phase: 'dig', phases: [], opts: { count: true, sort: false, method: true, card: true }, nid: 1, takenOrder: [],
+  phase: 'dig', phases: [], opts: { count: true, sort: false, method: true, card: true, guide: true }, nid: 1, takenOrder: [],
   game: { att: 0, ok: 0, streak: 0, best: 0, mistakes: [], start: performance.now() },
 };
 window.__lab = S;
@@ -454,7 +454,7 @@ async function takeOff(p, opts = {}) {
   animateTake(p);
   emit('take', p.type);
   setTimeout(() => { l.fresh = false; }, 1200);
-  if (S.pieces.every(q => q.taken)) msg('All pieces are taken off. Now merge lines with the same description: select them on the paper, then press Merge.');
+  if (S.pieces.every(q => q.taken)) { msg('Site work done! Now merge: drag a line onto another line with the same description (or tick both and press Merge).'); if (!opts.quiet) setTimeout(mergeCoach, 900); }
 }
 function animateTake(p) {
   if (p.ent || p.type === 'clear') W.fx(p);
@@ -602,6 +602,22 @@ function partsHtml(l) {
   return l.parts.map((q, i) => (i ? '<span class="dot">·</span>' : '') + `${esc(q.l)}/`).join('');
 }
 function dimsHtml(l) { return l.dims.map(d => `<span>${f2(d)}</span>`).join(''); }
+/* after the site work: show the student how merging works, using two of their own lines */
+function mergeCoach() {
+  if (document.body.classList.contains('exam') || S.phase !== 'dig') return;
+  const by = new Map(); S.items.forEach(it => { const a = by.get(it.key) || []; a.push(it); by.set(it.key, a); });
+  const pair = [...by.values()].find(a => a.length > 1); if (!pair) return;
+  const la = lineById(pair[0].lids[0]), lb = lineById(pair[1].lids[0]), p = repPiece(pair[0]), R = LIB[p.type], same = lineSig(la) === lineSig(lb);
+  const row = (l, cls = '') => `<div class="mc-ln ${cls}"><span class="mc-a">${partsHtml(l)}</span><span class="mc-b">${l.dims.map(f2).join(' × ')}</span></div>`;
+  const res = same ? `<div class="mc-ln mc-res"><span class="mc-a">${fracLabel(lineV(la) + lineV(lb))}/</span><span class="mc-b">${la.dims.map(f2).join(' × ')}</span></div>` : `<div class="mc-res2">${row(la)}${row(lb)}</div>`;
+  modal('Site work done: now merge', `<p>Two of your lines have <b>exactly the same description</b>:</p><div class="mc-d"><b>${esc(R.heading)}</b> ${esc(descOf(p))}</div>
+    <div class="mc-demo"><div class="mc-in">${row(la, 'mc-1')}${row(lb, 'mc-2')}</div><div class="mc-arrow">${same ? 'same dimensions, so the timesing adds up' : 'different dimensions: one description, both lines under it'}</div>${res}</div>
+    <p><b>How:</b> drag one line onto the other on the dimension paper (on a phone, hold the line, then drag). Or tick both lines and press <b>Merge</b>. Lines with different words never merge.</p>`, () => {
+    const pt = document.querySelector('.mtabs button[data-tab="paper"]'); if (pt && pt.offsetParent) pt.click();
+    setTimeout(() => [la, lb].forEach(l => { const el = document.querySelector(`.ln[data-l="${l.id}"]`); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('coach'); setTimeout(() => el.classList.remove('coach'), 4500); } }), 80);
+  }, 'Show me on the paper');
+  sfx('badge');
+}
 function wasteHtml(l) {
   const w = l.waste; if (!w) return '';
   return `<div class="waste">${w.rows.map(r => `<div class="r"><span>${esc(r[0])}</span><span>${f2(r[1])}</span></div>`).join('')}
@@ -898,7 +914,7 @@ function renderTodo() {
   let h = '', last = '', minOrd = left.length ? Math.min(...left.map(p => LIB[p.type].order)) : 0;
   left.slice().sort((a, b) => LIB[a.type].order - LIB[b.type].order).forEach(p => {
     if (p.type !== last) { h += `<li class="grp">${esc(LIB[p.type].heading)}</li>`; last = p.type; }
-    h += `<li class="${LIB[p.type].order === minOrd ? 'next' : ''}"><button data-tp="${p.id}"><span class="tg">${esc(p.tag)}</span>${p.ddt ? 'Ddt. ' : ''}${esc(p.label || '')}</button></li>`;
+    h += `<li class="${LIB[p.type].order === minOrd ? 'next' : ''}"><button data-tp="${p.id}" style="--tc:${(toolFor(p.type) || {}).col || 'transparent'}"><span class="tg">${esc(p.tag)}</span>${p.ddt ? 'Ddt. ' : ''}${esc(p.label || '')}</button></li>`;
   });
   ul.innerHTML = h || '<li style="padding:8px;font-size:12px;color:var(--muted)">Everything is taken off.</li>';
 }
@@ -952,10 +968,11 @@ const TOOLS = {
   ],
 };
 let toolList = [];
+const TCOL = { clear: '#8bd46f', fell: '#2fb36b', grub: '#c27a3c', hedge: '#c6e04a', strip: '#e0b52e', heap: '#b98a3a', level: '#f08a3c', trench: '#ff5a4e', rock: '#9aa8b6', pump: '#3fa7ff', concrete: '#d5dbe2', form: '#f2c66b', brick: '#e0673f', damp: '#7d8cff', fill: '#c4a98e' };
 const toolFor = type => toolList.find(t => t.types.includes(type));
 function initTools() {
   const ord = t => Math.min(...t.types.map(x => (LIB[x] ? LIB[x].order : 999)));
-  toolList = TOOLS[S.lab].filter(t => S.pieces.some(p => t.types.includes(p.type))).sort((a, b) => ord(a) - ord(b)).slice(0, 10).map((t, i) => Object.assign({}, t, { key: String((i + 1) % 10) }));
+  toolList = TOOLS[S.lab].filter(t => S.pieces.some(p => t.types.includes(p.type))).sort((a, b) => ord(a) - ord(b)).slice(0, 10).map((t, i) => Object.assign({}, t, { key: String((i + 1) % 10), col: TCOL[t.id] || '#ffcc4d' }));
   S.tool = toolList.length ? toolList[0].id : null;
 }
 function setTool(id, quiet) { if (!toolList.some(t => t.id === id)) return; if (S.tool !== id && !quiet) sfx('tool'); S.tool = id; renderHotbar(); }
@@ -964,9 +981,9 @@ function renderHotbar() {
   hb.hidden = S.phase !== 'dig' || !toolList.length;
   hb.innerHTML = toolList.map(t => {
     const ps = S.pieces.filter(p => t.types.includes(p.type)), d = ps.filter(p => p.taken).length;
-    return `<button class="slot${d === ps.length ? ' done' : ''}" data-tool="${t.id}" aria-pressed="${t.id === S.tool}" title="${esc(t.name)} · key ${t.key}"><span class="k">${t.key}</span><svg viewBox="0 0 24 24" aria-hidden="true">${IC[t.id] || ''}</svg><span class="n">${esc(t.short)}</span><i class="pg"><b style="width:${ps.length ? Math.round(d / ps.length * 100) : 0}%"></b></i></button>`;
+    return `<button class="slot${d === ps.length ? ' done' : ''}" style="--tc:${t.col}" data-tool="${t.id}" aria-pressed="${t.id === S.tool}" title="${esc(t.name)} · key ${t.key}"><span class="k">${t.key}</span><svg viewBox="0 0 24 24" aria-hidden="true">${IC[t.id] || ''}</svg><span class="n">${esc(t.short)}</span><i class="pg"><b style="width:${ps.length ? Math.round(d / ps.length * 100) : 0}%"></b></i></button>`;
   }).join('');
-  renderToolCard();
+  renderToolCard(); guide(); renderMap();
 }
 function renderToolCard() {
   const tc = $('#toolCard'), t = toolList.find(x => x.id === S.tool); if (!tc) return;
@@ -992,6 +1009,32 @@ function applyNext() {
   const p = t && left.find(q => t.types.includes(q.type));
   if (!p) { toast(left.length ? `Nothing left for ${t ? t.name : 'this tool'}. Pick another tool.` : 'Everything is taken off.'); return; }
   flyTo(p); takeOff(p);
+}
+/* where to dig: highlight every piece for the tool in hand, ▼ on the next one; and the 2D layout plan */
+function nextFor(t) { return t ? S.pieces.filter(p => !p.taken && t.types.includes(p.type)).sort((a, b) => LIB[a.type].order - LIB[b.type].order)[0] || null : null; }
+function guide() {
+  const t = toolList.find(x => x.id === S.tool), on = S.phase === 'dig' && S.opts.guide && !document.body.classList.contains('exam');
+  W.guide(on && t ? { types: t.types, col: t.col, next: nextFor(t) } : null);
+}
+function renderMap() {
+  const box = $('#planMap'); if (!box || !S.scen) return;
+  const out = S.scen.outline; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; out.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); });
+  const w = 260, s = (w - 16) / (x1 - x0), h = (z1 - z0) * s + 16, P = ([x, z]) => `${(8 + (x - x0) * s).toFixed(1)},${(8 + (z - z0) * s).toFixed(1)}`;
+  const t = S.phase === 'dig' ? toolList.find(x => x.id === S.tool) : null, nx = nextFor(t);
+  let g = `<polygon points="${out.map(P).join(' ')}" class="pm-site"/>`;
+  (S.scen.lines || []).forEach(L => { g += `<polyline points="${L.pts.map(P).join(' ')}" class="pm-line"/>`; });
+  const cur = p => t && toolFor(p.type) === t;
+  S.pieces.slice().sort((a, b) => (cur(a) - cur(b)) || (LIB[a.type].order - LIB[b.type].order)).forEach(p => {
+    const tl = toolFor(p.type); let body = '';
+    if (p.ent) { const e = S.ents.get(p.ent); const [cx, cy] = P([e.x, e.z]).split(','); body = e.type === 'hedge' ? `<polyline points="${e.path.map(P).join(' ')}"/>` : `<circle cx="${cx}" cy="${cy}" r="${e.type === 'tree' ? 4 : 3}"/>`; }
+    else body = geomList(p).map(q => `<polygon points="${q.pts.map(P).join(' ')}"/>`).join('');
+    if (!body && p.type === 'tsdep' && S.scen.heaps && S.scen.heaps.topsoil) { const [cx, cy] = P([S.scen.heaps.topsoil.x, S.scen.heaps.topsoil.z]).split(','); body = `<circle cx="${cx}" cy="${cy}" r="6"/>`; }
+    if (!body) return;
+    const cls = 'pm-p' + (p.taken ? ' done' : '') + (cur(p) ? ' cur' : '') + (p === nx ? ' next' : '') + (p.ddt ? ' ddt' : '');
+    g += `<g class="${cls}" style="--c:${tl ? tl.col : '#9aa0a8'}" data-tp="${p.id}"><title>${esc(LIB[p.type].heading)} · ${esc(p.tag)}${p.ddt ? ' (Ddt.)' : ''}</title>${body}</g>`;
+  });
+  box.querySelector('.pm-svg').innerHTML = `<svg viewBox="0 0 ${w} ${h.toFixed(0)}" role="img" aria-label="Layout plan of the drawing">${g}</svg>`;
+  box.querySelector('.pm-t').textContent = `${S.scen.drawingNo || ''}${S.scen.scale ? ' · ' + S.scen.scale : ''}`;
 }
 
 /* demo: take everything off, then merge like items ------------------- */
@@ -1130,12 +1173,29 @@ export function startLab(cfg) {
     lb.querySelector('input').addEventListener('change', e => { S.opts.method = e.target.checked; });
     const lc = document.createElement('label'); lc.className = 'chk'; lc.innerHTML = '<input type="checkbox" id="optCard" checked> Show the method card';
     sp.insertBefore(lc, lb.nextSibling); lc.querySelector('input').addEventListener('change', e => { S.opts.card = e.target.checked; renderToolCard(); });
+    const lg = document.createElement('label'); lg.className = 'chk'; lg.innerHTML = '<input type="checkbox" id="optGuide" checked> Show where to dig (highlights)';
+    sp.insertBefore(lg, lc.nextSibling); lg.querySelector('input').addEventListener('change', e => { S.opts.guide = e.target.checked; guide(); });
   }
   const trayEl = $('.tray');
   if (trayEl) new ResizeObserver(() => stage.style.setProperty('--trayH', trayEl.offsetHeight + 'px')).observe(trayEl);
+  const pm = document.createElement('div'); pm.className = 'planmap'; pm.id = 'planMap';
+  pm.innerHTML = '<div class="pm-h"><b>Layout plan</b><span class="pm-t"></span><button class="pm-z" aria-label="Enlarge the plan" title="Enlarge">⤢</button><button class="pm-x" aria-label="Hide the plan" title="Hide">×</button></div><div class="pm-svg"></div><div class="pm-k"><i></i>tool in hand <i class="n"></i>next <i class="d"></i>taken off · click a piece to take it off</div>';
+  stage.appendChild(pm);
+  const railEl = $('.rail');
+  const mb = document.createElement('button'); mb.className = 'ico on'; mb.id = 'mapB'; mb.title = 'Show the layout plan'; mb.textContent = 'Layout plan';
+  const showMap = v => { pm.hidden = !v; mb.classList.toggle('on', v); };
+  mb.addEventListener('click', () => showMap(pm.hidden)); if (railEl) { railEl.appendChild(mb); new ResizeObserver(() => stage.style.setProperty('--railH', railEl.offsetHeight + 'px')).observe(railEl); }
+  pm.addEventListener('click', e => {
+    if (e.target.closest('.pm-x')) { showMap(false); return; }
+    if (e.target.closest('.pm-z')) { pm.classList.toggle('big'); return; }
+    const g = e.target.closest('[data-tp]'); if (!g) return; const p = pieceById(g.dataset.tp); if (!p) return;
+    flyTo(p); if (!p.taken && S.phase === 'dig') takeOff(p);
+  });
+  if (matchMedia('(max-width:900px)').matches) showMap(false);
   // paper interaction
   const paper = $('#paper');
   paper.addEventListener('click', e => {
+    if (paper._drag) { paper._drag = false; return; }
     const info = e.target.closest('[data-info]'); if (info) { infoDrawer(S.items.find(i => i.id === info.dataset.info)); return; }
     if (e.target.closest('input')) return;
     const ln = e.target.closest('.ln[data-l]'); if (!ln || S.view === 'before') return;
@@ -1148,6 +1208,43 @@ export function startLab(cfg) {
     const ln = e.target.closest('.ln[data-l]'); if (ln && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ln.click(); }
   });
   paper.addEventListener('change', e => { if (e.target.matches('input[data-sq]')) checkSq(e.target); });
+  // drag a line onto another line to merge them (mouse: drag; touch: hold, then drag)
+  let dg = null;
+  const lnAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest('#paper .ln[data-l]'); };
+  paper.addEventListener('pointerover', e => { const ln = e.target.closest('.ln[data-l]'); if (ln && e.pointerType === 'mouse' && ln !== paper._hov && !dg) { paper._hov = ln; sfx('hover'); } });
+  const startDrag = () => {
+    if (!dg || dg.on || !lineById(dg.id)) return;
+    const l = lineById(dg.id), it = itemOfLine(dg.id); dg.on = true; dg.el.classList.add('dragsrc'); sfx('pick'); if (navigator.vibrate) navigator.vibrate(12);
+    const gh = document.createElement('div'); gh.className = 'dragghost'; gh.innerHTML = `<b>${partsHtml(l)}</b> ${l.dims.map(f2).join(' × ')}<small>${esc(LIB[it.type].heading)} · drop on a matching line</small>`;
+    gh.style.left = dg.x + 14 + 'px'; gh.style.top = dg.y + 14 + 'px'; document.body.appendChild(gh); dg.gh = gh;
+  };
+  paper.addEventListener('pointerdown', e => {
+    const ln = e.target.closest('.ln[data-l]'); if (!ln || e.target.closest('input') || S.phase !== 'dig' || S.view === 'before' || e.button > 0) return;
+    dg = { id: ln.dataset.l, el: ln, x: e.clientX, y: e.clientY, on: false, tgt: null, touch: e.pointerType !== 'mouse' };
+    if (dg.touch) dg.timer = setTimeout(startDrag, 280);
+  });
+  paper.addEventListener('touchmove', e => { if (dg && dg.on) e.preventDefault(); }, { passive: false });
+  addEventListener('pointermove', e => {
+    if (!dg) return;
+    const d = Math.hypot(e.clientX - dg.x, e.clientY - dg.y);
+    if (!dg.on) { if (dg.touch) { if (d > 10) { clearTimeout(dg.timer); dg = null; } return; } if (d < 6) return; startDrag(); if (!dg || !dg.on) return; }
+    dg.gh.style.left = e.clientX + 14 + 'px'; dg.gh.style.top = e.clientY + 14 + 'px';
+    const t = lnAt(e.clientX, e.clientY), tgt = t && t.dataset.l !== dg.id ? t : null;
+    if (tgt !== dg.tgt) {
+      if (dg.tgt) dg.tgt.classList.remove('drop-ok', 'drop-no'); dg.tgt = tgt;
+      if (tgt) { const ok = itemOfLine(tgt.dataset.l).key === itemOfLine(dg.id).key; tgt.classList.add(ok ? 'drop-ok' : 'drop-no'); sfx(ok ? 'hover' : 'tool'); }
+    }
+  });
+  const endDrag = async ok => {
+    if (!dg) return; const d = dg; dg = null; clearTimeout(d.timer);
+    if (!d.on) return;
+    paper._drag = true; setTimeout(() => { paper._drag = false; }, 60);
+    if (d.gh) d.gh.remove(); d.el.classList.remove('dragsrc'); if (d.tgt) d.tgt.classList.remove('drop-ok', 'drop-no');
+    if (!ok || !d.tgt) { sfx('drop'); return; }
+    S.sel = new Set(S.sel.has(d.id) ? [...S.sel, d.tgt.dataset.l] : [d.id, d.tgt.dataset.l]);
+    await mergeSelected(); renderPaper(); refreshTools();
+  };
+  addEventListener('pointerup', () => endDrag(true)); addEventListener('pointercancel', () => endDrag(false));
   $('#mergeB').addEventListener('click', () => mergeSelected());
   $('#wasteB').addEventListener('click', () => mergeWaste());
   $('#splitB').addEventListener('click', splitSelected);

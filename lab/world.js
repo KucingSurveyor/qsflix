@@ -63,7 +63,10 @@ const SFX = {
   engine: t => { tone(55, 'sawtooth', t, 1.2, .12, 80); hiss(t, 1.2, .1, 'lowpass', 300, 1); },
   ok: t => { tone(880, 'sine', t, .12, .22); tone(1320, 'sine', t + .08, .2, .2); },
   bad: t => tone(150, 'square', t, .26, .1, 105),
-  merge: t => { tone(520, 'triangle', t, .09, .25, 760); tone(1040, 'sine', t + .07, .12, .12); },
+  merge: t => { tone(523, 'triangle', t, .08, .26, 784); tone(1047, 'sine', t + .07, .14, .16); tone(1568, 'sine', t + .14, .22, .12); },
+  hover: t => tone(1900, 'sine', t, .03, .045),
+  pick: t => tone(620, 'sine', t, .07, .16, 990),
+  drop: t => tone(440, 'sine', t, .09, .12, 290),
   tool: t => tone(2300, 'square', t, .025, .05),
   step: t => hiss(t, .05, .07, 'lowpass', 420, 1),
   level: t => [523, 659, 784, 1047].forEach((f, i) => tone(f, 'triangle', t + i * .11, .3, .22)),
@@ -209,7 +212,7 @@ export function createWorld(C) {
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; out.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); });
     let yMin = 0; (sc.pieces || []).forEach(p => C.geomList(p).forEach(q => { yMin = Math.min(yMin, q.y0); }));
     const yB = Math.min(-1.2, yMin - .7);
-    G = { g, out, x0, x1, z0, z1, cx: centre.x, cz: centre.z, size, yB, waters: [], ghosts: [], parts: [], pumpT: 0 };
+    G = { g, out, x0, x1, z0, z1, cx: centre.x, cz: centre.z, size, yB, waters: [], ghosts: [], parts: [], arrows: [], pumpT: 0 };
     shapes = []; U.uN.value = 0; U.uTS.value = -(sc.topsoilDepth || .15);
     scene.background = T.sky; scene.fog = new THREE.Fog(0xdde9f2, size * 2.6, size * 8);
     g.add(new THREE.Mesh(fieldGeom(out, centre.x, centre.z, size * 9), M.field));
@@ -421,7 +424,7 @@ export function createWorld(C) {
       if (!ghostMats.has(col)) ghostMats.set(col, [new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .18, depthWrite: false }), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .8 })]);
       const [fm, lm] = ghostMats.get(col), gr = new THREE.Group(); gr.userData.p = p;
       p.proxy.forEach(m => { gr.add(new THREE.Mesh(m.geometry, fm)); gr.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 30), lm)); });
-      gr.visible = xray; G.g.add(gr); G.ghosts.push(gr); p._ghost = gr;
+      gr.userData.mats = [fm, lm]; G.g.add(gr); G.ghosts.push(gr); p._ghost = gr; setGhost(gr);
     });
   }
 
@@ -540,9 +543,37 @@ export function createWorld(C) {
   function applyXray() {
     [M.grass, M.soil].forEach(m => { m.transparent = xray; m.opacity = xray ? .18 : 1; m.depthWrite = !xray; m.needsUpdate = true; });
     M.hole.transparent = xray; M.hole.opacity = xray ? .45 : 1; M.hole.depthWrite = !xray; M.hole.needsUpdate = true;
-    if (G) G.ghosts.forEach(gh => { gh.visible = xray && !gh.userData.p.taken; });
+    if (G) G.ghosts.forEach(setGhost);
   }
   function setXray(on) { xray = on; applyXray(); if (on) emit('xray'); }
+  /* where to dig: pieces for the tool in hand glow through the ground in the tool colour
+     (deductions darker, the next piece brighter), with a bobbing ▼ over each */
+  let guideOn = null, gT = 0;
+  const guideMats = new Map(), arrowGeo = new THREE.ConeGeometry(.32, .75, 8); arrowGeo.rotateX(Math.PI);
+  function tint(col, p, next) { const c = new THREE.Color(col); if (p.ddt) c.multiplyScalar(.55); if (next) c.offsetHSL(0, 0, .14); return '#' + c.getHexString(); }
+  function gMat(hex) {
+    if (!guideMats.has(hex)) guideMats.set(hex, [new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: .35, depthTest: false, depthWrite: false }), new THREE.LineBasicMaterial({ color: hex, transparent: true, depthTest: false }), new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: .95, depthTest: false })]);
+    return guideMats.get(hex);
+  }
+  function setGhost(gh) {
+    const p = gh.userData.p, [fm, lm] = gh.userData.mats, g = guideOn;
+    const on = !p.taken && g && g.types.includes(p.type);
+    if (on) { const [gf, gl2] = gMat(tint(g.col, p, p === g.next)); gh.children.forEach((m, i) => { m.material = i % 2 ? gl2 : gf; m.renderOrder = 9; }); gh.visible = true; return; }
+    gh.children.forEach((m, i) => { m.material = i % 2 ? lm : fm; m.renderOrder = 0; }); gh.visible = xray && !p.taken;
+  }
+  function guide(g) {
+    guideOn = g; if (!G) return;
+    G.arrows.forEach(a => G.g.remove(a)); G.arrows = [];
+    G.ghosts.forEach(setGhost);
+    if (!g) return;
+    S.pieces.forEach(p => {
+      if (p.taken || !g.types.includes(p.type)) return;
+      const heap = p.type === 'tsdep' && C.heaps().topsoil; if (!heap && !p.ent && !p.geom) return;
+      const nx = p === g.next, c = heap ? heap.position.clone().setY(1.2) : C.centroidOf(p), a = new THREE.Mesh(arrowGeo, gMat(tint(g.col, p, nx))[2]);
+      a.position.set(c.x, c.y + (nx ? 1.7 : 1.1), c.z); a.scale.setScalar(nx ? 1.6 : .85); a.renderOrder = 10; a.userData.y = a.position.y; a.userData.ph = Math.random() * 6;
+      G.g.add(a); G.arrows.push(a);
+    });
+  }
   function setSection(on) { section = on; if (G) G.cap.visible = on; const w = document.querySelector('.cutr'); if (w) w.hidden = !on; if (on) emit('section'); }
   function setCut(v) { C.secPlane.constant = v; if (G) G.cap.position.z = v - .002; const r = document.getElementById('cutR'); if (r && +r.value !== v) r.value = v; }
   function cutUI() { const r = document.getElementById('cutR'); if (!r || !G) return; r.min = G.z0 + .3; r.max = G.z1 - .3; r.value = C.secPlane.constant; }
@@ -617,10 +648,12 @@ export function createWorld(C) {
     if (G.mixer) { G.mixer.spin = Math.max(0, G.mixer.spin - dt); G.mixer.rot.rotation.z += dt * (.6 + G.mixer.spin * 5); }
     if (G.pumpT > 0) { G.pumpT -= dt; if (G.pumpT <= 0) G.pump.visible = false; }
     partsUpdate(dt);
+    gT += dt; guideMats.forEach(([f]) => { f.opacity = .2 + .25 * (.5 + .5 * Math.sin(gT * 4)); });
+    G.arrows.forEach(a => { a.position.y = a.userData.y + Math.sin(gT * 4 + a.userData.ph) * .18; a.rotation.y += dt * 2; });
     if (shakeT > 0 && !walk.on) { shakeT -= dt; off.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(shakeA * Math.max(0, shakeT) * 6); camera.position.add(off); }
     else { off.set(0, 0, 0); shakeA = 0; }
   }
   function after() { if (off.lengthSq()) camera.position.sub(off); }
 
-  return { buildSite, afterPieces, fx, take, frame, after, celebrate, setXray, setSection, floorAt, walking: () => walk.on, setWalk };
+  return { buildSite, afterPieces, fx, take, frame, after, celebrate, setXray, setSection, floorAt, walking: () => walk.on, setWalk, guide };
 }
