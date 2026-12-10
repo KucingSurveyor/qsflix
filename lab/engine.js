@@ -1271,6 +1271,15 @@ export function startLab(cfg) {
   const mb = document.createElement('button'); mb.className = 'ico on'; mb.id = 'mapB'; mb.title = 'Show the layout plan'; mb.textContent = 'Layout plan';
   const showMap = v => { pm.hidden = !v; mb.classList.toggle('on', v); };
   mb.addEventListener('click', () => showMap(pm.hidden)); if (railEl) { railEl.appendChild(mb); new ResizeObserver(() => stage.style.setProperty('--railH', railEl.offsetHeight + 'px')).observe(railEl); }
+  // big screens: dock the floating panels into a left and a right column so they never sit on top of each other
+  // (on phones the docks use display:contents, so every panel keeps its own phone position)
+  {
+    const dL = document.createElement('div'), dR = document.createElement('div'); dL.className = 'dock dockL'; dR.className = 'dock dockR';
+    stage.append(dL, dR);
+    [$('.quest'), tc, $('#legendBox')].forEach(e => { if (e) dL.appendChild(e); });
+    [railEl, pm].forEach(e => { if (e) dR.appendChild(e); });
+    new ResizeObserver(() => stage.style.setProperty('--hbH', hb.offsetHeight + 'px')).observe(hb);
+  }
   pm.addEventListener('click', e => {
     if (e.target.closest('.pm-x')) { showMap(false); return; }
     if (e.target.closest('.pm-z')) { pm.classList.toggle('big'); return; }
