@@ -778,3 +778,42 @@ body.boot .slot{animation:qsin .4s both;animation-delay:2.35s}
 @keyframes canp{50%{box-shadow:inset 0 0 0 2px var(--tc),0 0 3px color-mix(in srgb,var(--tc) 40%,transparent)}}
 #todoList li.cant button{opacity:.4!important;filter:grayscale(.7);box-shadow:inset 0 0 0 1px var(--hi)}
 #todoList .tk{display:block;font:700 9px/1 var(--mono);font-style:normal;color:var(--gold);margin-top:1px}
+
+/* ---------- less crowding: left sidebar menu (Task / Explain / Plan), finished site work puts the tools away ---------- */
+.ltabs,.lt-hint{display:none}
+@media (min-width:901px){
+  .ltabs{display:flex;gap:4px;padding:4px;background:rgba(20,26,34,.92);border-radius:6px;box-shadow:inset 2px 2px 0 rgba(255,255,255,.06),inset -2px -2px 0 rgba(0,0,0,.5)}
+  .ltabs button{flex:1;border:0;border-radius:4px;background:transparent;color:var(--muted);font:700 12px/1 var(--dsp);padding:8px 4px;cursor:pointer;white-space:nowrap}
+  .ltabs button:hover{color:var(--ink);background:rgba(255,255,255,.07)}
+  .ltabs button.on{background:var(--gold);color:#1b1408}
+  body[data-lt="why"] .dockL>:not(.ltabs):not(.pv-bar):not(.lt-hint),body[data-lt="map"] .dockL>:not(.ltabs):not(.planmap),body:not([data-lt="why"]) .dockL>.pv-bar,body:not([data-lt="map"]) .dockL>.planmap:not(.big),body:not([data-lt="task"]) .detbox{display:none!important}
+  body[data-lt="why"] .lt-hint{display:block;padding:12px;background:rgba(20,26,34,.92);border-radius:6px;font-size:12.5px;line-height:1.5;color:var(--ink)}
+  body[data-lt="why"].pv-open .lt-hint{display:none}
+  .lt-hint p{margin:6px 0 0}.lt-hint .b{color:#5aa2ff;font-weight:700}.lt-hint .r{color:#ff6a5e;font-weight:700}
+  .dockL .pv-bar{width:auto!important;max-width:none!important;animation:none;flex-wrap:wrap}
+  .dockL .pv-why{max-height:none;overflow:visible}
+  .dockL .planmap{width:auto!important;flex:0 0 auto;height:min(420px,60vh);min-height:0}
+  body.q-hide.pv-open .dockL{display:flex!important}
+  body.dig-done .dock,body[data-lt="why"] .dock,body[data-lt="map"] .dock{bottom:12px}
+}
+@media (max-width:900px){
+  body.pv-open:not(.pj-open) .hotbar,body.pv-open:not(.pj-open) .tray,body.pv-open:not(.pj-open) .qtog,body.pv-open:not(.pj-open) .detbox,body.pv-open:not(.pj-open) .planmap:not(.big),body.pv-open:not(.pj-open) .quest,body.pv-open:not(.pj-open) .condbox,body.pv-open:not(.pj-open) .legend,body.pv-open:not(.pj-open) .toolcard{display:none!important}
+  body.pv-open:not(.pj-open) .pv-bar{bottom:8px}
+}
+body.dig-done .hotbar,body.dig-done .toolcard,body.dig-done .tray{display:none!important}
+/* related cards and paper lines: blue = Add, red = Ddt., thick = the one you clicked */
+.pc.rel-add,.pc.rel-ddt{position:relative;outline:3px solid #2f7de1;outline-offset:-1px}
+.pc.rel-ddt{outline-color:#e23b2e}
+.pc.rel-add::after,.pc.rel-ddt::after{content:'Add';position:absolute;top:4px;right:4px;font:800 9.5px/1 var(--mono);padding:3px 5px;border-radius:3px;background:#2f7de1;color:#fff}
+.pc.rel-ddt::after{content:'Ddt.';background:#e23b2e}
+.pc.rel-me{box-shadow:0 0 0 3px #ffcc4d,0 0 14px #ffcc4d}
+.ln.rel-add{box-shadow:inset 4px 0 0 #2f7de1;background:rgba(47,125,225,.12)}
+.ln.rel-ddt{box-shadow:inset 4px 0 0 #e23b2e;background:rgba(226,59,46,.12)}
+.pv-why h5{margin:9px 0 3px;font:800 12px/1.2 var(--dsp);color:#5aa2ff;letter-spacing:.02em}.pv-why h5.red,.pv-why .red{color:#ff6a5e}
+.pv-why p+p{margin-top:4px}
+.pv-src{list-style:none;margin:5px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.pv-src li{padding:4px 6px;border-left:3px solid #5aa2ff;background:rgba(255,255,255,.05);border-radius:0 3px 3px 0}
+.pv-src li.ddt{border-left-color:#ff6a5e}.pv-src li.ddt b,.pv-src li.ddt code{color:#ff6a5e}
+.pv-src b{color:var(--ink)}.pv-src code,.pv-sum code{display:block;font:600 11.5px/1.4 var(--mono);color:#ffcc4d}
+.pv-src small{display:block;font:500 10.5px/1.35 var(--mono);color:var(--muted)}
+.pv-sum{margin-top:5px!important;padding:4px 6px;background:rgba(255,204,77,.1);border-radius:3px}

@@ -459,7 +459,20 @@ const WHY = {
   water: () => '<p><b>Disposal of water is one Item, with no dimensions.</b> Nobody can measure how much rain or groundwater will come into the trenches, so SMM2 D.15 does not ask for a volume. The contractor prices keeping every excavation dry for the whole job. That is why this card has no numbers and nothing to point at: on site it is the pump you saw running.</p>',
   tsdep: () => '<p><b>Deposited topsoil is the same soil you stripped, measured again as a volume.</b> Stripping is in m² (area only). The soil is then carried to the temporary spoil heap and kept for landscaping, and that is paid in m³: the same areas × the topsoil depth. So Area A, and the same Ddt. pieces, appear a second time with the depth added as a third dimension. On site it is the heap, not a hole.</p>',
 };
-function whyHtml(type) { const R = LIB[type] || {}; return WHY[type] ? WHY[type]() : (R.rule ? `<p>${esc(R.rule)} <i>(SMM2 ${esc(R.clause || '')})</i></p>` : ''); }
+function whyHtml(type, pids = []) { const R = LIB[type] || {}; return (WHY[type] ? WHY[type]() : (R.rule ? `<p>${esc(R.rule)} <i>(SMM2 ${esc(R.clause || '')})</i></p>` : '')) + srcHtml(pids); }
+/* where each booked figure is taken from (the waste calculation off the drawing) and how the deductions work */
+function srcHtml(pids) {
+  const ps = pids.map(pieceById).filter(Boolean); if (!ps.length || LIB[ps[0].type].unit === 'Item') return '';
+  const unit = LIB[ps[0].type].unit, names = unit === 'm' ? 'length' : unit === 'm²' ? 'length × width' : unit === 'm³' ? 'length × width × depth' : '';
+  const row = p => { const d = p.dims || []; return `<li class="${p.ddt ? 'ddt' : ''}"><b>${p.ddt ? 'Ddt. ' : ''}${esc(p.tag)}</b>${p.label ? ` <i>${esc(p.label)}</i>` : ''}<code>${d.length ? esc(tPart(p.t).l) + '/ ' + d.map(f2).join(' × ') + ' = ' : ''}${p.ddt ? '−' : ''}${f2(Math.abs(pieceSq(p)))} ${unit}</code>${p.wnote ? `<small>from the drawing: ${esc(p.wnote)}</small>` : ''}</li>`; };
+  const d0 = descOf(ps[0]), rel = S.pieces.filter(q => q.type === ps[0].type && !ps.includes(q) && descOf(q) === d0), all = ps.concat(rel);
+  const add = all.filter(p => !p.ddt), ddt = all.filter(p => p.ddt), sum = a => a.reduce((t, p) => t + Math.abs(pieceSq(p)), 0), cut = (a, n = 6) => a.slice(0, n).map(row).join('') + (a.length > n ? `<li><i>and ${a.length - n} more, on the paper</i></li>` : '');
+  let h = `<h5>📐 Where the numbers come from</h5><p>${names ? `Each line is <b>timesing/ ${names}</b>. ` : ''}The figures are worked out from the drawing dimensions in the waste column first, then booked.</p><ul class="pv-src">${cut(ps)}</ul>`;
+  h += '<h5 class="red">✂ How to deduct (Ddt.)</h5>';
+  if (ddt.length) h += `<p>Measure the <b>whole</b> shape first, as if nothing were missing. Then write <b class="red">Ddt.</b> under the same description and book every part that is not really there. The paper takes it away:</p><ul class="pv-src">${cut(ddt)}</ul><p class="pv-sum"><code>${f2(sum(add))} <span class="red">− ${f2(sum(ddt))}</span> = <b>${f2(sum(add) - sum(ddt))} ${unit}</b></code></p>${rel.length ? '<p><i>This is the whole description. Lines with the same description are merged under one heading, so the Ddt. sits below the Add.</i></p>' : ''}`;
+  else h += '<p>Nothing is deducted on this card. When a part must come out (a court, an opening, a void), do not change the first dimension: book the missing part as its own <b class="red">Ddt.</b> line under the same description, in red.</p>';
+  return h;
+}
 function pvLabel(pos, html, cls = '') {
   const el = document.createElement('div'); el.className = 'lab3d dim ' + cls; el.innerHTML = html; labelsEl.appendChild(el);
   labels.push({ pos, el, key: 'pv', pv: true });
@@ -482,13 +495,19 @@ function pvDims(p, few) {
 function clearPreview() {
   for (let i = labels.length - 1; i >= 0; i--) if (labels[i].pv) { labels[i].el.remove(); labels.splice(i, 1); }
   pvMeshes.forEach(m => scene.remove(m)); pvMeshes = []; pvOn = null;
+  document.body.classList.remove('pv-open');
+  document.querySelectorAll('.rel-add,.rel-ddt,.rel-me').forEach(x => x.classList.remove('rel-add', 'rel-ddt', 'rel-me'));
+  if (document.body.dataset.lt === 'why') setLT('task');
   const b = $('#pvBar'); if (b) b.hidden = true;
   document.querySelectorAll('.pv-on').forEach(x => x.classList.remove('pv-on'));
 }
+/* left sidebar menu: Task · Explain · Plan, one at a time (big screens) */
+function setLT(v) { document.body.dataset.lt = v; document.querySelectorAll('.ltabs button').forEach(b => b.classList.toggle('on', b.dataset.lt === v)); }
 function toSite() { if ($('.lab').dataset.tab === 'paper') { const b = $('.mtabs button[data-tab="site"]'); if (b) b.click(); } }
 function previewPieces(pids, title, sub, key) {
   if (pvOn === key) { clearPreview(); return; }
   clearPreview(); pvOn = key;
+  document.body.classList.add('pv-open');   // while a card is explained, the other panels step aside
   if (!pvMat) pvMat = { add: new THREE.MeshBasicMaterial({ color: 0xffcc4d, transparent: true, opacity: .6, depthWrite: false, depthTest: false }), ddt: new THREE.MeshBasicMaterial({ color: 0xff3b2f, transparent: true, opacity: .6, depthWrite: false, depthTest: false }) };
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, yt = 0;
   const grow = (x, z, r = 0) => { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); z0 = Math.min(z0, z - r); z1 = Math.max(z1, z + r); };
@@ -500,7 +519,20 @@ function previewPieces(pids, title, sub, key) {
     if (p.ent) { const e = S.ents.get(p.ent); if (e && e.x !== undefined) grow(e.x, e.z, 2); }
     if (p.type === 'tsdep' && heapMeshes.topsoil) grow(heapMeshes.topsoil.position.x, heapMeshes.topsoil.position.z, 4);
   });
-  { const p0 = pieceById(pids[0]), w = document.querySelector('#pvBar .pv-why'); if (w) { w.innerHTML = p0 ? whyHtml(p0.type) : ''; w.hidden = !w.innerHTML; } }
+  { // every card and paper line with the same description lights up too: blue = Add, red = Ddt.
+    const ps = pids.map(pieceById).filter(Boolean), d0 = ps[0] && descOf(ps[0]);
+    if (ps[0]) S.pieces.filter(q => q.type === ps[0].type && descOf(q) === d0).forEach(q => {
+      const me = ps.includes(q), cls = [q.ddt ? 'rel-ddt' : 'rel-add'].concat(me ? ['rel-me'] : []);
+      document.querySelectorAll(`#shelf .pc[data-p="${q.id}"]`).forEach(c => c.classList.add(...cls));
+      S.lines.filter(l => l.pids.includes(q.id)).forEach(l => { const el = document.querySelector(`.ln[data-l="${l.id}"]`); if (el) el.classList.add(...cls); });
+      if (!me && q.taken) { if (!pvMat.radd) { pvMat.radd = new THREE.MeshBasicMaterial({ color: 0x3d8bff, transparent: true, opacity: .32, depthWrite: false, depthTest: false }); pvMat.rddt = new THREE.MeshBasicMaterial({ color: 0xff3b2f, transparent: true, opacity: .32, depthWrite: false, depthTest: false }); }
+        (q.proxy && q.proxy.length ? q.proxy : []).forEach(m => { const h = new THREE.Mesh(m.geometry, q.ddt ? pvMat.rddt : pvMat.radd); h.renderOrder = 998; scene.add(h); pvMeshes.push(h); }); }
+    });
+    const f = document.querySelector('#shelf .pc.rel-me'); if (f && f.scrollIntoView && !S.phone) f.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  { const b = $('#pvBar'), dl = document.querySelector('.dockL'); if (b && dl) (document.body.classList.contains('pj-open') ? $('.stagecol') || dl : dl).appendChild(b); }
+  if (!document.body.classList.contains('pj-open')) setLT('why');
+  { const p0 = pieceById(pids[0]), w = document.querySelector('#pvBar .pv-why'); if (w) { w.innerHTML = p0 ? whyHtml(p0.type, pids) : ''; w.hidden = !w.innerHTML; } }
   const b = $('#pvBar'); if (b) { b.querySelector('b').textContent = title; b.querySelector('small').textContent = sub; b.hidden = false; }
   toSite();
   if (x0 < 1e8) {
@@ -1144,6 +1176,7 @@ function renderHotbar() {
 /* the task card always says the very next thing to do: which tool is in hand and what it can take off now.
    "Check merging" only appears once the site work is finished. */
 function questSync() {
+  document.body.classList.toggle('dig-done', S.phase !== 'dig' || S.pieces.every(p => p.taken));   // nothing left to take off: put the tools and the empty tray away
   if (S.phase !== 'dig') { S.questAct = null; return; }
   renderTodo();
   const left = S.pieces.filter(p => !p.taken && !condLocked(p)), b = $('#nextB'); if (!b) return;
@@ -1397,8 +1430,9 @@ export function startLab(cfg) {
   stage.appendChild(pm);
   const railEl = $('.rail');
   const mb = document.createElement('button'); mb.className = 'ico on'; mb.id = 'mapB'; mb.title = 'Show the layout plan'; mb.textContent = 'Layout plan';
-  const showMap = v => { pm.hidden = !v; mb.classList.toggle('on', v); };
-  mb.addEventListener('click', () => showMap(pm.hidden)); if (railEl) { railEl.appendChild(mb); new ResizeObserver(() => stage.style.setProperty('--railH', railEl.offsetHeight + 'px')).observe(railEl); }
+  const wide = () => !matchMedia('(max-width:900px)').matches;
+  const showMap = v => { pm.hidden = !v; mb.classList.toggle('on', v); if (!v && document.body.dataset.lt === 'map') setLT('task'); };
+  mb.addEventListener('click', () => { if (wide()) { const on = document.body.dataset.lt === 'map' && !pm.hidden; showMap(!on); if (!on) { document.body.classList.remove('q-hide'); setLT('map'); } } else showMap(pm.hidden); }); if (railEl) { railEl.appendChild(mb); new ResizeObserver(() => stage.style.setProperty('--railH', railEl.offsetHeight + 'px')).observe(railEl); }
   // big screens: dock the floating panels into a left and a right column so they never sit on top of each other
   // (on phones the docks use display:contents, so every panel keeps its own phone position)
   {
@@ -1418,11 +1452,15 @@ export function startLab(cfg) {
       if (e.target.closest('.det-x')) { detOff = true; db.hidden = true; return; }
       const b = e.target.closest('[data-tp]'); if (b) { const p = pieceById(b.dataset.tp); if (p) { flyTo(p); setHover(p); setTimeout(() => setHover(null), 2500); } }
     }); new MutationObserver(syncQ).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    [railEl, db, pm].forEach(e => { if (e) dR.appendChild(e); });
+    [railEl, db].forEach(e => { if (e) dR.appendChild(e); });
+    const lt = document.createElement('div'); lt.className = 'ltabs'; lt.innerHTML = '<button data-lt="task" class="on" title="Your task and tools">📋 Task</button><button data-lt="why" title="Explanation of the card you clicked">💡 Explain</button><button data-lt="map" title="Layout plan">🗺 Plan</button>';
+    lt.addEventListener('click', e => { const b = e.target.closest('[data-lt]'); if (!b) return; if (b.dataset.lt === 'map') { showMap(true); setLT('map'); } else { if (document.body.dataset.lt === 'map') showMap(false); setLT(b.dataset.lt); } });
+    const hint = document.createElement('div'); hint.className = 'lt-hint'; hint.innerHTML = '<b>💡 Nothing picked yet.</b><p>Click a <b>piece card</b>, or 👁 on a line of the dimension paper. This panel then shows where its numbers come from on the drawing, what is added and what is deducted. Related cards light up: <span class="b">blue = Add</span>, <span class="r">red = Ddt.</span></p>';
+    dL.prepend(lt); dL.append(hint, pm); showMap(true); setLT('task');
     new ResizeObserver(() => stage.style.setProperty('--hbH', hb.offsetHeight + 'px')).observe(hb);
   }
   // enlarge = a proper window on top of everything (moved to <body> so nothing can sit over it); Esc closes it
-  const setBig = v => { const tp = document.querySelector('.pm-tip'); if (tp) tp.hidden = true; pm.classList.toggle('big', v); (v ? document.body : (document.querySelector('.dockR') || stage)).appendChild(pm); pm.querySelector('.pm-z').textContent = v ? '⤡' : '⤢'; };
+  const setBig = v => { const tp = document.querySelector('.pm-tip'); if (tp) tp.hidden = true; pm.classList.toggle('big', v); (v ? document.body : (document.querySelector('.dockL') || stage)).appendChild(pm); pm.querySelector('.pm-z').textContent = v ? '⤡' : '⤢'; };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && pm.classList.contains('big')) setBig(false); });
   // hover (or touch) a shape: a label says what it is, and the piece lights up on the site
   const tip = document.createElement('div'); tip.className = 'pm-tip'; tip.hidden = true; document.body.appendChild(tip);
