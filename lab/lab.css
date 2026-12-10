@@ -524,3 +524,14 @@ body.sandbox .lvl-k{background:var(--good)}
   .hotbar{left:8px;right:8px}
   .slot{width:44px;height:46px;padding-bottom:12px}.slot svg{width:18px;height:18px}
 }
+
+/* group labels in the piece tray: short horizontal tags, so long names no longer stretch the tray */
+#todoList li.grp{writing-mode:horizontal-tb;transform:none;align-self:stretch;display:flex;align-items:center;width:64px;white-space:normal;line-height:1.2;padding:2px 6px;margin-left:4px;overflow:hidden;letter-spacing:.04em}
+#todoList li.grp:first-child{margin-left:0}
+@media (max-width:600px){#todoList li.grp{width:72px;font-size:8.5px;letter-spacing:.02em;padding:2px 5px}}
+
+/* phones: no double-tap page zoom, no focus zoom on inputs, cheaper labels */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+.lab3d{left:0;top:0;will-change:transform}
+@media (pointer:coarse){.lab3d{transition:none}}
+@media (max-width:600px){input,select,textarea{font-size:16px}.sel{font-size:16px}}

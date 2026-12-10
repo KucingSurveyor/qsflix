@@ -234,8 +234,10 @@ function centroidOf(p) {
 
 function initScene() {
   canvas = $('#cv'); labelsEl = $('#labels');
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const PHONE = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 700;
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: !PHONE, alpha: false, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 2));
+  S.phone = PHONE;
   renderer.localClippingEnabled = true;
   scene = new THREE.Scene();
   const dark = matchMedia('(prefers-color-scheme: dark)').matches;
@@ -243,6 +245,7 @@ function initScene() {
   camera = new THREE.PerspectiveCamera(42, 1, 0.1, 5000);
   controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = .1; controls.maxPolarAngle = Math.PI * 0.49; controls.screenSpacePanning = true;
+  controls.minDistance = 3; controls.zoomSpeed = .8; controls.panSpeed = .8; controls.rotateSpeed = .7;
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f7a, 1.05));
   const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(-60, 120, 80); scene.add(sun);
   raycaster = new THREE.Raycaster(); mouse = new THREE.Vector2();
@@ -258,7 +261,7 @@ function clearScene() {
 function buildSite() {
   const sc = S.scen, out = sc.outline;
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; out.forEach(([x, z]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); });
-  centre.set((x0 + x1) / 2, 0, (z0 + z1) / 2); siteSize = Math.max(x1 - x0, z1 - z0, 10);
+  centre.set((x0 + x1) / 2, 0, (z0 + z1) / 2); siteSize = Math.max(x1 - x0, z1 - z0, 10); if (controls) controls.maxDistance = siteSize * 4;
   secPlane.constant = (sc.sectionZ != null ? sc.sectionZ : centre.z); secPlane.normal.set(0, 0, -1);
   siteMesh = W.buildSite(sc, out, centre, siteSize);          // sky, field, soil block, fence, machines
   // boundary line
@@ -357,7 +360,9 @@ function addLabel(pos, html, key, ent, piece) {
   labels.push({ pos, el, key, ent, piece });
 }
 const vtmp = new THREE.Vector3();
+let labTick = 0;
 function updateLabels() {
+  labTick++;
   const W = canvas.clientWidth, H = canvas.clientHeight, placed = [];
   const camPos = camera.position, arr = [];
   labels.forEach(L => {
@@ -370,10 +375,11 @@ function updateLabels() {
   const dNear = siteSize * .6, dFar = siteSize * 2.6;
   arr.forEach(o => {
     const el = o.L.el; el.style.display = 'block';
-    const w = el.offsetWidth || 60, h = el.offsetHeight || 16, r = { x0: o.x - w / 2, x1: o.x + w / 2, y0: o.y - h, y1: o.y };
+    if (!o.L.w || labTick % 60 === 0) { o.L.w = el.offsetWidth || 60; o.L.h = el.offsetHeight || 16; }
+    const w = o.L.w, h = o.L.h, r = { x0: o.x - w / 2, x1: o.x + w / 2, y0: o.y - h, y1: o.y };
     const hit = placed.some(q => !(r.x1 < q.x0 || r.x0 > q.x1 || r.y1 < q.y0 || r.y0 > q.y1));
     if (hit && o.L.key !== hoverKey) { el.style.display = 'none'; return; }
-    placed.push(r); el.style.left = o.x + 'px'; el.style.top = o.y + 'px';
+    placed.push(r); el.style.transform = `translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) translate(-50%,-100%)`;
     const f = Math.max(.35, Math.min(1, 1 - (o.d - dNear) / (dFar - dNear) * .65)); el.style.opacity = f;
     const pc = o.L.piece || (o.L.ent && S.pieces.find(p => p.ent === o.L.ent.id));
     el.classList.toggle('done', !!(pc && pc.taken));
@@ -1296,16 +1302,21 @@ export function startLab(cfg) {
   // mobile tabs
   document.querySelectorAll('.mtabs button').forEach(b => b.addEventListener('click', () => { $('.lab').dataset.tab = b.dataset.tab; document.querySelectorAll('.mtabs button').forEach(x => x.classList.toggle('on', x === b)); setTimeout(() => { resize(); }, 30); }));
   new ResizeObserver(() => resize()).observe($('.stagecol'));
+  ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.target !== canvas) e.preventDefault(); }, { passive: false });
   if (matchMedia('(max-width:900px)').matches) { $('#todoList').hidden = true; $('#todoT').setAttribute('aria-expanded', 'false'); }
   // go
   pick('0');
   let lf = 0;
+  const stageEl = $('.stagecol');
   renderer.setAnimationLoop(now => {
+    if (document.hidden || !stageEl.offsetWidth) return;      // Paper tab or background: no 3D work
     runTweens(now); if (!W.walking()) controls.update();
+    if (camera.position.y < .3 && !W.walking()) camera.position.y = .3;
     W.frame(now);
     // collapse dotted timesing after the merge animation
     renderer.render(scene, camera); W.after();
-    if (++lf % 2 === 0) updateLabels();
+    if (++lf % (S.phone ? 3 : 2) === 0) updateLabels();
   });
 }
 export { S, takeOff, mergeSelected, mergeWaste, splitSelected, LIB as library };
