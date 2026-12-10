@@ -3,7 +3,7 @@
    progress bar, XP, how-to-play tour, settings and panel tabs.
    It reads the engine state (window.__lab) and drives the engine's own controls. */
 const $ = s => document.querySelector(s);
-import { sfx } from './world.js?v=9';
+import { sfx } from './world.js?v=10';
 const ROUND = {
   count: ['Round 0 · Count', 'Count every tree and stump into its girth stage'],
   dig: ['Round 1 · Dig & Merge', 'Take off each piece, then merge like lines'],

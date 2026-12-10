@@ -297,17 +297,59 @@ export function createWorld(C) {
     g.add(new THREE.LineSegments(tg, new THREE.LineBasicMaterial({ vertexColors: true })));
   }
   /* ---------- site hoarding along the back edge, with sponsor boards (lab/sponsors.js) ---------- */
+  // a little dancing cat (our own drawing, redrawn a few times a second) for the empty sponsor boards
+  function dancingCat(x, cx, cy, ph) {
+    const T = ph * TAU, bob = Math.abs(Math.sin(T)) * -14, lean = Math.sin(T) * .16, armL = -1.1 + Math.sin(T) * 1.1, armR = 1.1 + Math.sin(T + Math.PI) * 1.1;
+    x.save(); x.translate(cx, cy + bob); x.rotate(lean);
+    x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#7a3e12'; x.lineWidth = 5;
+    // tail
+    x.beginPath(); x.moveTo(40, 75); x.quadraticCurveTo(100 + Math.sin(T * 2) * 25, 60, 85 + Math.sin(T * 2) * 30, 5); x.lineWidth = 16; x.strokeStyle = '#e8892f'; x.stroke(); x.lineWidth = 5; x.strokeStyle = '#7a3e12';
+    // legs (one hops at a time)
+    const legL = Math.max(0, Math.sin(T)) * 18, legR = Math.max(0, -Math.sin(T)) * 18;
+    [[-26, legL], [26, legR]].forEach(([lx, up]) => { x.fillStyle = '#f4a24c'; x.beginPath(); x.ellipse(lx, 112 - up, 18, 14, 0, 0, TAU); x.fill(); x.stroke(); });
+    // body + belly
+    x.fillStyle = '#f4a24c'; x.beginPath(); x.ellipse(0, 50, 55, 62, 0, 0, TAU); x.fill(); x.stroke();
+    x.fillStyle = '#ffe6c7'; x.beginPath(); x.ellipse(0, 62, 32, 40, 0, 0, TAU); x.fill();
+    // arms waving
+    [[-46, armL], [46, armR]].forEach(([ax, a]) => {
+      x.save(); x.translate(ax, 20); x.rotate(a); x.fillStyle = '#f4a24c'; x.beginPath(); x.ellipse(0, -30, 13, 32, 0, 0, TAU); x.fill(); x.stroke();
+      x.fillStyle = '#ffe6c7'; x.beginPath(); x.arc(0, -58, 11, 0, TAU); x.fill(); x.stroke(); x.restore();
+    });
+    // head, ears, stripes
+    x.fillStyle = '#f4a24c';
+    [[-1], [1]].forEach(([d]) => { x.beginPath(); x.moveTo(d * 18, -88); x.lineTo(d * 50, -122); x.lineTo(d * 52, -70); x.closePath(); x.fill(); x.stroke(); x.fillStyle = '#ffb3b3'; x.beginPath(); x.moveTo(d * 28, -88); x.lineTo(d * 46, -110); x.lineTo(d * 46, -80); x.closePath(); x.fill(); x.fillStyle = '#f4a24c'; });
+    x.beginPath(); x.ellipse(0, -55, 60, 50, 0, 0, TAU); x.fill(); x.stroke();
+    x.strokeStyle = '#d0711f'; x.lineWidth = 6; [-14, 0, 14].forEach(sx => { x.beginPath(); x.moveTo(sx, -104); x.lineTo(sx, -88); x.stroke(); });
+    // happy closed eyes, cheeks, nose, mouth, whiskers
+    x.strokeStyle = '#3a2010'; x.lineWidth = 5;
+    [-22, 22].forEach(ex => { x.beginPath(); x.arc(ex, -56, 10, Math.PI * 1.1, Math.PI * 1.9); x.stroke(); });
+    x.fillStyle = 'rgba(255,120,140,.55)'; [-38, 38].forEach(ex => { x.beginPath(); x.ellipse(ex, -38, 10, 6, 0, 0, TAU); x.fill(); });
+    x.fillStyle = '#ff7a9a'; x.beginPath(); x.moveTo(-6, -42); x.lineTo(6, -42); x.lineTo(0, -35); x.closePath(); x.fill();
+    x.lineWidth = 4; x.beginPath(); x.arc(-6, -33, 6, 0, Math.PI); x.arc(6, -33, 6, 0, Math.PI); x.stroke();
+    x.lineWidth = 2.5; x.strokeStyle = '#7a3e12'; [[-1], [1]].forEach(([d]) => { [-6, 2].forEach(wy => { x.beginPath(); x.moveTo(d * 32, -36 + wy); x.lineTo(d * 66, -42 + wy * 1.6); x.stroke(); }); });
+    x.restore();
+    // music notes floating up
+    x.fillStyle = '#5aa2ff'; x.font = '900 40px Arial, sans-serif';
+    [0, .33, .66].forEach((o, i) => { const q = (ph * 1 + o) % 1; x.globalAlpha = 1 - q; x.fillText(i % 2 ? '♫' : '♪', cx + (i - 1) * 90 + Math.sin((q + i) * TAU) * 12, cy - 70 - q * 90); });
+    x.globalAlpha = 1;
+  }
   function boardTex() {
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 410;
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-    t.draw = (sp, img) => {
+    const SC = PHONE() ? .5 : 1, c = document.createElement('canvas'); c.width = 1024 * SC; c.height = 410 * SC;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.anim = true;
+    t.draw = (sp, img, ph = 0) => {
       const x = c.getContext('2d'); if (!x) return;
+      x.setTransform(SC, 0, 0, SC, 0, 0);
       x.fillStyle = '#f6f3ea'; x.fillRect(0, 0, 1024, 410);
       x.fillStyle = '#1f6f43'; x.fillRect(0, 0, 1024, 24); x.fillRect(0, 386, 1024, 24);
       x.textAlign = 'center';
       if (img) { const k = Math.min(940 / img.width, 330 / img.height); x.drawImage(img, 512 - img.width * k / 2, 205 - img.height * k / 2, img.width * k, img.height * k); }
       else if (sp && sp.name) { x.fillStyle = '#22262c'; x.font = '900 96px Arial, sans-serif'; x.fillText(sp.name, 512, 200, 960); x.fillStyle = '#5b6470'; x.font = '600 34px Arial, sans-serif'; x.fillText(sp.line || 'Proud sponsor of QSflix', 512, 280, 960); }
-      else { x.fillStyle = '#ff6b45'; x.font = '900 118px Arial, sans-serif'; x.fillText('QSflix', 512, 175); x.fillStyle = '#22262c'; x.font = '800 46px Arial, sans-serif'; x.fillText('YOUR LOGO HERE', 512, 258); x.fillStyle = '#5b6470'; x.font = '500 30px Arial, sans-serif'; x.fillText('Sponsor this site board · qsflix.dpdns.org', 512, 322); }
+      else {
+        dancingCat(x, 200, 235, ph);
+        x.fillStyle = '#ff6b45'; x.font = '900 84px Arial, sans-serif'; x.fillText('YOUR ADS HERE', 665, 180, 660);
+        x.fillStyle = '#22262c'; x.font = '800 40px Arial, sans-serif'; x.fillText("We're searching for sponsors!", 650, 248, 700);
+        x.fillStyle = '#5b6470'; x.font = '500 28px Arial, sans-serif'; x.fillText('QSflix · qsflix.dpdns.org', 650, 310, 700);
+      }
       t.needsUpdate = true;
     };
     t.draw(null); return t;
@@ -317,15 +359,16 @@ export function createWorld(C) {
     const wall = box(W0, H, .08, paint); wall.position.set(cx, H / 2, z); g.add(wall);
     const cap = box(W0, .08, .16, lam(0xf4f4f4)); cap.position.set(cx, H + .04, z); g.add(cap);
     for (let x = G.x0 - 2; x <= G.x1 + 2.01; x += 3) { const p = box(.1, H, .1, postM); p.position.set(x, H / 2, z - .1); g.add(p); }
-    const n = Math.max(1, Math.min(3, Math.floor(W0 / 13))), bw = Math.min(6, W0 / n - 1), boards = [];
+    const n = Math.max(1, Math.min(3, Math.floor(W0 / 13))), bw = Math.min(6, W0 / n - 1), boards = []; G.boards = boards;
     for (let i = 0; i < n; i++) {
       const t = boardTex(), m = new THREE.Mesh(new THREE.PlaneGeometry(bw, bw * .4), new THREE.MeshBasicMaterial({ map: t }));
       m.position.set(G.x0 - 2 + W0 * (i + .5) / n, H / 2 + .05, z + .05); g.add(m); boards.push(t);
+      t.ph0 = i * .37;
     }
     import('./sponsors.js?v=1').then(mod => {
       const list = (mod.default || []).filter(sp => sp && (sp.name || sp.img)); if (!list.length) return;
       boards.forEach((t, i) => {
-        const sp = list[i % list.length]; t.draw(sp, null);
+        const sp = list[i % list.length]; t.anim = false; t.draw(sp, null);
         if (sp.img) { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => t.draw(sp, im); im.src = new URL(sp.img, import.meta.url).href; }
       });
     }).catch(() => {});
@@ -358,7 +401,7 @@ export function createWorld(C) {
   const MOOD_ICON = { day: '☀️', golden: '🌅', night: '🌙', rain: '🌧' };
   let mood = 'golden'; try { const m = localStorage.getItem('qsflix-lab-mood'); if (MOODS.includes(m)) mood = m; } catch (e) { /* private */ }
   const LAMPS = [];                                    // point lights live on the scene and survive site changes
-  let skies = null, fire = null, rain = null, ambT = 0;
+  let skies = null, fire = null, rain = null, ambT = 0, boardT = 0;
   function skyTex(stops, stars) {
     const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'); if (!g) return T.sky;
     const gr = g.createLinearGradient(0, 0, 0, 256); stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, 64, 256);
@@ -446,6 +489,8 @@ export function createWorld(C) {
       rain.geometry.attributes.position.needsUpdate = true;
     }
     if (mood === 'night' && LAMPS.length) LAMPS[0].intensity = 80 * (.93 + .07 * Math.sin(now / 90) * Math.sin(now / 37));   // a gentle flicker
+    boardT -= dt;
+    if (boardT <= 0 && G.boards) { boardT = PHONE() ? .14 : .09; const ph = (now / 1000 * 1.1) % 1; G.boards.forEach(b => { if (b.anim) b.draw(null, null, (ph + b.ph0) % 1); }); }
     ambT -= dt; if (ambT <= 0) { ambT = .8 + Math.random() * 1.6; if (mood === 'night' && Math.random() < .7) sfx('cricket'); if (mood === 'day' && Math.random() < .25) sfx('bird'); if (mood === 'golden' && Math.random() < .12) sfx('bird'); }
   }
   function scenery(g, rnd) {
