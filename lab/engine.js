@@ -379,7 +379,8 @@ function updateLabels() {
   const W = canvas.clientWidth, H = canvas.clientHeight, placed = [];
   const camPos = camera.position, arr = [];
   labels.forEach(L => {
-    if (pvOn ? !L.pv : L.pv) { L.el.style.display = 'none'; return; }   // while something is previewed, only its own dimension tags show
+    if (pvOn ? !L.pv : L.pv) { L.el.style.display = 'none'; return; }
+    if (L.piece && S.phase === 'dig' && S.tool && (L.piece.taken || (toolFor(L.piece.type) || {}).id !== S.tool)) { L.el.style.display = 'none'; return; }   // only name what the tool in hand can take off   // while something is previewed, only its own dimension tags show
     if (!L.pv && (labelMode === 'off' || (labelMode === 'hover' && L.key !== hoverKey && !(L.piece && 'pc-' + L.piece.id === hoverKey)))) { L.el.style.opacity = 0; L.el.style.display = 'none'; return; }
     vtmp.copy(L.pos).project(camera);
     if (vtmp.z > 1 || vtmp.z < -1) { L.el.style.display = 'none'; return; }
@@ -1066,9 +1067,10 @@ function renderTodo() {
   if (S.phase === 'count') { ul.innerHTML = countable().filter(e => !e.counted).map(e => `<li><button data-ce="${e.id}"><span class="tg">${e.id}</span>${e.type} · ${e.range ? e.range.join('–') : e.girth}mm</button></li>`).join(''); return; }
   const vis = left.filter(p => !condLocked(p));
   let h = '', last = '', minOrd = vis.length ? Math.min(...vis.map(p => LIB[p.type].order)) : 0;
-  vis.slice().sort((a, b) => LIB[a.type].order - LIB[b.type].order).forEach(p => {
+  const curT = S.phase === 'dig' ? S.tool : null, isCur = p => { const t = toolFor(p.type); return !curT || (t && t.id === curT); };
+  vis.slice().sort((a, b) => (isCur(b) - isCur(a)) || (LIB[a.type].order - LIB[b.type].order)).forEach(p => {
     if (p.type !== last) { h += `<li class="grp">${esc(LIB[p.type].heading)}</li>`; last = p.type; }
-    h += `<li class="${LIB[p.type].order === minOrd ? 'next' : ''}"><button data-tp="${p.id}" style="--tc:${(toolFor(p.type) || {}).col || 'transparent'}"><span class="tg">${p.ddt ? '<i class="sg ddt">− Ddt.</i>' : S.pieces.find(q => q.type === p.type) !== p ? '<i class="sg add">+ Add</i>' : ''}${esc(p.tag)}</span>${esc(p.label || '')}</button></li>`;
+    h += `<li class="${LIB[p.type].order === minOrd ? 'next' : ''}${curT ? (isCur(p) ? ' can' : ' cant') : ''}"><button data-tp="${p.id}" ${curT && !isCur(p) ? `title="Needs tool ${(toolFor(p.type) || {}).key || ''} · ${esc((toolFor(p.type) || {}).name || '')}"` : ''} style="--tc:${(toolFor(p.type) || {}).col || 'transparent'}"><span class="tg">${p.ddt ? '<i class="sg ddt">− Ddt.</i>' : S.pieces.find(q => q.type === p.type) !== p ? '<i class="sg add">+ Add</i>' : ''}${esc(p.tag)}</span>${esc(p.label || '')}${curT && !isCur(p) && toolFor(p.type) ? `<i class="tk">tool ${toolFor(p.type).key}</i>` : ''}</button></li>`;
   });
   ul.innerHTML = h || '<li style="padding:8px;font-size:12px;color:var(--muted)">Everything is taken off.</li>';
 }
@@ -1137,7 +1139,18 @@ function renderHotbar() {
     const ps = S.pieces.filter(p => t.types.includes(p.type)), d = ps.filter(p => p.taken).length;
     return `<button class="slot${d === ps.length ? ' done' : ''}" style="--tc:${t.col}" data-tool="${t.id}" aria-pressed="${t.id === S.tool}" title="${esc(t.name)} · key ${t.key}"><span class="k">${t.key}</span><svg viewBox="0 0 24 24" aria-hidden="true">${IC[t.id] || ''}</svg><span class="n">${esc(t.short)}</span><i class="pg"><b style="width:${ps.length ? Math.round(d / ps.length * 100) : 0}%"></b></i></button>`;
   }).join('');
-  renderToolCard(); guide(); renderMap();
+  renderToolCard(); guide(); renderMap(); questSync();
+}
+/* the task card always says the very next thing to do: which tool is in hand and what it can take off now.
+   "Check merging" only appears once the site work is finished. */
+function questSync() {
+  if (S.phase !== 'dig') { S.questAct = null; return; }
+  renderTodo();
+  const left = S.pieces.filter(p => !p.taken && !condLocked(p)), b = $('#nextB'); if (!b) return;
+  if (!left.length) { S.questAct = null; b.textContent = 'Check merging'; return; }
+  const t = toolList.find(x => x.id === S.tool), nx = nextFor(t);
+  if (nx) { S.questAct = 'take'; b.textContent = `▶ Take off ${nx.ddt ? 'Ddt. ' : ''}${nx.tag}`; msg(`Tool ${t.key} · ${t.name} is in your hand. The glowing cards below, and the glowing shapes on the site, are what this tool can take off. Tap one, or press the button.`); }
+  else { const p = left.slice().sort((a, c) => LIB[a.type].order - LIB[c.type].order)[0], need = toolFor(p.type); S.questAct = 'tool'; S.questTool = need && need.id; b.textContent = need ? `Pick tool ${need.key} · ${need.short}` : 'Next'; msg(`${t ? 'Nothing left for ' + t.name + '. ' : ''}Next job: ${LIB[p.type].heading}. Pick tool ${need ? need.key + ' · ' + need.name : ''} from the bar, or press the button.`); }
 }
 function renderToolCard() {
   const tc = $('#toolCard'), t = toolList.find(x => x.id === S.tool); if (!tc) return;
@@ -1350,7 +1363,7 @@ export function startLab(cfg) {
   $('#resetB').addEventListener('click', () => pick(vs.value));
   $('#nextB').addEventListener('click', () => {
     if (S.phase === 'count') { const left = countable().filter(e => !e.counted).length; if (left) toast(`${left} still to count.`); else nextPhase(); }
-    else if (S.phase === 'dig') checkDig();
+    else if (S.phase === 'dig') { if (S.questAct === 'take') applyNext(); else if (S.questAct === 'tool' && S.questTool) setTool(S.questTool); else checkDig(); }
     else if (S.phase === 'sort') { if (sortSlips.every(s => s.done)) nextPhase(); else toast('Sort every slip first.'); }
     else if (S.phase === 'order') checkOrder();
     else if (S.phase === 'square') { const left = S.lines.filter(l => !l.ok).length; toast(left ? `${left} squaring${left > 1 ? 's' : ''} still to do.` : 'All squared.'); }
