@@ -111,6 +111,17 @@ button{font:inherit;color:inherit}
 .chips{display:flex;gap:12px;overflow-x:auto;padding:20px max(4vw,14px) 14px;margin:0 calc(-1 * max(4vw,14px));scrollbar-width:none;cursor:grab;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
 .chips::-webkit-scrollbar{display:none}
+.chips{-webkit-user-select:none;user-select:none}
+/* small gilt arrows at the ends of the row, shown only where there is more to see */
+.castw{position:relative}
+.csc{position:absolute;top:50%;z-index:2;display:grid;place-items:center;width:32px;height:32px;margin-top:-12px;padding:0;border-radius:50%;border:1px solid transparent;cursor:pointer;color:#f3dfb2;
+  background:linear-gradient(180deg,#3c1119,#1c070b) padding-box,linear-gradient(135deg,#f6e3a8,#8f6a2b 32%,#f7e9bf 52%,#80601f 74%,#e8cd85) border-box;box-shadow:0 8px 18px rgba(0,0,0,.55);
+  opacity:0;pointer-events:none;transition:opacity .3s,transform .25s cubic-bezier(.2,.8,.2,1)}
+.csc svg{width:15px;height:15px}
+.csc.l{left:-6px}.csc.r{right:-6px}
+.castw.can-l .csc.l,.castw.can-r .csc.r{opacity:1;pointer-events:auto}
+.csc:hover{transform:scale(1.1)}
+.csc:active{transform:scale(.94)}
 .chips.drag{cursor:grabbing}.chips.drag a{pointer-events:none}
 .cast{flex:none;display:grid;justify-items:center;align-content:start;gap:9px;width:150px;padding:14px 10px 12px;border-radius:16px;text-decoration:none;color:var(--muted);
   background:linear-gradient(180deg,rgba(255,240,215,.05),rgba(255,240,215,.012));box-shadow:inset 0 0 0 1px rgba(216,181,106,.17);transition:transform .4s cubic-bezier(.2,.8,.2,1),color .3s,box-shadow .3s,background .3s;-webkit-user-drag:none}
@@ -176,7 +187,7 @@ button{font:inherit;color:inherit}
 </style>
 <main class="stage" id="pentas">
   <div class="st-h"><h2 class="split" id="stTitle">Sesi 2025/2026</h2><p id="stSub">19 ahli jawatankuasa</p></div>
-  <nav class="chips" id="chips" aria-label="Lompat ke portfolio"></nav>
+  <div class="castw"><button class="csc l" type="button" aria-label="Portfolio sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><nav class="chips" id="chips" aria-label="Lompat ke portfolio"></nav><button class="csc r" type="button" aria-label="Portfolio seterusnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div id="groups"></div>
 </main>
 
@@ -217,31 +228,41 @@ button{font:inherit;color:inherit}
 .rl{display:block;margin-top:4px;font-size:13px;font-weight:600;color:var(--gold)}
 .rl em{font-style:normal;font-weight:500;color:var(--muted)}
 .card.vip .face{box-shadow:0 22px 44px rgba(0,0,0,.55),0 0 0 1.5px #e8cd85,0 0 30px rgba(232,199,126,.32)}
-.card.vip .dust{position:absolute;inset:0;pointer-events:none;opacity:.85;
-  background:radial-gradient(circle,rgba(255,236,190,.95) 0 1px,transparent 1.6px) 0 0/37px 41px,radial-gradient(circle,rgba(255,226,160,.8) 0 .8px,transparent 1.4px) 11px 7px/53px 47px,radial-gradient(circle,rgba(255,246,220,.9) 0 1.2px,transparent 2px) 23px 19px/71px 67px;
-  animation:dust 9s linear infinite;-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
 .card.vip .plate{box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 0 0 1px rgba(232,205,133,.75),0 0 18px rgba(232,199,126,.18);padding-left:52px}
 .crest-s{position:absolute;left:10px;top:50%;width:34px;height:auto;transform:translateY(-50%);filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
 /* advisors: the gilt frame is alive. The line draws itself round the poster, the corner flourishes unfurl, and two points of
    light keep travelling along the gold; each flourish catches the light as one passes it */
 .vfr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .vfr .vl{fill:none;stroke:#e5a943;stroke-width:1.2;stroke-dasharray:1000;stroke-dashoffset:1000}
-.vfr .vc{fill:none;stroke:#fff1c9;stroke-width:2.1;stroke-linecap:round;stroke-dasharray:36 964;opacity:0;filter:url(#vglow)}
+.vfr .vk{opacity:0;filter:url(#vglow)}
+.vfr .vk path{fill:none;stroke-linecap:round}
+.vfr .vk .hd{stroke:#fffdf6;stroke-width:2.8;stroke-dasharray:4 996}
+.vfr .vk .t1{stroke:#fff0c4;stroke-width:2.4;stroke-dasharray:26 974;opacity:.85}
+.vfr .vk .t2{stroke:#f8dc96;stroke-width:2;stroke-dasharray:64 936;opacity:.48}
+.vfr .vk .t3{stroke:#ecb85a;stroke-width:1.7;stroke-dasharray:130 870;opacity:.24}
 .vfr .vtl,.vfr .vbr{opacity:0;transform-box:fill-box}
 .vfr .vtl{transform-origin:0 0}.vfr .vbr{transform-origin:100% 100%}
 .card.in .vfr .vl,.lb.ready .vfr .vl{animation:vdraw 2.2s .15s cubic-bezier(.65,0,.25,1) forwards}
-.card.in .vfr .vtl,.lb.ready .vfr .vtl{animation:vbloom 1.2s .05s cubic-bezier(.2,1.15,.3,1) forwards,vbreath 7s 1.3s ease-in-out infinite,vglint 3.6s 2.4s ease-out infinite}
-.card.in .vfr .vbr,.lb.ready .vfr .vbr{animation:vbloom 1.2s 1.15s cubic-bezier(.2,1.15,.3,1) forwards,vbreath 7s 2.4s ease-in-out infinite,vglint 3.6s 6s ease-out infinite}
-.card.in .vfr .vc,.lb.ready .vfr .vc{animation:vrun 7.2s 2.4s linear infinite,vin .8s 2.4s forwards}
-.card.in .vfr .vc.v2,.lb.ready .vfr .vc.v2{animation-delay:6s}
+.card.in .vfr .vtl,.lb.ready .vfr .vtl{animation:vbloom 1.2s .05s cubic-bezier(.2,1.15,.3,1) forwards,vbreath 7s 1.3s ease-in-out infinite,vglint 2.8s 2.4s ease-out infinite}
+.card.in .vfr .vbr,.lb.ready .vfr .vbr{animation:vbloom 1.2s 1.15s cubic-bezier(.2,1.15,.3,1) forwards,vbreath 7s 2.4s ease-in-out infinite,vglint 2.8s 3.8s ease-out infinite}
+.card.in .vfr .vk,.lb.ready .vfr .vk{animation:vin .5s 2.4s forwards}
+.card.in .vfr .vk .hd,.lb.ready .vfr .vk .hd{animation:vr4 2.8s 2.4s linear infinite}
+.card.in .vfr .vk .t1,.lb.ready .vfr .vk .t1{animation:vr26 2.8s 2.4s linear infinite}
+.card.in .vfr .vk .t2,.lb.ready .vfr .vk .t2{animation:vr64 2.8s 2.4s linear infinite}
+.card.in .vfr .vk .t3,.lb.ready .vfr .vk .t3{animation:vr130 2.8s 2.4s linear infinite}
+.card.in .vfr .vk.v2,.lb.ready .vfr .vk.v2{animation-delay:3.8s}
+.card.in .vfr .vk.v2 path,.lb.ready .vfr .vk.v2 path{animation-delay:3.8s}
 @keyframes vdraw{to{stroke-dashoffset:0}}
 @keyframes vbloom{from{opacity:0;transform:scale(.5) rotate(-10deg)}to{opacity:1;transform:none}}
 @keyframes vbreath{0%,100%{transform:none}50%{transform:scale(1.03) rotate(1deg)}}
 @keyframes vglint{0%,100%{filter:brightness(1)}8%{filter:brightness(1.6) drop-shadow(0 0 2px rgba(255,226,160,.85))}30%{filter:brightness(1)}}
-@keyframes vrun{to{stroke-dashoffset:-1000}}
+/* each layer's dash ends at the same moving point: the head leads and the longer, fainter dashes trail behind it */
+@keyframes vr4{from{stroke-dashoffset:4}to{stroke-dashoffset:-996}}
+@keyframes vr26{from{stroke-dashoffset:26}to{stroke-dashoffset:-974}}
+@keyframes vr64{from{stroke-dashoffset:64}to{stroke-dashoffset:-936}}
+@keyframes vr130{from{stroke-dashoffset:130}to{stroke-dashoffset:-870}}
 @keyframes vin{to{opacity:1}}
-@keyframes dust{to{background-position:0 -410px,11px -463px,23px -663px}}
-@media (prefers-reduced-motion:reduce){.card.vip .dust,.vfr *{animation:none!important}.vfr .vl{stroke-dashoffset:0}.vfr .vtl,.vfr .vbr{opacity:1}.vfr .vc{display:none}}
+@media (prefers-reduced-motion:reduce){.vfr *{animation:none!important}.vfr .vl{stroke-dashoffset:0}.vfr .vtl,.vfr .vbr{opacity:1}.vfr .vk{display:none}}
 .nk{display:block;margin-top:2px;font:italic 500 13px/1.3 var(--serif);color:var(--muted)}
 .plate .ch{opacity:0;transform:translateY(.5em);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0ms) + 260ms + var(--i) * 22ms)}
 .card.in .plate .ch{opacity:1;transform:none}
@@ -401,7 +422,7 @@ dialog.lb.org{width:min(980px,100%)}
             <span class="sesi" id="lbBackSesi"></span></div></div>
           <img id="lbImg" alt="" width="400" height="500" draggable="false">
           <div class="lyrs" id="lbLyrs"></div>
-          <div class="vfw" aria-hidden="true"><svg class="vfr" viewBox="0 0 400 500" aria-hidden="true" focusable="false"><path class="vl" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="vc" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="vc v2" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><g class="vtl"><image href="img/vip/tl.webp" x=".667" y="4.667" width="90.667" height="90.667"/></g><g class="vbr"><image href="img/vip/br.webp" x="304" y="404.667" width="91" height="90.667"/></g></svg></div>
+          <div class="vfw" aria-hidden="true"><svg class="vfr" viewBox="0 0 400 500" aria-hidden="true" focusable="false"><path class="vl" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><g class="vk"><path class="t3" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="t2" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="t1" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="hd" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/></g><g class="vk v2"><path class="t3" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="t2" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="t1" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="hd" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/></g><g class="vtl"><image href="img/vip/tl.webp" x=".667" y="4.667" width="90.667" height="90.667"/></g><g class="vbr"><image href="img/vip/br.webp" x="304" y="404.667" width="91" height="90.667"/></g></svg></div>
           <span class="glare"></span>
           <div class="cap" id="lbCap" aria-hidden="true"><div class="capi"><svg viewBox="0 0 200 140">
             <defs><linearGradient id="capk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d0f18"/><stop offset="1" stop-color="#12050a"/></linearGradient>
@@ -433,6 +454,9 @@ dialog.lb.org{width:min(980px,100%)}
 const S = {
   /* degree: members not born in 2006 (the birth years on their posters), who are degree students; their cards say so */
   '2526': { title: 'Sesi 2025/2026', sub: '19 ahli jawatankuasa', degree: ['06', '08', '15', '18'], people: [
+    /* the advisors serve both sessions: an id with a session in it points at that session's poster */
+    ['2425-34','Cik Shafikah','Penasihat','Penasihat',''],
+    ['2425-35','Sir Fairiz Miza','Penasihat','Penasihat',''],
     /* the sixth field is the same person's 2024/2025 Sekretariat poster: it goes on the back of their collection card */
     ['01','Danish Haiqal','Presiden','Majlis Tertinggi','Shaqal','17'],
     ['02','Fareed Azamee','Naib Presiden','Majlis Tertinggi','Yed','18'],
@@ -517,7 +541,7 @@ const FLASH = {
   biro: [['kerjaya','Kerjaya & Hubungan Majikan','llpllll'],['sukan','Sukan & Kebudayaan','llllllllllll'],['kepimpinan','Kepimpinan','llllllllll'],['komunikasi','Komunikasi & Imej Korporat','ppplllpp'],['kerohanian','Kerohanian & Kebajikan','lllllll'],['keusahawanan','Keusahawanan','pppl'],['publisiti','Publisiti','llllll'],['akademik','Akademik','llll']]
 };
 /* the advisors' gold frame, drawn over their poster (its own frame was taken out of the picture so this one can move) */
-const VFRAME = '<svg class="vfr" viewBox="0 0 400 500" aria-hidden="true" focusable="false"><path class="vl" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="vc" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="vc v2" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><g class="vtl"><image href="img/vip/tl.webp" x=".667" y="4.667" width="90.667" height="90.667"/></g><g class="vbr"><image href="img/vip/br.webp" x="304" y="404.667" width="91" height="90.667"/></g></svg>';
+const VFRAME = '<svg class="vfr" viewBox="0 0 400 500" aria-hidden="true" focusable="false"><path class="vl" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><g class="vk"><path class="t3" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="t2" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="t1" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="hd" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/></g><g class="vk v2"><path class="t3" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="t2" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="t1" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="hd" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/></g><g class="vtl"><image href="img/vip/tl.webp" x=".667" y="4.667" width="90.667" height="90.667"/></g><g class="vbr"><image href="img/vip/br.webp" x="304" y="404.667" width="91" height="90.667"/></g></svg>';
 function render(key) {
   cur = S[key] ? key : '2526';
   const ses = S[cur];
@@ -526,7 +550,7 @@ function render(key) {
   $('#stSub').textContent = ses.sub;
   /* a collection card also carries the person's 2024/2025 position, from the poster on its back */
   const was = id => { const q = id && S['2425'].people.find(x => x[0] === id); return q ? (q[2] === q[3] ? q[2] : `${q[2]} ${q[3]}`) : ''; };
-  const people = ses.people.map(p => ({ img: `img/${cur}-${p[0]}.webp`, name: p[1], role: p[2], dept: p[3], nick: p[4], old: p[5] ? `img/2425-${p[5]}.webp` : '', was: was(p[5]), deg: (ses.degree || []).includes(p[0]) }));
+  const people = ses.people.map(p => ({ img: p[0].includes('-') ? `img/${p[0]}.webp` : `img/${cur}-${p[0]}.webp`, name: p[1], role: p[2], dept: p[3], nick: p[4], old: p[5] ? `img/2425-${p[5]}.webp` : '', was: was(p[5]), deg: (ses.degree || []).includes(p[0]) }));
   /* 2024/2025 groups by rank: every Exco comes before every Sekretariat, each still tagged with their biro */
   const groupOf = p => cur === '2425' && (p.role === 'Exco' || p.role === 'Sekretariat') ? p.role : p.dept;
   const groups = [];
@@ -548,6 +572,7 @@ function render(key) {
   $$('#groups .card').forEach(c => { seen.observe(c); watch.observe(c); if (fine) tiltOn(c); });
   if (still) $$('.split, .card').forEach(el => el.classList.add('in'));
   flashInit();
+  $('#chips').scrollLeft = 0; requestAnimationFrame(() => castUpd());
   requestAnimationFrame(onScroll);
 }
 function card(p, i, k) {
@@ -556,10 +581,11 @@ function card(p, i, k) {
     : `${p.name}${p.deg ? ' (Degree)' : ''}, ${p.role}${rank ? ' ' + p.dept : ''}${p.nick ? ', dikenali sebagai ' + p.nick : ''}. Buka poster`;
   const vip = p.dept === 'Penasihat';
   return `<button class="card${vip ? ' vip' : ''}${p.col ? ' col' : ''}${tplOf(p.img) === 'org' ? ' org' : ''}" type="button" data-i="${i}" style="--d:${Math.min(k, 7) * 70}ms" aria-label="${esc(label)}">
-    <span class="tilt">${p.col ? `<span class="old" aria-hidden="true"><img src="${p.old}" alt="" width="400" height="500" loading="lazy" decoding="async"></span>` : ''}<span class="face"><img src="${p.img}" alt="" width="400" height="500" loading="lazy" decoding="async"><span class="sheen"></span>${vip ? VFRAME + '<span class="dust"></span>' : ''}</span>
+    <span class="tilt">${p.col ? `<span class="old" aria-hidden="true"><img src="${p.old}" alt="" width="400" height="500" loading="lazy" decoding="async"></span>` : ''}<span class="face"><img src="${p.img}" alt="" width="400" height="500" loading="lazy" decoding="async"><span class="sheen"></span>${vip ? VFRAME : ''}</span>
     <span class="plate" aria-hidden="true">${vip ? '<img class="crest-s" src="logo-pub.webp" alt="" width="38" height="39">' : ''}<span class="nm">${split(p.name)}${p.deg ? ' <span class="dg">(Degree)</span>' : ''}</span>${p.col ? `<span class="rl">${COL}</span>${p.was ? `<span class="nk">Sesi 2024, 2025: ${esc(p.was)}</span>` : ''}` : `<span class="rl">${esc(p.role)}${rank ? ` <em>${esc(p.dept)}</em>` : ''}</span>${p.nick ? `<span class="nk">dikenali sebagai ${esc(p.nick)}</span>` : ''}`}</span></span>
   </button>`;
 }
+let castUpd = () => {};
 /* ---------- imbas kembali: one screen plays the session's photos biro by biro; the biros wait below like episodes ---------- */
 const FL = { list: [], at: -1, buf: 0, t0: 0, raf: 0, hold: false, vis: false, io: null, DUR: 4600 };
 const flSrc = (id, j) => `img/kenangan/${id}-${String(j + 1).padStart(2, '0')}.webp`;
@@ -636,10 +662,13 @@ document.addEventListener('visibilitychange', () => { FL.t0 = performance.now() 
 /* the cast row can be dragged sideways with the mouse; a drag never counts as a click on a portfolio */
 {
   const row = $('#chips'); let d = null;
-  row.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; d = { x: e.clientX, l: row.scrollLeft, moved: false }; });
+  row.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; e.preventDefault(); d = { x: e.clientX, l: row.scrollLeft, moved: false }; });
   addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 5) { d.moved = true; row.classList.add('drag'); } if (d.moved) row.scrollLeft = d.l - dx; });
   addEventListener('pointerup', () => { if (!d) return; const moved = d.moved; d = null; setTimeout(() => row.classList.remove('drag'), moved ? 0 : 0); });
   row.addEventListener('click', e => { if (row.classList.contains('drag')) e.preventDefault(); }, true);
+  const w = row.parentNode, upd = () => { w.classList.toggle('can-l', row.scrollLeft > 4); w.classList.toggle('can-r', row.scrollLeft < row.scrollWidth - row.clientWidth - 4); };
+  row.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); castUpd = upd;
+  w.querySelectorAll('.csc').forEach(b => b.addEventListener('click', () => row.scrollBy({ left: (b.classList.contains('l') ? -1 : 1) * row.clientWidth * .7, behavior: still ? 'auto' : 'smooth' })));
 }
 /* desktop: the card follows the pointer; the nameplate floats in front, the two back cards fan out */
 function tiltOn(c) {
@@ -1095,7 +1124,6 @@ async function startFx(delay) {
       vx: (u * 2 + (Math.random() - .5)) * Wc * .5, vy: (v * 2 + (Math.random() - .5) - .4) * Wc * .5,
       c: `rgb(${Math.round(rr * (1 - mix) + 236 * mix)},${Math.round(gg * (1 - mix) + 199 * mix)},${Math.round(bb * (1 - mix) + 126 * mix)})` };
   });
-  const sparks = Array.from({ length: 44 }, () => ({ x: Math.random(), y: Math.random(), s: .4 + Math.random(), p: Math.random() * 6.28, v: .02 + Math.random() * .05 }));
   const t0 = performance.now() + delay, sz = Math.max(1.6, 1.25 * dpr * Wc / 900 + 1), logoW = S, logoH = S * pts.img.height / pts.img.width;
   const ease = k => 1 - Math.pow(1 - k, 3);
   const frame = now => {
@@ -1135,19 +1163,6 @@ async function startFx(delay) {
         g2.addColorStop(0, `rgba(255,232,180,${(.8 * (1 - q.t / .9)).toFixed(3)})`); g2.addColorStop(1, 'rgba(255,232,180,0)');
         x.fillStyle = g2; x.fillRect(q.x - R, q.y - R, 2 * R, 2 * R); });
       x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-    }
-    /* drifting sparks around the card, always */
-    if (t > 1.2) {
-      x.globalCompositeOperation = 'lighter';
-      const fade = Math.min(1, (t - 1.2) / 1.2);
-      sparks.forEach(p => {
-        p.y -= p.v / 60; if (p.y < -.05) { p.y = 1.05; p.x = Math.random(); }
-        const tw = .5 + .5 * Math.sin(now / 400 + p.p), X = (p.x * .9 + .05) * Wc, Y = p.y * Hc, R = (1.2 + p.s * 1.8) * dpr;
-        const gg = x.createRadialGradient(X, Y, 0, X, Y, R * 3);
-        gg.addColorStop(0, `rgba(255,236,190,${.85 * tw * fade})`); gg.addColorStop(1, 'rgba(255,236,190,0)');
-        x.fillStyle = gg; x.fillRect(X - R * 3, Y - R * 3, R * 6, R * 6);
-      });
-      x.globalCompositeOperation = 'source-over';
     }
     FX.raf = requestAnimationFrame(frame);
   };
