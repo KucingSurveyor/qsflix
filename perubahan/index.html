@@ -1041,7 +1041,9 @@ function render(key) {
   if (cur === '2526') groups.push(deckGroup(COL, people.filter(p => p.prev && IDC[p.prev]).map(p => [p, [poster('2526', p.id), poster('2425', p.prev), idcard(p.prev)]])));
   else {
     const kept = new Set(S['2526'].people.map(x => x[5]).filter(Boolean));
-    const d24 = deckGroup(COL24, people.filter(p => IDC[p.id] && !kept.has(p.id)).map(p => [{ ...p, name: IDC[p.id][1] }, [poster('2425', p.id), idcard(p.id)]]));
+    /* left out of the collection at the club's request (they stay in their own section) */
+    const notCol = new Set(['11', '22']);
+    const d24 = deckGroup(COL24, people.filter(p => IDC[p.id] && !kept.has(p.id) && !notCol.has(p.id)).map(p => [{ ...p, name: IDC[p.id][1] }, [poster('2425', p.id), idcard(p.id)]]));
     const p1 = { dept: P1, items: PENGGAL1.map(([n, name, role, dept]) => ({ img: `img/id-${pad2(n)}.webp`, name, role, dept, nick: '', ed: 'Kad Ahli 2024/2025', col: true })) };
     const end = groups.findIndex(g => g.dept === 'Penghargaan');
     groups.splice(end < 0 ? groups.length : end, 0, d24, p1);
