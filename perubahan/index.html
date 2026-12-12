@@ -19,6 +19,8 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;background:var(--bg);color:var(--ivory);font:16px/1.55 var(--sans);overflow-x:clip}
+/* batik: bunga, daun and awan larat drawn in gilt line work, laid over the whole site at 2% so it reads as a texture in the velvet */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(img/batik.svg) 0 0/240px 240px repeat;opacity:.02}
 a{color:inherit}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -51,14 +53,15 @@ button{font:inherit;color:inherit}
 
 <style>
 .hero{position:relative;overflow:hidden;padding:clamp(36px,7vw,84px) max(5vw,16px) clamp(40px,6vw,72px);text-align:center;
-  background:radial-gradient(60% 55% at 50% 0%,rgba(255,214,150,.20),transparent 70%),radial-gradient(90% 60% at 50% 100%,rgba(142,27,43,.45),transparent 70%),var(--bg)}
+  background:radial-gradient(60% 55% at 50% 0%,rgba(255,214,150,.20),transparent 70%),radial-gradient(90% 60% at 50% 100%,rgba(142,27,43,.45),transparent 70%)}
 .hero::before,.hero::after{content:"";position:absolute;top:0;bottom:0;width:clamp(40px,9vw,140px);pointer-events:none;
   background:repeating-linear-gradient(90deg,#4a0b14 0 10px,#6d1220 10px 20px,#3a0810 20px 28px);opacity:.9;
   -webkit-mask:linear-gradient(90deg,#000 55%,transparent);mask:linear-gradient(90deg,#000 55%,transparent)}
 .hero::before{left:0}
 .hero::after{right:0;transform:scaleX(-1)}
 .kick{margin:0 auto 10px;max-width:46ch;color:var(--gold);font-weight:600;font-size:15px}
-.title{margin:0;font:800 clamp(46px,12.5vw,168px)/.9 var(--serif);letter-spacing:.01em;color:var(--ivory);perspective:600px}
+/* the title is one word on one line at every width: it never wraps between its letters, and it is sized to fit */
+.title{margin:0;font:800 min(12.5vw,168px)/.9 var(--serif);letter-spacing:.01em;color:var(--ivory);perspective:600px;white-space:nowrap}
 .title .ch{transform:translateY(calc(var(--p,0) * var(--f) * -1px)) rotateX(calc(var(--p,0) * var(--r) * 1deg));opacity:calc(1 - var(--p,0) * .7);
   animation:rise .9s cubic-bezier(.2,.8,.2,1) backwards;will-change:transform;animation-delay:calc(var(--i) * 70ms + 150ms);text-shadow:0 10px 40px rgba(0,0,0,.45)}
 @keyframes rise{from{opacity:0;transform:translateY(.45em) rotateX(-70deg);filter:blur(8px)}}
@@ -83,7 +86,7 @@ button{font:inherit;color:inherit}
 .deck:hover .go{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,220,200,.3),0 16px 32px rgba(70,8,18,.6),0 0 22px rgba(216,181,106,.25)}
 .deck:hover .go::after{transform:translateX(130%)}
 .deck[aria-pressed=true] .go{color:#2a0d07;text-shadow:0 1px 0 rgba(255,246,220,.55);background:linear-gradient(160deg,#fff1c9,#e2bf6e 30%,#b38735 58%,#f3d78e 82%,#c9a24f) padding-box,linear-gradient(135deg,#fff6d8,#8a6526 50%,#fbe7ad) border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 6px rgba(120,80,20,.35),0 12px 28px rgba(0,0,0,.45),0 0 24px rgba(216,181,106,.3)}
-@media (max-width:600px){.hero{padding-inline:34px}.hero::before,.hero::after{width:26px}.decks{gap:10px}.fan{width:100%}.fan img{width:58%}
+@media (max-width:600px){.hero{padding-inline:34px}.title{font-size:calc((100vw - 68px) / 6.9)}.hero::before,.hero::after{width:26px}.decks{gap:10px}.fan{width:100%}.fan img{width:58%}
   .fan img:nth-child(1){transform:translateX(-50%) rotate(-9deg) translateX(-13%)}.fan img:nth-child(2){transform:translateX(-50%) rotate(9deg) translateX(13%)}.deck .go{padding:0 14px}}
 </style>
 <section class="hero" id="atas">
@@ -143,6 +146,11 @@ button{font:inherit;color:inherit}
 .grp h3 small{font:500 14px var(--sans);color:var(--muted);margin-left:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:clamp(30px,3.6vw,50px) clamp(22px,2.8vw,38px)}
 @media (max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 18px}}
+/* Poster Pentadbiran: one big card on its own row, centred on wide screens and full width on phones */
+.grid.solo{grid-template-columns:minmax(0,560px);justify-content:center}
+.grid.solo.tall{grid-template-columns:minmax(0,400px)}
+.grp.solo h3{text-align:center}
+@media (max-width:600px){.grid.solo,.grid.solo.tall{grid-template-columns:minmax(0,1fr)}}
 .split .ch{opacity:0;transform:translateY(.55em) rotateX(-80deg);transition:opacity .5s ease,transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 26ms)}
 .split.in .ch{opacity:1;transform:none}
 
@@ -406,8 +414,74 @@ dialog.lb.org{width:min(980px,100%)}
 .lb.ofocus .org-base,.lb.ofocus .opart:not(.on) .osl{opacity:.2}
 .lb.ofocus .opart .osh{opacity:0}
 .lb.ofocus .glare{opacity:.15}
-.grid .card.org{grid-column:span 2}
 @media (prefers-reduced-motion:reduce){.osl,.osh,.org-base{transition:none}}
+/* the 2025/2026 poster: the whole committee on one stage. Everyone is cut out and stands at their row's depth, so the rows part
+   as the card turns. Pointing at someone (a tap on a phone) brings them forward under a spotlight, rising from below with their
+   lower half fading out, and a name tag with their post appears over their head */
+.card.pp .face img,.card.pp .tilt::before,.card.pp .tilt::after{aspect-ratio:2332.5/4050}
+.card.pp .plate{margin:-14px 18px 0}
+dialog.lb.pp{width:min(760px,100%)}
+.lb.pp .lb-stage{aspect-ratio:2332.5/4050;width:min(560px,calc(100vw - 28px),calc((100dvh - 128px) * .5759));perspective:1000px}
+.lb.pp .lb-cap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:700px){.lb.pp .lb-in{padding-top:64px}.lb.pp .lb-stage{width:min(calc(100vw - 28px),calc((100dvh - 152px) * .5759))}}
+.ppb>img{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;display:block;pointer-events:none}
+/* each picture is a layer of its own, only as big as itself, so a phone keeps them all in memory; a lifted layer is shrunk about the
+   card's centre by exactly as much as the perspective enlarges it, so at rest the poster prints as one */
+.ppl{backface-visibility:hidden;transform:translateZ(calc((var(--d) * var(--gd,0) + var(--o) * .04) * 1px)) scale(calc(1 - (var(--d) * var(--gd,0) + var(--o) * .04) / 1000))}
+.ppl,.pp-hc img,.pp-sw{position:absolute;display:block;max-width:none;pointer-events:none;-webkit-user-drag:none;-webkit-user-select:none;user-select:none}
+.lb.pp .glare{transform:translateZ(calc(60px * var(--gd,0) + 3px)) scale(calc(1 - (60 * var(--gd,0) + 3) / 1000))}
+.lb.pfocus .glare{opacity:.12}
+@property --sx{syntax:'<percentage>';inherits:false;initial-value:50%}
+@property --sy{syntax:'<percentage>';inherits:false;initial-value:40%}
+.pp-dim{position:absolute;inset:0;border-radius:12px;pointer-events:none;opacity:0;backface-visibility:hidden;transform:translateZ(66px) scale(.934);
+  background:radial-gradient(ellipse 27% 15% at var(--sx) var(--sy),rgba(12,3,5,.04),rgba(12,3,5,.58) 62%,rgba(10,2,4,.84) 100%);
+  transition:opacity .4s ease,--sx .55s cubic-bezier(.2,.8,.2,1),--sy .55s cubic-bezier(.2,.8,.2,1)}
+.lb.pfocus .pp-dim{opacity:1}
+.pp-hl{position:absolute;overflow:hidden;pointer-events:none;backface-visibility:hidden;transform:translateZ(72px) scale(.928)}
+.pp-hi{position:absolute;inset:0;opacity:0;transform-origin:var(--ox) var(--oy);filter:drop-shadow(0 0 8px rgba(255,214,150,.45))}
+.pp-hl.in .pp-hi{opacity:1;transform:scale(1.03);animation:ppin .45s cubic-bezier(.2,.8,.2,1)}
+.pp-hl.out .pp-hi{opacity:0;transform:translateY(1%) scale(1.015);animation:ppout .28s ease}
+@keyframes ppin{from{opacity:0;transform:translateY(3%) scale(1)}}
+@keyframes ppout{from{opacity:1;transform:scale(1.03)}}
+/* only the part of the person that shows on the poster comes forward, fading out towards the chest: nothing that was hidden
+   behind the row in front appears, and nobody in front is covered */
+.pp-hc{position:absolute;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.pp-hc img,.pp-hc .pp-sw{inset:0;width:100%;height:100%}
+.pp-hc img{filter:brightness(1.08)}
+/* a band of warm light runs up through the person once as they come forward */
+.pp-sw{-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  background:linear-gradient(0deg,transparent 43%,rgba(255,236,196,.5) 50%,transparent 57%) 0 0/100% 300% no-repeat;background-position:0 100%}
+.pp-hl.in .pp-sw{animation:ppsw 1.05s .1s cubic-bezier(.3,.6,.3,1) backwards}
+@keyframes ppsw{from{background-position:0 0}}
+.pp-tg{position:absolute;left:0;top:0;max-width:84%;width:max-content;pointer-events:none;backface-visibility:hidden;transform:translateZ(96px) scale(.904);
+  opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+.lb.pfocus .pp-tg{opacity:1;visibility:visible;transition:opacity .2s}
+.pp-tgi{position:relative;display:flex;align-items:center;gap:calc(var(--u,4px) * 2.2);transform-origin:var(--ax,50%) 100%;
+  padding:calc(var(--u,4px) * 1.8) calc(var(--u,4px) * 1.8) calc(var(--u,4px) * 1.8) calc(var(--u,4px) * 3.2);border-radius:calc(var(--u,4px) * 2.6);color:var(--ivory);cursor:default;
+  background:linear-gradient(180deg,rgba(58,13,22,.95),rgba(24,6,10,.95));box-shadow:0 16px 34px rgba(0,0,0,.6),inset 0 0 0 1px rgba(232,205,133,.62),0 0 24px rgba(232,199,126,.2)}
+.pp-tg.go .pp-tgi{animation:pptag .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes pptag{from{opacity:0;transform:translateY(8px) scale(.94)}}
+/* the little pointer under the tag stays on the person even when the tag is pushed in from the card's edge */
+.pp-tgi::after{content:"";position:absolute;left:var(--ax,50%);bottom:calc(var(--u,4px) * -1.15);width:calc(var(--u,4px) * 2.3);height:calc(var(--u,4px) * 2.3);margin-left:calc(var(--u,4px) * -1.15);
+  background:#1c070c;box-shadow:inset -1px -1px 0 rgba(232,205,133,.62);transform:rotate(45deg)}
+.pp-tx{display:grid;gap:calc(var(--u,4px) * .55);min-width:0}
+.pp-nm{font:700 max(15px,calc(var(--u,4px) * 4.5))/1.08 var(--serif);text-wrap:balance}
+.pp-nm .ch{animation:ppch .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * 22ms)}
+@keyframes ppch{from{opacity:0;transform:translateY(.45em);filter:blur(3px)}}
+.pp-st{justify-self:start;font:600 max(11.5px,calc(var(--u,4px) * 3))/1.25 var(--sans);letter-spacing:.02em;color:transparent;
+  background:linear-gradient(100deg,#d8b56a 0 40%,#fff4d6 50%,#d8b56a 60% 100%) 0 0/250% 100% no-repeat;-webkit-background-clip:text;background-clip:text;
+  animation:ppup .45s .18s backwards,ppsh 1.3s .4s cubic-bezier(.3,.6,.3,1) backwards}
+@keyframes ppup{from{opacity:0;transform:translateY(5px)}}
+@keyframes ppsh{from{background-position:100% 0}}
+.pp-nk{font:italic 500 max(11.5px,calc(var(--u,4px) * 2.9))/1.2 var(--serif);color:var(--muted);animation:ppup .45s .3s backwards}
+/* pointing only shows who it is; a click or tap keeps them picked out, and then the tag takes the pointer and offers their own poster */
+.lb.ppin .pp-tg{pointer-events:auto}
+.pp-go{display:none;flex:none;width:max(34px,calc(var(--u,4px) * 8.2));height:max(34px,calc(var(--u,4px) * 8.2))}
+.lb.ppin .pp-go{display:inline-grid;animation:ppup .35s cubic-bezier(.2,.8,.2,1) backwards}
+.pp-go svg{width:44%;height:44%}
+.pp-hit{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;transform:translateZ(calc(40px * var(--gd,0) + 1.2px)) scale(calc(1 - (40 * var(--gd,0) + 1.2) / 1000))}
+.lb-stage.on-p{cursor:pointer}
+@media (prefers-reduced-motion:reduce){.pp-dim{transition:none}}
 </style>
 <dialog class="lb" id="lb" aria-labelledby="lbName">
   <div class="lb-in">
@@ -446,6 +520,7 @@ dialog.lb.org{width:min(980px,100%)}
     </figure>
     <div class="lb-nav"><button class="pbtn" type="button" id="lbPrev" aria-label="Poster sebelum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="lbN"></span><button class="pbtn" type="button" id="lbNext" aria-label="Poster seterusnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     <p class="lb-hint" id="lbHint">Seret kad untuk memusing dan membalikkannya.</p>
+    <p class="lb-hint" id="lbSay" aria-live="polite"></p>
   </div>
 </dialog>
 
@@ -454,6 +529,7 @@ dialog.lb.org{width:min(980px,100%)}
 const S = {
   /* degree: members not born in 2006 (the birth years on their posters), who are degree students; their cards say so */
   '2526': { title: 'Sesi 2025/2026', sub: '19 ahli jawatankuasa', degree: ['06', '08', '15', '18'], people: [
+    ['00','Poster Pentadbiran','Ahli PERUBAHAN 2025/2026','Poster Pentadbiran',''],
     /* the advisors serve both sessions: an id with a session in it points at that session's poster */
     ['2425-34','Cik Shafikah','Penasihat','Penasihat',''],
     ['2425-35','Sir Fairiz Miza','Penasihat','Penasihat',''],
@@ -564,9 +640,10 @@ function render(key) {
       : `<i class="cf sq" style="background-image:url(${ps[0].img})"></i>`;
     return `<a class="cast" href="#${cur}-${slug(g.dept)}" draggable="false"><span class="cfs" aria-hidden="true" style="--c:${(n - 1) / 2}">${faces}</span><span class="cn">${esc(g.dept)}</span></a>`;
   }).join('') + (cur === '2526' ? `<a class="cast" href="#imbas-kembali" draggable="false"><span class="cfs" aria-hidden="true" style="--c:1"><i class="cf pic" style="background-image:url(img/kenangan/sukan-06.webp)"></i><i class="cf pic" style="--k:1;background-image:url(img/kenangan/kepimpinan-02.webp)"></i><i class="cf pic" style="--k:2;background-image:url(img/kenangan/publisiti-01.webp)"></i></span><span class="cn">Imbas kembali</span></a>` : '');
-  $('#groups').innerHTML = groups.map(g => `<section class="grp" id="${cur}-${slug(g.dept)}" aria-label="${esc(g.dept)}">
-      <h3 class="split">${esc(g.dept)}<small>${g.dept === 'Poster Pentadbiran' ? 'semua ahli dalam satu poster' : g.items.length + ' orang'}</small></h3>
-      <div class="grid">${g.items.map((i, k) => card(list[i], i, k)).join('')}</div></section>`).join('') + (cur === '2526' ? flashHTML() : '');
+  const solo = g => g.dept === 'Poster Pentadbiran', tall = g => g.items.some(i => tplOf(list[i].img) === 'pp');
+  $('#groups').innerHTML = groups.map(g => `<section class="grp${solo(g) ? ' solo' : ''}" id="${cur}-${slug(g.dept)}" aria-label="${esc(g.dept)}">
+      <h3 class="split">${esc(g.dept)}<small>${solo(g) ? 'semua ahli dalam satu poster' : g.items.length + ' orang'}</small></h3>
+      <div class="grid${solo(g) ? ' solo' : ''}${tall(g) ? ' tall' : ''}">${g.items.map((i, k) => card(list[i], i, k)).join('')}</div></section>`).join('') + (cur === '2526' ? flashHTML() : '');
   $$('#groups .grp h3').forEach(el => { const n = el.querySelector('small').outerHTML; const t = el.firstChild.textContent; el.setAttribute('aria-label', t); el.innerHTML = split(t) + n; seen.observe(el); });
   visible.clear();
   $$('#groups .card').forEach(c => { seen.observe(c); watch.observe(c); if (fine) tiltOn(c); });
@@ -579,9 +656,9 @@ function card(p, i, k) {
   const rank = cur === '2425' && (p.role === 'Exco' || p.role === 'Sekretariat');
   const label = p.col ? `${p.name}, ${COL}${p.was ? ', Sesi 2024, 2025: ' + p.was : ''}. Di belakang kad: poster Sekretariat 2024/2025. Buka poster`
     : `${p.name}${p.deg ? ' (Degree)' : ''}, ${p.role}${rank ? ' ' + p.dept : ''}${p.nick ? ', dikenali sebagai ' + p.nick : ''}. Buka poster`;
-  const vip = p.dept === 'Penasihat';
-  return `<button class="card${vip ? ' vip' : ''}${p.col ? ' col' : ''}${tplOf(p.img) === 'org' ? ' org' : ''}" type="button" data-i="${i}" style="--d:${Math.min(k, 7) * 70}ms" aria-label="${esc(label)}">
-    <span class="tilt">${p.col ? `<span class="old" aria-hidden="true"><img src="${p.old}" alt="" width="400" height="500" loading="lazy" decoding="async"></span>` : ''}<span class="face"><img src="${p.img}" alt="" width="400" height="500" loading="lazy" decoding="async"><span class="sheen"></span>${vip ? VFRAME : ''}</span>
+  const vip = p.dept === 'Penasihat', tpl = tplOf(p.img);
+  return `<button class="card${vip ? ' vip' : ''}${p.col ? ' col' : ''}${tpl === 'org' || tpl === 'pp' ? ' ' + tpl : ''}" type="button" data-i="${i}" style="--d:${Math.min(k, 7) * 70}ms" aria-label="${esc(label)}">
+    <span class="tilt">${p.col ? `<span class="old" aria-hidden="true"><img src="${p.old}" alt="" width="400" height="500" loading="lazy" decoding="async"></span>` : ''}<span class="face"><img src="${p.img}" alt="" ${tpl === 'pp' ? 'width="800" height="1389"' : 'width="400" height="500"'} loading="lazy" decoding="async"><span class="sheen"></span>${vip ? VFRAME : ''}</span>
     <span class="plate" aria-hidden="true">${vip ? '<img class="crest-s" src="logo-pub.webp" alt="" width="38" height="39">' : ''}<span class="nm">${split(p.name)}${p.deg ? ' <span class="dg">(Degree)</span>' : ''}</span>${p.col ? `<span class="rl">${COL}</span>${p.was ? `<span class="nk">Sesi 2024, 2025: ${esc(p.was)}</span>` : ''}` : `<span class="rl">${esc(p.role)}${rank ? ` <em>${esc(p.dept)}</em>` : ''}</span>${p.nick ? `<span class="nk">dikenali sebagai ${esc(p.nick)}</span>` : ''}`}</span></span>
   </button>`;
 }
@@ -698,7 +775,10 @@ addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimat
 addEventListener('resize', () => requestAnimationFrame(onScroll));
 
 /* hero title: letters rise in turn on load, then drift apart at different speeds as the page scrolls */
-{ const t = $('#title'), txt = t.textContent; t.innerHTML = [...txt].map((c, i) => `<span class="ch" aria-hidden="true" style="--i:${i};--f:${(Math.sin(i * 1.9) * 70 + 90).toFixed(0)};--r:${(Math.cos(i * 1.3) * 40).toFixed(0)}">${esc(c)}</span>`).join(''); }
+{ const t = $('#title'), txt = t.textContent; t.innerHTML = [...txt].map((c, i) => `<span class="ch" aria-hidden="true" style="--i:${i};--f:${(Math.sin(i * 1.9) * 70 + 90).toFixed(0)};--r:${(Math.cos(i * 1.3) * 40).toFixed(0)}">${esc(c)}</span>`).join('');
+  /* whatever the font and the screen, the word is made just small enough to fit on its line */
+  const fit = () => { t.style.fontSize = ''; const need = t.scrollWidth, room = t.clientWidth; if (need > room) t.style.fontSize = (parseFloat(getComputedStyle(t).fontSize) * room / need * .98).toFixed(2) + 'px'; };
+  fit(); if (document.fonts) document.fonts.ready.then(fit); addEventListener('resize', fit); }
 
 /* full poster viewer: a collector's card you can turn, flip, pull near and push away; the poster's lettering writes itself in gold */
 const lb = $('#lb'), stage = $('#lbStage'), card3 = $('#lbCard'), lyrBox = $('#lbLyrs');
@@ -713,7 +793,7 @@ const BADGE = {
    the words fade in one at a time as the pen finishes them */
 const WORDS = {'2425-01':'24,94,319,161 83,207,377,275','2425-02':'24,94,319,161 83,207,377,275','2425-03':'24,94,319,161 22,150,379,218 83,207,377,275','2425-04':'24,94,319,161 22,150,379,218 83,207,377,275','2425-05':'77,28,374,93 77,144,374,210 77,261,374,326','2425-06':'77,28,374,93 26,86,323,152 77,144,374,210 77,261,374,326','2425-07':'25,24,286,73 299,30,364,59 25,67,373,114 25,109,313,163 25,291,286,339 299,297,364,326 25,334,373,381','2425-08':'25,24,286,73 299,30,364,59 25,67,373,114 25,109,313,163 25,291,286,339 299,297,364,326 25,334,373,381','2425-09':'25,24,286,73 299,30,364,59 25,67,373,114 25,109,313,163 25,291,286,339 299,297,364,326 25,334,373,381 25,376,67,430 36,359,281,404 78,365,313,430','2425-10':'27,26,373,74 27,67,91,96 113,67,195,96 218,67,374,96 27,164,373,212 27,205,91,234 113,205,195,234 218,205,374,234 27,303,373,351 27,345,91,373 113,345,195,373 218,345,374,373','2425-11':'27,26,373,74 27,67,91,96 113,67,195,96 218,67,374,96 27,164,373,212 27,205,91,234 113,205,195,234 218,205,374,234 27,303,373,351 27,345,91,373 113,345,195,373 218,345,374,373','2425-12':'27,26,373,74 27,67,91,96 113,67,195,96 218,67,374,96 27,164,373,212 27,205,91,234 113,205,195,234 218,205,374,234 27,303,373,351','2425-13':'31,28,369,93 31,86,369,152 31,144,369,210 31,261,369,327','2425-14':'31,28,369,93 31,86,369,152 31,144,369,210 31,261,369,327','2425-15':'296,30,376,65 65,60,374,100 25,170,267,205 296,170,376,205 28,200,374,240 25,310,267,345 296,310,376,345','2425-16':'296,30,376,65 65,60,374,100 25,170,267,205 296,170,376,205 28,200,374,240 25,310,267,345 296,310,376,345','2425-17':'296,30,376,65 65,60,374,100 25,170,267,205 296,170,376,205 28,200,374,240 25,310,267,345 296,310,376,345','2425-18':'296,30,376,65 65,60,374,100 25,170,267,205 296,170,376,205 28,200,374,240 25,310,267,345 296,310,376,345','2425-19':'152,28,370,94 27,86,311,152 94,199,244,264 89,254,370,320 27,312,311,378','2425-20':'77,34,279,99 295,56,369,89 22,90,371,133 23,232,279,298 295,255,369,288 22,288,371,332','2425-21':'77,34,279,99 295,56,369,89 22,90,371,133 23,232,279,298 295,255,369,288 22,288,371,332','2425-22':'77,34,279,99 295,56,369,89 22,90,371,133 23,232,279,298 295,255,369,288 22,288,371,332','2425-23':'77,34,279,99 295,56,369,89 22,90,371,133 23,232,279,298 295,255,369,288 22,288,371,332','2425-24':'82,28,378,94 20,85,322,151 20,198,322,264 82,253,378,319 20,311,322,376','2425-25':'82,28,378,94 20,85,322,151 20,198,322,264 82,253,378,319 20,311,322,376','2425-26':'82,28,378,94 20,85,322,151 20,198,322,264 82,253,378,319 20,311,322,376','2425-27':'82,28,378,94 20,85,322,151 20,198,322,264 82,253,378,319 20,311,322,376','2425-28':'161,28,380,94 23,86,310,151 100,200,245,265 81,253,380,319 23,311,310,377','2425-29':'161,28,380,94 23,86,310,151 100,200,245,265 81,253,380,319 23,311,310,377','2425-30':'161,28,380,94 23,86,310,151 100,200,245,265 81,253,380,319 23,311,310,377','2425-31':'161,28,380,94 23,86,310,151 100,200,245,265 81,253,380,319 23,311,310,377','2425-32':'161,28,380,94 23,86,310,151 100,200,245,265 81,253,380,319 23,311,310,377','2425-34':'27,94,371,146 27,188,371,241','2425-35':'27,94,225,146 27,188,371,241','2526-01':'5,11,395,153 7,94,393,236','2526-02':'6,7,394,155 5,92,395,230','2526-03':'4,51,394,190 9,33,124,95 129,33,391,95','2526-05':'7,11,393,149 2,87,398,250','2526-06':'2,13,398,145 5,95,395,199','2526-07':'5,26,247,113 6,61,394,201 263,26,395,113','2526-08':'5,108,395,246','2526-09':'3,25,195,121 204,25,397,121 9,83,391,189','2526-10':'57,14,344,146 17,96,385,205','2526-11':'101,17,301,148 16,98,386,208','2526-12':'1,119,399,248','2526-13':'27,14,375,146 14,95,387,223','2526-14':'9,15,393,168','2526-15':'6,61,394,189 9,29,226,104 238,29,391,104','2526-16':'1,17,400,148 99,98,303,208','2526-17':'9,121,391,241','2526-18':'41,16,359,140 12,80,386,230','2526-19':'6,26,389,124 7,92,180,165 201,92,393,165'};
 const wordsOf = src => { const m = /(\d{4}-\d\d)\.webp/.exec(src), w = m && WORDS[m[1]]; return w ? w.split(' ').map(b => b.split(',').map(Number)) : null; };
-const tplOf = src => { const m = /(\d{4})-(\d\d)\.webp/.exec(src); return !m ? null : m[1] === '2425' && m[2] === '33' ? 'org' : m[1]; };
+const tplOf = src => { const m = /(\d{4})-(\d\d)\.webp/.exec(src); return !m ? null : m[1] === '2425' && m[2] === '33' ? 'org' : m[1] === '2526' && m[2] === '00' ? 'pp' : m[1]; };
 const face = ry => Math.round(ry / 180) * 180, front = ry => Math.round(ry / 360) * 360;
 
 function paint() {
@@ -722,12 +802,12 @@ function paint() {
   const hint = Math.min(1, Math.hypot(V.rx, side) / 28);
   s.setProperty('--hint', hint.toFixed(3));
   /* the layers part only as the card turns: lying flat and facing you, they print exactly on top of each other, as sharp as the poster */
-  s.setProperty('--g', (Math.min(1, hint * 3) * .5).toFixed(3) + 'px');
+  s.setProperty('--g', (Math.min(1, hint * 3) * .5).toFixed(3) + 'px'); s.setProperty('--gd', Math.min(1, hint * 3).toFixed(3));
   s.setProperty('--hx', (50 + side * 1.6).toFixed(1) + '%'); s.setProperty('--hy', (50 - V.rx * 1.6).toFixed(1) + '%');
   s.setProperty('--gx', (50 - side * 1.5).toFixed(1) + '%'); s.setProperty('--gy', (35 + V.rx * 1.5).toFixed(1) + '%');
   /* the back's title writes itself each time the card is turned over */
   const back = Math.abs(n) > 90;
-  if (back !== V.back) { V.back = back; lb.classList.toggle('flipped', back); if (!back) V.ink = true; else if (orgOn) orgUnfocus(); }
+  if (back !== V.back) { V.back = back; lb.classList.toggle('flipped', back); if (!back) V.ink = true; else { if (orgOn) orgUnfocus(); if (ppOn) ppDrop(); } }
 }
 function tick() {
   V.raf = 0;
@@ -900,6 +980,7 @@ async function layersFor(src) {
   if (cache.has(src)) return cache.get(src);
   const tpl = tplOf(src); if (!tpl) return null;
   if (tpl === 'org') { preloadOrg(); return null; }
+  if (tpl === 'pp') { preloadPP(); return null; }
   const [pi, mi] = await Promise.all([loadImg(src), loadImg(src.replace('img/', 'm/'))]);
   const W = 400, H = 500, N = W * H;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -1176,6 +1257,8 @@ function tossOut(src, dir) {
   const g = document.createElement('div'); g.className = 'ghost'; g.setAttribute('aria-hidden', 'true');
   const n = ((V.ry % 360) + 540) % 360 - 180, ry = Math.abs(n) > 90 ? 0 : n;
   g.innerHTML = `<img src="${src}" alt="" draggable="false">`;
+  /* it keeps the size of the card it was, even when the next card has another shape */
+  const sr = stage.getBoundingClientRect(); Object.assign(g.style, { inset: 'auto', left: '50%', top: '50%', width: sr.width + 'px', height: sr.height + 'px', margin: `${-sr.height / 2}px 0 0 ${-sr.width / 2}px` });
   stage.appendChild(g);
   const from = `translateZ(${V.z.toFixed(1)}px) rotateX(${V.rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
   const anim = g.animate([
@@ -1314,6 +1397,140 @@ function orgUnfocus() {
 }
 function orgStep(d) { const i = ORG_READ.indexOf(orgOn); orgFocus(ORG_READ[(i + d + ORG_READ.length) % ORG_READ.length]); }
 function orgOff() { orgOn = null; ORG.parts.forEach(p => { p.sl = null; p.el = null; }); lb.classList.remove('ofocus'); }
+/* ---------- the 2025/2026 Poster Pentadbiran: the whole committee on one stage ----------
+   Cut from the Canva SVG into the backdrop, its big lettering, the smoke and light, each person, the two row shadows, and the
+   title and stage floor in front. L: [picture, where it sits on the 1080 x 1875 poster, depth in px when the card is turned],
+   in painting order. F: each person's face (x, y), head width and the top of their head. */
+const PP = {L:[["base",[0,0,1080,1875],0],["text",[0,58,1080,785],10],["atmos",[0,0,1080,1875],14],["02",[405,188,1036,1101],20],["01",[75,143,655,1875],20],["03",[577,388,1080,1120],26],["band1",[0,696,1080,1136],28],["04",[25,407,538,1050],30],["11",[0,736,290,1586],34],["band2",[0,961,1080,1524],36],["08",[751,676,1080,1374],40],["05",[365,615,807,1553],40],["15",[142,694,536,1288],40],["06",[0,924,304,1577],46],["10",[545,732,978,1599],40],["07",[113,896,542,1578],46],["18",[823,895,1080,1513],46],["19",[608,890,969,1484],46],["09",[278,899,811,1758],46],["13",[97,1166,530,1629],52],["14",[0,1221,328,1789],52],["16",[686,1201,942,1694],52],["17",[767,1240,1080,1875],52],["12",[350,1200,780,1810],52],["front",[0,19,1080,1875],58]],
+  F:{"02":[732,383,190,208],"01":[410,356,184,174],"03":[841,577,182,409],"04":[262,570,161,428],"11":[112,848,161,739],"08":[953,781,141,689],"05":[550,756,150,617],"15":[336,831,146,708],"06":[110,1040,124,938],"10":[760,826,145,735],"07":[345,1025,151,913],"18":[982,1035,155,897],"19":[751,1015,160,906],"09":[538,1038,142,915],"13":[341,1295,156,1169],"14":[125,1354,132,1231],"16":[752,1341,151,1204],"17":[994,1354,147,1243],"12":[565,1321,144,1214]}};
+/* reading order, row by row from the top, for the arrow keys */
+const PP_READ = ['01', '02', '04', '03', '11', '15', '05', '10', '08', '06', '07', '09', '19', '18', '14', '13', '12', '16', '17'];
+const PP_LABEL = 'Poster Pentadbiran PERUBAHAN 2025/2026';
+const PP_GO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+const ppMid = r => `${((540 - r[0]) / (r[2] - r[0]) * 100).toFixed(3)}% ${((937.5 - r[1]) / (r[3] - r[1]) * 100).toFixed(3)}%`;
+const ppAt = (el, r) => Object.assign(el.style, { left: r[0] / 10.8 + '%', top: r[1] / 18.75 + '%', width: (r[2] - r[0]) / 10.8 + '%', height: (r[3] - r[1]) / 18.75 + '%' });
+const PPX = { who: {}, hl: [], dim: null, tw: null, tag: null, hit: null, buf: 0 };
+let ppOn = null, ppPin = false, ppT = 0;
+function preloadPP() { PP.L.forEach(([n]) => { const i = new Image(); i.src = `img/pp/${n}.webp`; }); }
+function ppMember(id) {
+  const q = S['2526'].people.find(x => x[0] === id); if (!q) return null;
+  return { name: q[1], status: q[2] === q[3] ? q[2] : `${q[2]}, ${q[3]}`, nick: q[4], deg: (S['2526'].degree || []).includes(id) };
+}
+async function buildPP(my) {
+  const els = [], loads = []; PPX.who = {};
+  PP.L.forEach(([n, r, d], o) => {
+    const im = new Image(), w = o ? null : document.createElement('div'); im.alt = ''; im.draggable = false; im.src = `img/pp/${n}.webp`;
+    if (!o) { w.className = 'lyr base ppb'; w.style.setProperty('--k', 0); const h = document.createElement('span'); h.className = 'holo'; w.append(im, h); els.push(w); }
+    else {
+      im.className = 'ppl'; ppAt(im, r); im.style.setProperty('--d', d); im.style.setProperty('--o', o); im.style.transformOrigin = ppMid(r);
+      /* a picture that reaches a corner of the card is rounded like the card */
+      if ((r[0] < 31 || r[2] > 1049) && (r[1] < 31 || r[3] > 1844)) im.style.borderRadius = '12px';
+      els.push(im);
+    }
+    loads.push(imgReady(im));
+    /* the highlighted copy shows the head and shoulders and is gone by the chest, so nothing that was hidden behind the row in front shows */
+    const f = PP.F[n]; if (f) PPX.who[n] = { id: n, r, o, img: im, f };
+  });
+  const dim = document.createElement('div'); dim.className = 'pp-dim'; PPX.dim = dim;
+  PPX.hl = [0, 1].map(() => { const h = document.createElement('div'); h.className = 'pp-hl'; h.innerHTML = '<div class="pp-hi"><div class="pp-hc"><img alt="" draggable="false"><span class="pp-sw"></span></div></div>'; return h; });
+  /* each person's highlight mask: where they show on the poster, softened, fading out towards the chest */
+  Object.keys(PPX.who).forEach(n => { const m = new Image(); m.src = `img/pp/m/${n}.webp`; loads.push(imgReady(m).catch(() => {})); });
+  const tag = document.createElement('div'); tag.className = 'pp-tg'; PPX.tag = tag;
+  tag.addEventListener('click', e => { if (e.target.closest('.pp-go') && ppOn) ppOpen(ppOn); });
+  const hit = document.createElement('div'); hit.className = 'pp-hit'; PPX.hit = hit;
+  els.push(dim, ...PPX.hl, hit, tag);
+  await Promise.all(loads);
+  if (my !== job) return null;
+  /* each person's outline at a sixth of the size, to tell who is under the pointer */
+  Object.values(PPX.who).forEach(p => {
+    const w = Math.max(1, Math.round((p.r[2] - p.r[0]) / 6)), h = Math.max(1, Math.round((p.r[3] - p.r[1]) / 6));
+    try {
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(p.img, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data, a = new Uint8Array(w * h);
+      for (let i = 0; i < w * h; i++) a[i] = d[i * 4 + 3];
+      p.a = a; p.aw = w; p.ah = h;
+    } catch (e) { p.a = null; }
+  });
+  return els;
+}
+/* how solid a person is at a point of the poster */
+function ppAlpha(p, x, y) {
+  const r = p.r; if (x < r[0] || y < r[1] || x >= r[2] || y >= r[3]) return 0;
+  if (!p.a) return 255;
+  return p.a[Math.min(p.ah - 1, (y - r[1]) * p.ah / (r[3] - r[1]) | 0) * p.aw + Math.min(p.aw - 1, (x - r[0]) * p.aw / (r[2] - r[0]) | 0)];
+}
+/* who is at a point: the front-most person there, as on the poster */
+function ppWho(x, y) {
+  let best = null, bo = -1;
+  Object.values(PPX.who).forEach(p => { if (p.o > bo && ppAlpha(p, x, y) > 128) { best = p.id; bo = p.o; } });
+  return best;
+}
+/* the pointer on the poster, read off the plane that lies over it (the browser maps it through the card's turn) */
+const ppXY = e => { const h = PPX.hit; return h && e.target === h && h.clientWidth ? [e.offsetX / h.clientWidth * 1080, e.offsetY / h.clientHeight * 1875] : null; };
+function ppShow(id) {
+  clearTimeout(ppT);
+  if (id === ppOn || !PPX.hit) return;
+  const prev = PPX.hl[PPX.buf];
+  if (prev && prev.classList.contains('in')) { prev.classList.remove('in'); prev.classList.add('out'); }
+  ppOn = id; lb.classList.toggle('pfocus', !!id);
+  if (!id) { stage.setAttribute('aria-label', PP_LABEL); stage.classList.remove('on-p'); return; }
+  const p = PPX.who[id], m = ppMember(id) || { name: '', status: '' }, X = p.f[0] / 10.8 + '%', Y = p.f[1] / 18.75 + '%';
+  PPX.dim.style.setProperty('--sx', X); PPX.dim.style.setProperty('--sy', Y);
+  /* they come forward in the other buffer, so the last person can fade back while this one rises */
+  const hl = PPX.hl[PPX.buf ^= 1], hi = hl.firstChild, hc = hi.firstChild, im = hc.firstChild, sw = hc.lastChild, r = p.r;
+  const bx = [Math.max(0, r[0] - 36), Math.max(0, r[1] - 36), Math.min(1080, r[2] + 36), Math.min(1875, r[3] + 36)], bw = bx[2] - bx[0], bh = bx[3] - bx[1];
+  ppAt(hl, bx); hl.style.transformOrigin = ppMid(bx); hl.style.borderRadius = (bx[0] < 31 || bx[2] > 1049) && (bx[1] < 31 || bx[3] > 1844) ? '12px' : '';
+  Object.assign(hc.style, { left: (r[0] - bx[0]) / bw * 100 + '%', top: (r[1] - bx[1]) / bh * 100 + '%', width: (r[2] - r[0]) / bw * 100 + '%', height: (r[3] - r[1]) / bh * 100 + '%' });
+  im.src = p.img.src;
+  hc.style.webkitMaskImage = hc.style.maskImage = `url("img/pp/m/${id}.webp")`;
+  sw.style.webkitMaskImage = sw.style.maskImage = `url("${p.img.src}")`;
+  hi.style.setProperty('--ox', ((p.f[0] - bx[0]) / bw * 100).toFixed(2) + '%'); hi.style.setProperty('--oy', ((p.f[1] - bx[1]) / bh * 100).toFixed(2) + '%');
+  hl.classList.remove('in', 'out'); void hl.offsetWidth; hl.classList.add('in');
+  ppTag(p, m);
+  stage.setAttribute('aria-label', `${PP_LABEL}: ${m.name}, ${m.status}`);
+}
+/* the name tag sits just over their head, kept inside the card; its little pointer stays on them */
+function ppTag(p, m) {
+  const t = PPX.tag;
+  const had = t.contains(document.activeElement);
+  t.innerHTML = `<div class="pp-tgi"><span class="pp-tx"><b class="pp-nm">${split(m.name)}${m.deg ? ' <span class="dg">(Degree)</span>' : ''}</b><span class="pp-st">${esc(m.status)}</span>${m.nick && m.nick !== m.name ? `<i class="pp-nk">dikenali sebagai ${esc(m.nick)}</i>` : ''}</span><button class="pp-go pbtn" type="button" aria-label="Buka poster ${esc(m.name)}">${PP_GO}</button></div>`;
+  ppPlace(p);
+  t.classList.remove('go'); void t.offsetWidth; t.classList.add('go');
+  if (had) t.querySelector('.pp-go').focus({ preventScroll: true });
+}
+function ppPlace(p) {
+  const t = PPX.tag, W = lyrBox.clientWidth, H = lyrBox.clientHeight, tw = t.offsetWidth, th = t.offsetHeight;
+  const fx = p.f[0] / 1080 * W, bottom = Math.max(th + H * .012, p.f[3] / 1875 * H - H * .01), mid = Math.max(W * .03 + tw / 2, Math.min(W * .97 - tw / 2, fx));
+  const x = mid - tw / 2, y = bottom - th;
+  t.style.left = x.toFixed(1) + 'px'; t.style.top = y.toFixed(1) + 'px'; t.style.transformOrigin = `${(W / 2 - x).toFixed(1)}px ${(H / 2 - y).toFixed(1)}px`;
+  t.style.setProperty('--ax', (fx - x).toFixed(1) + 'px');
+}
+function ppPinTo(id) { ppPin = true; lb.classList.add('ppin'); if (id !== ppOn) ppShow(id); else if (id) ppPlace(PPX.who[id]); ppSay(); }
+function ppDrop() { ppPin = false; lb.classList.remove('ppin'); ppShow(null); $('#lbSay').textContent = ''; }
+function ppStep(d) {
+  const n = PP_READ.length, i = ppOn ? PP_READ.indexOf(ppOn) : -1;
+  ppPinTo(PP_READ[i < 0 ? (d < 0 ? n - 1 : 0) : (i + d + n) % n]);
+}
+const ppSay = () => { const m = ppOn && ppMember(ppOn); $('#lbSay').textContent = m ? `${m.name}, ${m.status}` : ''; };
+/* their own poster card is dealt in */
+function ppOpen(id) { const i = list.findIndex(q => !q.col && q.img === `img/2526-${id}.webp`); if (i < 0) return; stage.focus({ preventScroll: true }); show(i, i > at ? 1 : -1); }
+function ppHover(e) {
+  if (ppPin || !lb.classList.contains('ready') || V.back) return;
+  const xy = ppXY(e), id = xy ? ppWho(xy[0], xy[1]) : null;
+  stage.classList.toggle('on-p', !!id);
+  if (id) ppShow(id);
+  /* crossing a gap between two people does not drop the highlight */
+  else if (ppOn) { clearTimeout(ppT); ppT = setTimeout(() => { if (!ppPin) ppShow(null); }, 160); }
+}
+function ppLean(my) {
+  if (still) return;
+  /* once the card has landed it leans so the rows show their depth, then faces you again (unless the pointer has taken over) */
+  V.hx = 13; V.hy = 8; kick();
+  setTimeout(() => { if (my === job && V.hx === 13 && V.hy === 8) { V.hx = V.hy = 0; kick(); } }, 1700);
+}
+function ppOff() { clearTimeout(ppT); ppOn = null; ppPin = false; PPX.hit = null; lb.classList.remove('pfocus', 'ppin'); stage.classList.remove('on-p'); $('#lbSay').textContent = ''; }
+const ppUnit = () => stage.style.setProperty('--u', (stage.clientWidth / 100).toFixed(2) + 'px');
+addEventListener('resize', () => { if (lb.open) ppUnit(); });
 async function prepare(src) {
   const my = ++job;
   if (tplOf(src) === 'org') {
@@ -1326,6 +1543,17 @@ async function prepare(src) {
     orgPose(); lb.classList.add('ready');
     /* the compartments rise once the card has landed, the Majlis Tertinggi first */
     setTimeout(() => { if (my === job) orgRise(my); }, Math.max(0, landAt - performance.now()) + 120);
+    return;
+  }
+  if (tplOf(src) === 'pp') {
+    let els = null;
+    try { els = await buildPP(my); } catch (e) { els = null; }
+    if (my !== job) return;
+    lyrBox.innerHTML = '';
+    if (!els) return;
+    els.forEach(el => lyrBox.appendChild(el));
+    ppUnit(); lb.classList.add('ready');
+    setTimeout(() => { if (my === job) ppLean(my); }, Math.max(0, landAt - performance.now()) + 120);
     return;
   }
   let res = null;
@@ -1351,8 +1579,10 @@ function show(i, dir = 0) {
   lb.classList.toggle('has-old', !!p.old);
   if (p.old) $('#lbOld').src = p.old; else $('#lbOld').removeAttribute('src');
   $('#lbHint').textContent = p.old ? 'Balikkan kad untuk melihat poster 2024/2025.' : 'Seret kad untuk memusing dan membalikkannya.';
-  orgOff(); lb.classList.toggle('org', tplOf(p.img) === 'org');
+  orgOff(); ppOff(); lb.classList.toggle('org', tplOf(p.img) === 'org'); lb.classList.toggle('pp', tplOf(p.img) === 'pp');
+  stage.setAttribute('role', tplOf(p.img) === 'pp' ? 'group' : 'img'); ppUnit();
   if (tplOf(p.img) === 'org') { orgHint(); stage.setAttribute('aria-label', 'Poster Pentadbiran PERUBAHAN 2024/2025'); }
+  if (tplOf(p.img) === 'pp') { stage.setAttribute('aria-label', PP_LABEL); $('#lbHint').textContent = 'Halakan tetikus atau ketik pada seseorang untuk melihat nama dan jawatannya. Enter memilih orang pertama, anak panah beralih ke orang lain.'; }
   $('#lbName').textContent = p.name + (p.deg ? ' (Degree)' : ''); $('#lbRole').textContent = p.role === p.dept || p.dept === 'Poster Pentadbiran' ? p.role : `${p.role}, ${p.dept}`;
   $('#lbNick').textContent = p.nick ? 'dikenali sebagai ' + p.nick : ''; counter.textContent = `${at + 1} / ${list.length}`;
   if (p.col) { $('#lbRole').textContent = COL; $('#lbNick').textContent = p.was ? 'Sesi 2024, 2025: ' + p.was : ''; }
@@ -1367,7 +1597,7 @@ function show(i, dir = 0) {
 }
 function closeLb() {
   if (!lb.open) return;
-  stopFx(); capOut(); orgUnfocus();
+  stopFx(); capOut(); orgUnfocus(); if (ppOn) ppDrop();
   if (still) { lb.close(); return; }
   deal.getAnimations().forEach(x => x.cancel());
   const a = deal.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(36px) rotateX(16deg) scale(.92)', opacity: 0 }], { duration: 260, easing: EASE_IN, fill: 'forwards' });
@@ -1382,12 +1612,14 @@ $('#lbPrev').addEventListener('click', () => show(at - 1, -1));
 $('#lbNext').addEventListener('click', () => show(at + 1, 1));
 $('#lbX').addEventListener('click', closeLb);
 lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
-lb.addEventListener('cancel', e => { e.preventDefault(); if (orgOn) orgUnfocus(); else closeLb(); });
+lb.addEventListener('cancel', e => { e.preventDefault(); if (orgOn) orgUnfocus(); else if (ppOn) ppDrop(); else closeLb(); });
 lb.addEventListener('close', () => { stopFx(); capOut(); });
 lb.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { e.preventDefault(); if (orgOn) orgUnfocus(); else closeLb(); return; }
+  if (e.key === 'Escape') { e.preventDefault(); if (orgOn) orgUnfocus(); else if (ppOn) { ppDrop(); stage.focus(); } else closeLb(); return; }
   /* with a compartment brought forward, the arrows walk through the chart instead of the posters */
   if (orgOn && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); orgStep(e.key === 'ArrowLeft' ? -1 : 1); return; }
+  /* with someone picked out on the 2025/2026 poster, the arrows go from person to person */
+  if (ppPin && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); ppStep(e.key === 'ArrowLeft' ? -1 : 1); return; }
   if (e.key === 'ArrowLeft') show(at - 1, -1);
   if (e.key === 'ArrowRight') show(at + 1, 1);
 });
@@ -1395,8 +1627,10 @@ lb.addEventListener('keydown', e => {
 {
   const pts = new Map(); let last = null, pinch = 0, tap = null;
   stage.addEventListener('pointerdown', e => {
+    /* the name tag on the 2025/2026 poster is not part of the card: its button is pressed, not dragged */
+    if (e.target.closest && e.target.closest('.pp-tg')) return;
     stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    tap = pts.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
+    tap = pts.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now(), pp: lb.classList.contains('pp') ? ppXY(e) : null } : null;
     if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); }
     V.drag = true; V.glideId = (V.glideId || 0) + 1; V.gliding = false; V.vx = V.vy = 0; last = { x: e.clientX, y: e.clientY, t: performance.now() }; stage.classList.add('grab'); kick();
   });
@@ -1406,6 +1640,7 @@ lb.addEventListener('keydown', e => {
         const r = stage.getBoundingClientRect();
         V.hx = ((e.clientX - r.left) / r.width - .5) * 16; V.hy = (.5 - (e.clientY - r.top) / r.height) * 12; kick();
       }
+      if (e.pointerType === 'mouse' && lb.classList.contains('pp')) ppHover(e);
       return;
     }
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1420,7 +1655,7 @@ lb.addEventListener('keydown', e => {
     V.vx = dx * .5 * (16 / dt); V.vy = dy * .45 * (16 / dt);
     last = { x: e.clientX, y: e.clientY, t: now };
   });
-  stage.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !pts.size) { V.hx = V.hy = 0; kick(); } });
+  stage.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !pts.size) { V.hx = V.hy = 0; kick(); if (ppOn && !ppPin) ppShow(null); } });
   const up = e => {
     pts.delete(e.pointerId);
     if (pts.size === 1) { const [p] = pts.values(); last = { x: p.x, y: p.y, t: performance.now() }; pinch = 0; return; }
@@ -1433,6 +1668,12 @@ lb.addEventListener('keydown', e => {
       if (orgOn) orgUnfocus();
       else { const hit = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.dataset && el.dataset.c); if (hit) orgFocus(hit.dataset.c); }
     }
+    /* a tap (or click) on someone in the 2025/2026 poster keeps them picked out; a tap on them again, or anywhere else, lets go */
+    if (tap && performance.now() - tap.t < 450 && lb.classList.contains('pp') && lb.classList.contains('ready') && !V.back) {
+      V.vx = V.vy = 0;
+      const id = tap.pp ? ppWho(tap.pp[0], tap.pp[1]) : null;
+      if (id && !(ppPin && id === ppOn)) ppPinTo(id); else ppDrop();
+    }
     tap = null;
     kick();
   };
@@ -1440,10 +1681,12 @@ lb.addEventListener('keydown', e => {
   stage.addEventListener('wheel', e => { e.preventDefault(); V.z = Math.max(-320, Math.min(160, V.z - e.deltaY * .35)); paint(); }, { passive: false });
   stage.addEventListener('dblclick', () => glide({ rx: 0, ry: front(V.ry), z: 0 }));
   stage.addEventListener('keydown', e => {
+    if (e.target !== stage) return;
     if (e.key === '+' || e.key === '=') { V.z = Math.min(160, V.z + 30); paint(); }
     if (e.key === '-') { V.z = Math.max(-320, V.z - 30); paint(); }
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); V.rx += e.key === 'ArrowUp' ? -6 : 6; kick(); }
     if (e.key === 'Enter' && lb.classList.contains('org')) { e.preventDefault(); if (orgOn) orgUnfocus(); else orgFocus('mt'); return; }
+    if (e.key === 'Enter' && lb.classList.contains('pp')) { e.preventDefault(); if (lb.classList.contains('ready')) { if (ppPin) ppDrop(); else ppStep(1); } return; }
     if (e.key === 'f' || e.key === 'Enter') { e.preventDefault(); glide({ rx: 0, ry: face(V.ry) + 180, z: V.z }, 700); }
   });
 }
