@@ -30,7 +30,7 @@ button{font:inherit;color:inherit}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="vglow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="gi-gold" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="22"><stop offset="0" stop-color="#fff1c7"/><stop offset=".5" stop-color="#d8b56a"/><stop offset=".62" stop-color="#a98339"/><stop offset="1" stop-color="#f1d88f"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gi-gold" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="22"><stop offset="0" stop-color="#fff1c7"/><stop offset=".5" stop-color="#d8b56a"/><stop offset=".62" stop-color="#a98339"/><stop offset="1" stop-color="#f1d88f"/></linearGradient></defs></svg>
 
 <style>
 .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);background:rgba(23,6,9,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -250,75 +250,54 @@ button{font:inherit;color:inherit}
 .rl em{font-style:normal;font-weight:500;color:var(--muted)}
 .card.vip .face{box-shadow:0 22px 44px rgba(0,0,0,.55),0 0 0 1.5px #e8cd85,0 0 30px rgba(232,199,126,.32)}
 .card.vip .plate{box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 0 0 1px rgba(232,205,133,.75),0 0 18px rgba(232,199,126,.18);padding-left:52px}
-/* the advisors hold the place of honour: a centred pair of larger cards floating before a slow wheel of gilt light, with
-   fine streaks of gold rising fast behind them; their names are set in gilt. It all only moves while the section is on screen */
+/* the advisors hold the place of honour: a centred pair of larger cards with their names set in gilt. When they come on
+   screen the batik of the wall catches gold behind them: the pattern blooms, a brighter light crosses it once, and it fades
+   back into the velvet. It is made of still drawings of the pattern (one gold, five bright strips) that only turn, grow and
+   fade, so it stays smooth on a phone, and when it has gone nothing is left running but the cards' slow float */
 .grp.vipg h3{text-align:center}
 .grid.vipduo{position:relative;z-index:0;grid-template-columns:repeat(2,minmax(0,300px));justify-content:center;gap:clamp(30px,3.6vw,50px) clamp(40px,7vw,120px);padding-block:clamp(16px,2.6vw,36px) clamp(4px,1vw,14px)}
-@media (max-width:600px){.grid.vipduo{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 18px}}
-.grid.vipduo::after{content:"";position:absolute;z-index:-1;left:50%;top:45%;--w:min(820px,150vw);width:var(--w);aspect-ratio:1;margin:calc(var(--w) / -2) 0 0 calc(var(--w) / -2);border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(238,192,110,.22),rgba(238,192,110,.07) 46%,rgba(238,192,110,0) 72%)}
-.vipg.on .grid.vipduo::after{animation:vaura 6.5s ease-in-out infinite}
-@keyframes vwheel{to{transform:rotate(360deg)}}
-@keyframes vaura{50%{opacity:.5;transform:scale(1.07)}}
-/* the backdrop fades out above and below, so the light stays in the advisors' own part of the page; in it two wheels of rays
-   turn against each other, so the light seems to shimmer where they cross */
-.vfx{position:absolute;z-index:-1;inset:-74px -6% -46px;pointer-events:none;
-  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 96px,#000 calc(100% - 84px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 96px,#000 calc(100% - 84px),transparent)}
-.vfx::before,.vfx::after{content:"";position:absolute;left:50%;top:calc(45% + 12px);width:var(--w);aspect-ratio:1;margin:calc(var(--w) / -2) 0 0 calc(var(--w) / -2);border-radius:50%}
-.vfx::after{--w:min(820px,150vw);background:repeating-conic-gradient(from 0deg,rgba(242,208,138,.3) 0 4.5deg,rgba(242,208,138,0) 4.5deg 15deg);
-  -webkit-mask-image:radial-gradient(closest-side,transparent 9%,#000 30%,rgba(0,0,0,.4) 58%,transparent 92%);mask-image:radial-gradient(closest-side,transparent 9%,#000 30%,rgba(0,0,0,.4) 58%,transparent 92%)}
-.vfx::before{--w:min(700px,132vw);background:repeating-conic-gradient(from 3deg,rgba(255,232,176,.17) 0 2deg,rgba(255,232,176,0) 2deg 9deg);
-  -webkit-mask-image:radial-gradient(closest-side,transparent 16%,#000 34%,rgba(0,0,0,.35) 60%,transparent 90%);mask-image:radial-gradient(closest-side,transparent 16%,#000 34%,rgba(0,0,0,.35) 60%,transparent 90%)}
-.vipg.on .vfx::after{animation:vwheel 110s linear infinite}
-.vipg.on .vfx::before{animation:vwheel 150s linear infinite reverse}
-.vfx i{position:absolute;left:var(--x);bottom:var(--b);width:2px;height:var(--h);border-radius:2px;opacity:0;background:linear-gradient(to top,rgba(255,226,160,0),rgba(255,232,176,.85) 70%,#fffdf2);box-shadow:0 0 7px rgba(255,214,140,.5)}
-.vipg.on .vfx i{animation:vrise var(--t) var(--d) cubic-bezier(.3,.1,.3,1) infinite}
-@keyframes vrise{0%{opacity:0;transform:translate3d(0,0,0) scaleY(.4)}14%{opacity:var(--o)}68%{opacity:var(--o)}100%{opacity:0;transform:translate3d(0,var(--y),0) scaleY(1)}}
+@media (max-width:600px){.grid.vipduo{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 18px;padding-block:30px 22px}}
+.grid.vipduo::after{content:"";position:absolute;z-index:-1;left:50%;top:45%;--w:min(760px,140vw);width:var(--w);aspect-ratio:1;margin:calc(var(--w) / -2) 0 0 calc(var(--w) / -2);border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(238,192,110,.13),rgba(238,192,110,.04) 46%,rgba(238,192,110,0) 72%)}
+.vfx{position:absolute;z-index:-1;left:50%;top:46%;--w:min(780px,122vw);width:var(--w);aspect-ratio:1;margin:calc(var(--w) / -2) 0 0 calc(var(--w) / -2);pointer-events:none}
+.vbx{position:absolute;inset:0;display:block}
+.vbx canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.vipg.on .vfx .vbx,.lb.vip .vbv .vbx{animation:vbx 6.4s cubic-bezier(.2,.6,.3,1) both}
+.vipg.on .vfx .vba,.lb.vip .vbv .vba{animation:vba 6.4s linear both}
+.vipg.on .vfx .vbs,.lb.vip .vbv .vbs{animation:vbs 1.1s calc(1.1s + var(--k) * .3s) ease-in-out both}
+@keyframes vbx{from{transform:scale(.88) rotate(-4deg)}to{transform:scale(1.06) rotate(2deg)}}
+@keyframes vba{0%{opacity:0}15%{opacity:1}68%{opacity:1}100%{opacity:0}}
+@keyframes vbs{0%,100%{opacity:0}45%{opacity:1}}
 .vipg.on .card.vip.in{animation:vfloat 6.4s ease-in-out infinite}
 .vipg.on .card.vip.in:nth-of-type(2){animation-delay:-3.2s}
 @keyframes vfloat{50%{translate:0 -8px}}
 .card.vip .nm{font-size:clamp(17px,1.75vw,23px)}
 .card.vip .nm .ch,.lb.vip .lb-cap b{background:linear-gradient(180deg,#fff3cf,#e6c67c 48%,#a67f38 58%,#f3dc98);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-@media (max-width:600px){.card.vip .nm{font-size:15px}.vfx{inset:-62px -2% -40px}}
-/* advisors in the viewer: the same wheel of gilt light turns behind the opened card */
-.vrays{position:absolute;left:50%;top:50%;width:240%;aspect-ratio:1;margin:-120% 0 0 -120%;border-radius:50%;pointer-events:none;opacity:0;transition:opacity 1.4s ease;
-  background:repeating-conic-gradient(from 0deg,rgba(240,205,134,.2) 0 4.5deg,rgba(240,205,134,0) 4.5deg 15deg);
-  -webkit-mask-image:radial-gradient(closest-side,transparent 20%,#000 36%,rgba(0,0,0,.4) 62%,transparent 94%);mask-image:radial-gradient(closest-side,transparent 20%,#000 36%,rgba(0,0,0,.4) 62%,transparent 94%)}
-.lb.vip .vrays{opacity:1;animation:vwheel 90s linear infinite}
+@media (max-width:600px){.card.vip .nm{font-size:15px}.vfx{--w:136vw}}
+/* advisors in the viewer: the same gold batik blooms once behind the opened card, then fades */
+.vbv{position:absolute;left:50%;top:47%;width:214%;aspect-ratio:1;margin:-107% 0 0 -107%;pointer-events:none}
 .crest-s{position:absolute;left:10px;top:50%;width:34px;height:auto;transform:translateY(-50%);filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
 /* advisors: the gilt frame is alive. The line draws itself round the poster, the corner flourishes unfurl, and two points of
-   light keep travelling along the gold; each flourish catches the light as one passes it */
+   light keep travelling along the gold while the card is on screen */
 .vfr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .vfr .vl{fill:none;stroke:#e5a943;stroke-width:1.2;stroke-dasharray:1000;stroke-dashoffset:1000}
-.vfr .vk{opacity:0;filter:url(#vglow)}
-.vfr .vk path{fill:none;stroke-linecap:round}
-.vfr .vk .hd{stroke:#fffdf6;stroke-width:2.8;stroke-dasharray:4 996}
-.vfr .vk .t1{stroke:#fff0c4;stroke-width:2.4;stroke-dasharray:26 974;opacity:.85}
-.vfr .vk .t2{stroke:#f8dc96;stroke-width:2;stroke-dasharray:64 936;opacity:.48}
-.vfr .vk .t3{stroke:#ecb85a;stroke-width:1.7;stroke-dasharray:130 870;opacity:.24}
 .vfr .vtl,.vfr .vbr{opacity:0;transform-box:fill-box}
 .vfr .vtl{transform-origin:0 0}.vfr .vbr{transform-origin:100% 100%}
 .card.in .vfr .vl,.lb.ready .vfr .vl{animation:vdraw 2.2s .15s cubic-bezier(.65,0,.25,1) forwards}
-.card.in .vfr .vtl,.lb.ready .vfr .vtl{animation:vbloom 1.2s .05s cubic-bezier(.2,1.15,.3,1) forwards,vbreath 7s 1.3s ease-in-out infinite,vglint 2.8s 2.4s ease-out infinite}
-.card.in .vfr .vbr,.lb.ready .vfr .vbr{animation:vbloom 1.2s 1.15s cubic-bezier(.2,1.15,.3,1) forwards,vbreath 7s 2.4s ease-in-out infinite,vglint 2.8s 3.8s ease-out infinite}
-.card.in .vfr .vk,.lb.ready .vfr .vk{animation:vin .5s 2.4s forwards}
-.card.in .vfr .vk .hd,.lb.ready .vfr .vk .hd{animation:vr4 2.8s 2.4s linear infinite}
-.card.in .vfr .vk .t1,.lb.ready .vfr .vk .t1{animation:vr26 2.8s 2.4s linear infinite}
-.card.in .vfr .vk .t2,.lb.ready .vfr .vk .t2{animation:vr64 2.8s 2.4s linear infinite}
-.card.in .vfr .vk .t3,.lb.ready .vfr .vk .t3{animation:vr130 2.8s 2.4s linear infinite}
-.card.in .vfr .vk.v2,.lb.ready .vfr .vk.v2{animation-delay:3.8s}
-.card.in .vfr .vk.v2 path,.lb.ready .vfr .vk.v2 path{animation-delay:3.8s}
+.card.in .vfr .vtl,.lb.ready .vfr .vtl{animation:vbloom 1.2s .05s cubic-bezier(.2,1.15,.3,1) forwards}
+.card.in .vfr .vbr,.lb.ready .vfr .vbr{animation:vbloom 1.2s 1.15s cubic-bezier(.2,1.15,.3,1) forwards}
 @keyframes vdraw{to{stroke-dashoffset:0}}
 @keyframes vbloom{from{opacity:0;transform:scale(.5) rotate(-10deg)}to{opacity:1;transform:none}}
-@keyframes vbreath{0%,100%{transform:none}50%{transform:scale(1.03) rotate(1deg)}}
-@keyframes vglint{0%,100%{filter:brightness(1)}8%{filter:brightness(1.6) drop-shadow(0 0 2px rgba(255,226,160,.85))}30%{filter:brightness(1)}}
-/* each layer's dash ends at the same moving point: the head leads and the longer, fainter dashes trail behind it */
-@keyframes vr4{from{stroke-dashoffset:4}to{stroke-dashoffset:-996}}
-@keyframes vr26{from{stroke-dashoffset:26}to{stroke-dashoffset:-974}}
-@keyframes vr64{from{stroke-dashoffset:64}to{stroke-dashoffset:-936}}
-@keyframes vr130{from{stroke-dashoffset:130}to{stroke-dashoffset:-870}}
+/* the lights: --fw and --fh are the frame's width and height (kept up to date by the script), so every piece moves by
+   lengths; its leading end sits on the line and it turns about that end at each corner */
+.vkd{position:absolute;left:4.7925%;top:4.276%;width:90.415%;height:91.444%;pointer-events:none}
+.vkd i{position:absolute;left:0;top:0;width:calc(var(--fw,0px) * var(--l));height:calc(var(--fw,0px) * var(--w));margin:calc(var(--fw,0px) * var(--w) / -2) 0 0 calc(var(--fw,0px) * var(--l) * -1);transform-origin:100% 50%;border-radius:99px;opacity:0;
+  background:linear-gradient(90deg,rgba(236,184,90,0),rgba(248,220,150,var(--a)))}
+.vkd .hd{background:linear-gradient(90deg,rgba(255,240,196,.55),#fffdf6);box-shadow:0 0 calc(var(--fw,0px) * .022) rgba(255,236,176,.95)}
+.card.in.vis .vkd i,.lb.ready .vkd i{animation:vgo 2.8s calc(2.4s + var(--d)) linear infinite,vin .4s calc(2.4s + var(--d)) forwards}
+@keyframes vgo{0%{transform:translate3d(0,0,0) rotate(0deg)}22.08%{transform:translate3d(var(--fw),0,0) rotate(0deg)}22.09%{transform:translate3d(var(--fw),0,0) rotate(90deg)}50%{transform:translate3d(var(--fw),var(--fh),0) rotate(90deg)}50.01%{transform:translate3d(var(--fw),var(--fh),0) rotate(180deg)}72.08%{transform:translate3d(0,var(--fh),0) rotate(180deg)}72.09%{transform:translate3d(0,var(--fh),0) rotate(270deg)}99.99%{transform:translate3d(0,0,0) rotate(270deg)}100%{transform:translate3d(0,0,0) rotate(360deg)}}
 @keyframes vin{to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.vfr *{animation:none!important}.vfr .vl{stroke-dashoffset:0}.vfr .vtl,.vfr .vbr{opacity:1}.vfr .vk{display:none}}
+@media (prefers-reduced-motion:reduce){.vfr *{animation:none!important}.vfr .vl{stroke-dashoffset:0}.vfr .vtl,.vfr .vbr{opacity:1}.vkd{display:none}}
 .nk{display:block;margin-top:2px;font:italic 500 13px/1.3 var(--serif);color:var(--muted)}
 .plate .ch{opacity:0;transform:translateY(.5em);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0ms) + 260ms + var(--i) * 22ms)}
 .card.in .plate .ch{opacity:1;transform:none}
@@ -336,61 +315,111 @@ button{font:inherit;color:inherit}
 .pk img{-webkit-user-drag:none}
 .pack .pcard{position:absolute;inset:0;opacity:1;z-index:calc(10 - var(--p));transform-origin:50% 92%;
   transform:translate(calc(var(--s) * (4% + var(--p) * 3%)),calc(var(--p) * -1.6%)) rotate(calc(var(--s) * (3deg + var(--p) * 2deg))) scale(calc(1 - var(--p) * .045));
-  transition:transform .55s cubic-bezier(.2,.8,.2,1),translate .45s cubic-bezier(.2,.8,.2,1),rotate .45s cubic-bezier(.2,.8,.2,1),filter .4s}
-.pack .pcard:not(.top){filter:brightness(.72) saturate(.85)}
-.pack .pcard .tilt::before,.pack .pcard .tilt::after{display:none}
-.pack .pcard.drag{transition:filter .4s;cursor:grabbing}
+  transition:transform .55s cubic-bezier(.2,.8,.2,1),translate .45s cubic-bezier(.2,.8,.2,1),rotate .45s cubic-bezier(.2,.8,.2,1)}
+/* the cards behind are dimmed by a veil laid over them (a filter would have to be worked out again on every frame) */
+.pack .pcard .tilt::before{display:none}
+.pack .pcard .tilt::after{left:0;right:0;top:0;bottom:0;aspect-ratio:auto;transform:translateZ(.1px);background:rgba(14,3,6,.36);box-shadow:none;opacity:0;transition:opacity .4s;pointer-events:none}
+.pack .pcard:not(.top) .tilt::after{opacity:1}
+.pack .pcard.drag{transition:none;cursor:grabbing}
 .pack .pcard.fly{transition:translate .24s cubic-bezier(.55,0,.8,.25),rotate .24s cubic-bezier(.55,0,.8,.25)}
 @media (hover:hover){.pack:hover .pcard:not(.top){transform:translate(calc(var(--s) * (8% + var(--p) * 4.5%)),calc(var(--p) * -2.6%)) rotate(calc(var(--s) * (5deg + var(--p) * 3deg))) scale(calc(1 - var(--p) * .045))}}
-/* an ID card comes alive: its title (Sekretariat, Exco or MT) rises up the card in outline behind the member, row after
-   row, and fades as it nears the top edge; the card's own printed heading and rows are covered by the same paper or satin.
-   The photo and the name bar are laid back over the words from the same picture through a mask, and gold dust drifts up
-   the velvet. The words and dust only move while the card is on screen and on top of its deck */
-.idv{position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size}
-.idv{--zl:16.381%;--zt:4.172%;--zw:38.309%;--zh:85.809%}
-.idz{position:absolute;left:var(--zl);top:var(--zt);width:var(--zw);height:var(--zh);overflow:hidden;background:#f8eae6;border-top-left-radius:5.53% 1.97%}
-.t-exco .idz,.t-mt .idz{background:#f3e9e6 url(img/idb.webp) 0 0/100% 100%}
-.idw{position:absolute;inset:0;-webkit-mask-image:var(--fade);mask-image:var(--fade)}
+/* an ID card comes alive. Each card is redrawn once as a still picture: its printed heading is gone, the zone behind the
+   member is plain paper (or satin) again and the title (Sekretariat, Exco or MT) stands on it in outline rows. The page and
+   the viewer show that picture, so the printed heading can never flash through. For the card on top and on screen a small
+   live layer then covers the zone: the rows rise behind the member and fade as they near the top edge (a veil of the same
+   paper does the fading, so nothing that moves is masked), the card itself is laid back over them with the zone cut open
+   round the member, and gold dust drifts up the velvet. Only positions and opacity ever change, which is what keeps it smooth on a phone */
+.idv{position:absolute;inset:0;pointer-events:none;display:none;--zl:16.381%;--zt:4.172%;--zw:38.309%;--zh:85.809%}
+.idv.on{display:block}
+.pack .pcard:not(.top) .idv.on{display:none}
+.idg,.idz,.idh,.idp{position:absolute;left:var(--zl);top:var(--zt);width:var(--zw);height:var(--zh)}
+.idg{background:var(--paper)}
+.idg,.idh{border-top-left-radius:5.53% 1.97%}
+.idz{overflow:hidden}
 .idt{position:absolute;left:0;width:100%;top:var(--ty);height:var(--th);background:var(--tile) 0 0/100% var(--tp) repeat-y}
-.idf{position:absolute;inset:0;background:var(--b) 0 0/100% 100%;-webkit-mask:var(--m) 0 0/100% 100% no-repeat;mask:var(--m) 0 0/100% 100% no-repeat}
-.t-sek{--ty:-11.467%;--th:125.484%;--tp:11.1703%;--tm:-11.1703%;--dur:7.63s;--tile:url(img/idw-sek.webp);
+.idh{background:var(--veil) 0 0/100% 100% no-repeat}
+/* over them lies the whole card again, cut open over the zone except where the member stands: nothing of the picture
+   beneath shows through the live layer, so the two never have to match to the pixel */
+.idv .idp{display:block;left:0;top:0;width:100%;height:100%}
+/* each kind: where its rows start, how tall one row is, how long a row takes to rise by its own height, its paper, and how
+   the rows fade down the card (the still picture and the veil are both made from that fade) */
+.t-sek{--ty:-11.467%;--th:125.484%;--tp:11.1703%;--tm:-11.1703%;--dur:7.63s;--tile:url(img/idw-sek.webp);--paper:#f8eae6;--veil:var(--veil-sek);
   --fade:linear-gradient(rgba(0,0,0,0) 0.00%,rgba(0,0,0,1) 3.81%,rgba(0,0,0,1) 7.15%,rgba(0,0,0,0.8) 13.16%,rgba(0,0,0,0.5) 20.01%,rgba(0,0,0,0.5) 26.82%,rgba(0,0,0,0.4) 34.00%,rgba(0,0,0,0.4) 40.85%,rgba(0,0,0,0.3) 48.03%,rgba(0,0,0,0.3) 54.84%,rgba(0,0,0,0.2) 62.06%,rgba(0,0,0,0.2) 69.07%,rgba(0,0,0,0.1) 75.92%,rgba(0,0,0,0.1) 83.10%,rgba(0,0,0,0.06) 89.91%)}
-.t-exco{--ty:-6.885%;--th:116.390%;--tp:8.1663%;--tm:-8.1663%;--dur:5.17s;--tile:url(img/idw-exco.webp);
+.t-exco{--ty:-6.885%;--th:116.390%;--tp:8.1663%;--tm:-8.1663%;--dur:5.17s;--tile:url(img/idw-exco.webp);--paper:#f3e9e6 url(img/idb.webp) 0 0/100% 100%;--veil:var(--veil-exco);
   --fade:linear-gradient(rgba(0,0,0,0) 0.00%,rgba(0,0,0,1) 3.14%,rgba(0,0,0,1) 16.53%,rgba(0,0,0,0.5) 26.09%,rgba(0,0,0,0.4) 35.60%,rgba(0,0,0,0.3) 45.09%,rgba(0,0,0,0.2) 54.58%,rgba(0,0,0,0.1) 64.06%,rgba(0,0,0,0.1) 83.07%)}
-.t-mt{--ty:-11.222%;--th:126.286%;--tp:11.9281%;--tm:-11.9281%;--dur:8.20s;--tile:url(img/idw-mt.webp);
+.t-mt{--ty:-11.222%;--th:126.286%;--tp:11.9281%;--tm:-11.9281%;--dur:8.20s;--tile:var(--tile-mt);--paper:#f3e9e6 url(img/idb.webp) 0 0/100% 100%;--veil:var(--veil-mt);
   --fade:linear-gradient(rgba(0,0,0,0) 0.00%,rgba(0,0,0,1) 3.47%,rgba(0,0,0,1) 25.52%,rgba(0,0,0,0.5) 40.65%,rgba(0,0,0,0.4) 55.71%,rgba(0,0,0,0.3) 70.74%,rgba(0,0,0,0.2) 85.80%,rgba(0,0,0,0.11) 100.00%)}
-.card.vis .idt,.lyrs .idt{animation:idrise var(--dur) linear infinite}
-@keyframes idrise{to{transform:translateY(var(--tm))}}
-.idv i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;opacity:0;
-  background:radial-gradient(circle,#fff7de 0 22%,rgba(236,204,135,.7) 44%,rgba(236,204,135,0) 70%)}
-.card.vis .idv i,.lyrs .idv i{animation:dust var(--t) var(--d) ease-in-out infinite}
-@keyframes dust{0%{opacity:0;transform:translate3d(0,0,0)}22%{opacity:var(--o)}70%{opacity:var(--o)}100%{opacity:0;transform:translate3d(var(--dx),-22cqh,0)}}
-.pack .pcard:not(.top) .idt,.pack .pcard:not(.top) .idv i{animation:none}
+/* the live layer fades in over the still picture, so the hand-over from one to the other never shows */
+.card .idv.on,.lb.ready .lyrs .idv{animation:idin .32s ease both}
+@keyframes idin{from{opacity:0}}
+.card.vis .idv.on .idt,.lb.ready .lyrs .idt{animation:idrise var(--dur) linear infinite}
+/* --u is one hundredth of the card's height, set when the live layer is filled; --rh is one row's height in those units.
+   Moving by a length (and not by a percentage of the box) lets every browser hand the motion to its compositor */
+@keyframes idrise{to{transform:translate3d(0,calc(var(--u,0px) * var(--rh) * -1),0)}}
+.t-sek{--rh:12.0277}.t-exco{--rh:8.15597}.t-mt{--rh:12.9259}
+/* a mote of dust is a dot at the foot of a tall strip, so that it can rise by a share of the card's height */
+.idv>i{position:absolute;left:var(--x);top:calc(var(--y) - 15%);width:var(--s);height:15%;opacity:0}
+.idv>i::before{content:"";position:absolute;left:0;bottom:0;width:var(--s);height:var(--s);border-radius:50%;opacity:var(--o);background:radial-gradient(circle,#fff7de 0 22%,rgba(236,204,135,.7) 44%,rgba(236,204,135,0) 70%)}
+.card.vis .idv.on>i,.lb.ready .lyrs .idv>i{animation:dust var(--t) var(--d) ease-in-out infinite}
+@keyframes dust{0%{opacity:0;transform:translate3d(0,0,0)}22%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),calc(var(--u,0px) * -15),0)}}
+@media (max-width:600px){.card .idv>i:nth-of-type(n+7){display:none}}
 .lyr .idimg{position:absolute;inset:0;width:100%;height:100%;border-radius:12px}
-/* the plain picture still carries the printed heading, so in the viewer an ID card waits for its covered layer; and once
-   the card is turned over, its front is put away (some phones let it show through the back, mirrored) */
-.lb.idc .c3d>img{visibility:hidden}
-.lb.idc.flipped .lyrs,.lb.wide.flipped .lyrs{visibility:hidden}
-.ghost .idv{border-radius:12px}
-/* opening an ID card: a line of white light rises from the foot of the card up both sides and closes at the top with a
-   soft bloom, then rests as a glowing edge that breathes */
-.idl{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0}
-.idl path{fill:none;stroke:#fff;stroke-linecap:round;stroke-dasharray:1000 2000;stroke-dashoffset:0}
-.idl .l1{stroke-width:2}.idl .l2{stroke-width:5;stroke-opacity:.38}.idl .l3{stroke-width:11;stroke-opacity:.15}.idl .l4{stroke-width:22;stroke-opacity:.07}
-/* the light at the head of each line, with a tail that thins out behind it */
-.idl .idl-h path{stroke-dasharray:var(--hl) 2000;stroke-dashoffset:calc(var(--hl) - 1000px);opacity:0}
-.idl .h1{--hl:22px;stroke-width:3.2}.idl .h2{--hl:84px;stroke-width:8;stroke-opacity:.4}.idl .h3{--hl:200px;stroke-width:18;stroke-opacity:.15}
-.idl-b{fill:url(#idl-rg);opacity:0;transform-origin:300px 30px}
-.lit .idl{opacity:1}
-.lit .idl-t{opacity:.6;animation:idl-rest 2.7s ease-out backwards,idl-breath 6s 2.7s ease-in-out infinite}
-.lit .idl-t path{animation:idl-draw 1.4s cubic-bezier(.55,0,.2,1) backwards}
-.lit .idl-h path{animation:idl-head 1.4s cubic-bezier(.55,0,.2,1) backwards}
-.lit .idl-b{animation:idl-bloom 1s 1.18s ease-out backwards}
-@keyframes idl-draw{from{stroke-dashoffset:1000}}
-@keyframes idl-head{0%{stroke-dashoffset:var(--hl);opacity:1}86%{opacity:1}100%{stroke-dashoffset:calc(var(--hl) - 1000px);opacity:0}}
-@keyframes idl-rest{0%,54%{opacity:1}100%{opacity:.6}}
-@keyframes idl-breath{50%{opacity:.84}}
+/* in the viewer the still picture is the card that flies in; the live layer and the line of light join it once it has
+   landed. Turned over, the front is put away (some phones let it show through the back, mirrored) */
+.lb.idc:not(.snap) .c3d>img{visibility:hidden}
+.lb.idc.ready .c3d>img{visibility:visible}
+.lb.idc .lyr.base{box-shadow:none;--lift:.6px}
+.lb.idc.flipped .lyrs,.lb.wide.flipped .lyrs,.lb.idc.flipped .c3d>img{visibility:hidden}
+/* opening an ID card: a line of white light runs from the foot of the card out to both corners, up both sides and closes at
+   the top with a soft bloom, then rests as a glowing edge that breathes. The edge is one still drawing: six windows slide
+   off it to uncover it and a point of light rides the leading edge of each, so again only positions and opacity change */
+.idl{position:absolute;inset:0;pointer-events:none;visibility:hidden;--edge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 750' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23fff'%3E%3Crect x='97' y='30' width='406' height='690' rx='14' stroke-width='22' stroke-opacity='.07'/%3E%3Crect x='97' y='30' width='406' height='690' rx='14' stroke-width='11' stroke-opacity='.15'/%3E%3Crect x='97' y='30' width='406' height='690' rx='14' stroke-width='5' stroke-opacity='.38'/%3E%3Crect x='97' y='30' width='406' height='690' rx='14' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E")}
+.lit .idl{visibility:visible}
+.idl i,.idl span{position:absolute;display:block}
+.idl-r{inset:0;opacity:0}
+.idl-r>i{inset:0;background:var(--edge) 0 0/100% 100% no-repeat}
+.idl-ws{inset:0}
+.idl-w{overflow:hidden}
+.idl-w>i{inset:0;background:var(--edge) no-repeat}
+.idl .gb.l{left:13.5000%;top:93.3333%;width:36.5000%;height:4.8000%}.idl-w.gb.l>i{background-size:273.973% 2083.333%;background-position:21.2598% 98.0392%}.idl .gb.r{left:50.0000%;top:93.3333%;width:36.5000%;height:4.8000%}.idl-w.gb.r>i{background-size:273.973% 2083.333%;background-position:78.7402% 98.0392%}.idl .gs.l{left:13.5000%;top:6.6667%;width:5.3333%;height:86.6667%}.idl-w.gs.l>i{background-size:1875.000% 115.385%;background-position:14.2606% 50.0000%}.idl .gs.r{left:81.1667%;top:6.6667%;width:5.3333%;height:86.6667%}.idl-w.gs.r>i{background-size:1875.000% 115.385%;background-position:85.7394% 50.0000%}.idl .gt.l{left:13.5000%;top:1.8667%;width:36.5000%;height:4.8000%}.idl-w.gt.l>i{background-size:273.973% 2083.333%;background-position:21.2598% 1.9608%}.idl .gt.r{left:50.0000%;top:1.8667%;width:36.5000%;height:4.8000%}.idl-w.gt.r>i{background-size:273.973% 2083.333%;background-position:78.7402% 1.9608%}
+/* the point of light: a soft head with a tail that thins out behind it */
+.idl-c>i{left:var(--hx);top:var(--hy);width:var(--hw);height:var(--hh);transform:translate(-50%,-50%);opacity:0;border-radius:50%;background:radial-gradient(circle,#fff 0 16%,rgba(255,255,255,.6) 32%,rgba(255,255,255,0) 68%)}
+.idl-c>i::after{content:"";position:absolute;left:50%;top:50%;width:340%;height:20%;margin-top:-10%;border-radius:99px;transform-origin:0 50%;transform:rotate(var(--ta));background:linear-gradient(90deg,rgba(255,255,255,.85),rgba(255,255,255,0))}
+.idl-c.gb{--hw:13.7%;--hh:83.33%;--hy:55.56%}.idl-c.gb.l{--hx:0%;--ta:0deg}.idl-c.gb.r{--hx:100%;--ta:180deg}
+.idl-c.gs{--hw:93.75%;--hh:4.615%;--hx:50%;--hy:0%;--ta:90deg}
+.idl-c.gt{--hw:13.7%;--hh:83.33%;--hy:44.44%}.idl-c.gt.l{--hx:100%;--ta:180deg}.idl-c.gt.r{--hx:0%;--ta:0deg}
+.idl-b{left:41.333%;top:-2.933%;width:17.333%;height:13.867%;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.55) 25%,rgba(255,255,255,0) 70%)}
+.lit .gb.l,.lit .idl-w.gb.r>i{animation:idl-xp .402s cubic-bezier(.45,0,.8,.6) both}
+.lit .gb.r,.lit .idl-w.gb.l>i{animation:idl-xm .402s cubic-bezier(.45,0,.8,.6) both}
+.lit .gs{animation:idl-yp .596s linear .402s both}
+.lit .idl-w.gs>i{animation:idl-ym .596s linear .402s both}
+.lit .gt.l,.lit .idl-w.gt.r>i{animation:idl-xm .402s cubic-bezier(.2,.4,.55,1) .998s both}
+.lit .gt.r,.lit .idl-w.gt.l>i{animation:idl-xp .402s cubic-bezier(.2,.4,.55,1) .998s both}
+.lit .idl-c.gb>i{animation:idl-hd .402s linear both}
+.lit .idl-c.gs>i{animation:idl-hd .596s linear .402s both}
+.lit .idl-c.gt>i{animation:idl-hd .402s linear .998s both}
+.lit .idl-ws{animation:idl-out .5s 1.3s ease both,idl-gone 0s 1.85s both}
+.lit .idl-r{animation:idl-rest 1.6s 1.3s ease-out both}
+.lit .idl-r>i{animation:idl-breath 6s 2.9s ease-in-out infinite}
+.lit .idl-b{animation:idl-bloom 1s 1.2s ease-out both}
+@keyframes idl-xp{from{transform:translate3d(100%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes idl-xm{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes idl-yp{from{transform:translate3d(0,100%,0)}to{transform:translate3d(0,0,0)}}
+@keyframes idl-ym{from{transform:translate3d(0,-100%,0)}to{transform:translate3d(0,0,0)}}
+@keyframes idl-hd{0%{opacity:0}14%{opacity:1}86%{opacity:1}100%{opacity:0}}
+@keyframes idl-out{to{opacity:0}}
+@keyframes idl-gone{to{visibility:hidden}}
+@keyframes idl-rest{0%{opacity:0}30%{opacity:1}55%{opacity:1}100%{opacity:.84}}
+@keyframes idl-breath{50%{opacity:.7}}
 @keyframes idl-bloom{0%{opacity:0;transform:scale(.25)}28%{opacity:.95}100%{opacity:0;transform:scale(1.3)}}
+/* on a phone or tablet: nothing is blurred live (the bar and the viewer's backdrop are simply darker), the advisors' cap
+   casts one shadow instead of two, and there is less dust */
+.coarse .bar{background:rgba(23,6,9,.95);backdrop-filter:none;-webkit-backdrop-filter:none}
+.coarse dialog.lb::backdrop{background:radial-gradient(70% 60% at 50% 38%,rgba(64,11,20,.95),rgba(8,1,3,.97));backdrop-filter:none;-webkit-backdrop-filter:none}
+.coarse .cap svg{filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.coarse .card.wide .wd i:nth-child(n+11),.coarse .lb.wide .wd.lo i:nth-child(n+9),.coarse .lb.wide .wd.hi i:nth-child(n+15){display:none}
+/* while a card is open in the viewer, everything on the page behind it holds still */
+.viewing .hero *,.viewing .hero *::before,.viewing .hero *::after,.viewing #pentas *,.viewing #pentas *::before,.viewing #pentas *::after{animation-play-state:paused!important}
 /* the first deck of a collection shows once that its top card can be swiped */
 .pack.fresh.in .pcard[data-k="0"].top{animation:peek 1.25s 1.1s cubic-bezier(.3,.7,.3,1)}
 @keyframes peek{0%,100%{translate:0 0;rotate:0deg}32%{translate:-17% 0;rotate:-6deg}64%{translate:3% 0;rotate:1deg}}
@@ -449,7 +478,7 @@ dialog.lb::backdrop{background:radial-gradient(70% 60% at 50% 38%,rgba(70,12,22,
 .lyrs{position:absolute;inset:0;transform-style:preserve-3d;visibility:hidden}
 .lb.ready .lyrs{visibility:visible}
 .lyr{position:absolute;inset:0;border-radius:12px;transform-style:preserve-3d;backface-visibility:hidden;transform:translateZ(calc(var(--k) * var(--g) + var(--lift,0px)));transition:opacity .3s}
-.lyr *{backface-visibility:hidden}
+.lb:not(.idc):not(.wide) .lyr *{backface-visibility:hidden}
 .lyr>canvas,.lyr .pw>canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:12px}
 /* letters are cut out one by one: their canvases keep square corners, only the whole card is rounded */
 .lyr>canvas.gl{inset:auto;border-radius:0}
@@ -481,24 +510,27 @@ dialog.lb::backdrop{background:radial-gradient(70% 60% at 50% 38%,rgba(70,12,22,
 .lb.prof .vfw{display:block}
 .glare{position:absolute;inset:0;border-radius:12px;pointer-events:none;opacity:.55;transform:translateZ(calc(2 * var(--g) + 2px));backface-visibility:hidden;transition:opacity .3s;
   background:radial-gradient(110% 80% at var(--gx,30%) var(--gy,20%),rgba(255,248,230,.32),rgba(255,248,230,0) 50%),linear-gradient(135deg,rgba(255,255,255,.07),transparent 40%)}
-/* the photo keeps still so it stays as sharp as the poster; a soft gold aura breathes behind it */
+/* the photo keeps still so it stays as sharp as the poster; a soft gold aura breathes behind it (it is drawn already
+   blurred and faded, so breathing only changes its opacity) */
 .pw{position:absolute;inset:0;transform-style:preserve-3d}
-.aura{position:absolute;inset:0;width:100%;height:100%;filter:blur(10px);opacity:.16;transform:translateZ(-.2px);animation:aura 6s ease-in-out infinite;-webkit-mask-image:linear-gradient(#000 35%,transparent 72%);mask-image:linear-gradient(#000 35%,transparent 72%)}
+.aura{position:absolute;inset:0;width:100%;height:100%;opacity:.16;transform:translateZ(-.2px);animation:aura 6s ease-in-out infinite}
 @keyframes aura{0%,100%{opacity:.08}50%{opacity:.18}}
-/* the type layer is split into its letters, which rise in a wave when the card opens out and catch the light now and then */
-.gl{position:absolute;transform:translateZ(0);animation:sweep 7s var(--d,0s) ease-in-out infinite}
-@keyframes sweep{0%,10%,100%{filter:none}5%{filter:brightness(1.55) drop-shadow(0 0 3px rgba(255,226,160,.7))}}
-.ink{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0;transition:opacity 1.1s ease}
-.writing .ink{opacity:1;transition:none}
-.ink path{fill:none;stroke:#f6dd9a;stroke-width:1.15;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:var(--len) var(--len);stroke-dashoffset:var(--len)}
-.writing .ink path{animation:ink var(--t,.9s) var(--d,0s) cubic-bezier(.5,0,.25,1) forwards}
+/* the type layer is split into its letters, which are written in when the card opens */
+.gl{position:absolute;transform:translateZ(0)}
+/* now and then a light crosses the lettering: five bright strips of it, side by side with soft edges, lit one after another */
+.lyr>canvas.gsb{opacity:0;pointer-events:none}
+.lb.ready .lyr.type:not(.writing):not(.hush) .gsb{animation:gsb 7s calc(1.4s + var(--k) * .26s) linear infinite}
+@keyframes gsb{0%,13%,100%{opacity:0}6%{opacity:.9}}
+/* the gold pen: a canvas the script draws on while the letters are being written. What shows is each letter's own edge,
+   taken from the letter itself and uncovered as the pen passes along it, so the gold line always has the letter's shape */
+.lyr>canvas.ink{pointer-events:none;opacity:0;transition:opacity 1.1s ease}
+.lyr.writing>canvas.ink{opacity:1;transition:none}
 /* the lettering starts fully clear; each word fades in as one once the pen has traced its last letter */
 .hush .gl,.hush .rest{opacity:0}
 .writing .gl,.writing .rest{opacity:0;animation:reveal .6s var(--rd,0s) ease forwards}
-.writing.inked .ink{opacity:0;transition:opacity 1.1s ease}
-@keyframes ink{to{stroke-dashoffset:0}}
+.lyr.writing.inked>canvas.ink{opacity:0;transition:opacity 1.1s ease}
 @keyframes reveal{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.cap .capi{opacity:1}.cap .ln{stroke-dashoffset:0}.cap .fl{opacity:1}.aura,.gl,.ink path,.bt text{animation:none!important}.ink{display:none}.lb .gl,.lb .rest{opacity:1!important}.bt text{stroke-dashoffset:0;fill-opacity:1}}
+@media (prefers-reduced-motion:reduce){.cap .capi{opacity:1}.cap .ln{stroke-dashoffset:0}.cap .fl{opacity:1}.aura,.gl,.bt text{animation:none!important}.ink,.gsb{display:none}.lb .gl,.lb .rest{opacity:1!important}.bt text{stroke-dashoffset:0;fill-opacity:1}}
 .lb-cap{position:relative;text-align:center}
 .lb-cap b{display:block;font:700 26px/1.1 var(--serif)}
 .lb-cap span{display:block;margin-top:4px;color:var(--gold);font-weight:600;font-size:14px}
@@ -563,13 +595,13 @@ dialog.lb.org{width:min(980px,100%)}
 .lb.wide .wd.lo{transform:translateZ(1px)}
 .lb.wide .wd.hi{transform:translateZ(calc(5.6 * var(--wl) * 1px))}
 .wd i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2);border-radius:50%;opacity:0;
-  background:radial-gradient(circle,#fff 0 16%,rgba(255,255,255,.6) 30%,rgba(255,255,255,0) 68%)}
-.wd .ws::before,.wd .ws::after{content:"";position:absolute;left:50%;top:50%;width:300%;height:1.4px;margin:-.7px 0 0 -150%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0))}
+  background:radial-gradient(circle,rgba(255,255,255,var(--o)) 0 16%,rgba(255,255,255,calc(var(--o) * .6)) 30%,rgba(255,255,255,0) 68%)}
+.wd .ws::before,.wd .ws::after{content:"";position:absolute;left:50%;top:50%;width:300%;height:1.4px;margin:-.7px 0 0 -150%;opacity:var(--o);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0))}
 .wd .ws::after{transform:rotate(90deg)}
 .card.wide.vis .wd .wm,.lyrs .wd .wm{animation:wmote var(--t) var(--d) ease-in-out infinite}
 .card.wide.vis .wd .ws,.lyrs .wd .ws{animation:wglint var(--t) var(--d) ease-in-out infinite}
-@keyframes wmote{0%{opacity:0;transform:translate3d(0,0,0)}25%{opacity:var(--o)}75%{opacity:var(--o)}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0)}}
-@keyframes wglint{0%,100%{opacity:0;transform:scale(.2) rotate(0deg)}50%{opacity:var(--o);transform:scale(1) rotate(45deg)}}
+@keyframes wmote{0%{opacity:0;transform:translate3d(0,0,0)}25%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0)}}
+@keyframes wglint{0%,100%{opacity:0;transform:scale(.2) rotate(0deg)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
 .grid.duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(30px,3.6vw,50px) clamp(26px,3.4vw,46px)}
 @media (max-width:700px){.grid.duo{grid-template-columns:minmax(0,1fr)}}
 .grp.thanks{margin-top:clamp(56px,8vw,110px)}
@@ -656,7 +688,7 @@ dialog.lb.pp{width:min(760px,100%)}
     <button class="lb-x pbtn" type="button" id="lbX" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <figure class="lb-fig">
       <div class="lb-stage" id="lbStage" tabindex="0" role="img" aria-roledescription="kad 3D" aria-describedby="lbHint">
-        <span class="vrays" aria-hidden="true"></span>
+        <span class="vbv" aria-hidden="true"><span class="vbx"><canvas class="vba"></canvas><canvas class="vbs" style="--k:0"></canvas><canvas class="vbs" style="--k:1"></canvas><canvas class="vbs" style="--k:2"></canvas><canvas class="vbs" style="--k:3"></canvas><canvas class="vbs" style="--k:4"></canvas></span></span>
         <div class="deal" id="lbDeal"><div class="c3d" id="lbCard">
           <span class="slab" style="--s:1.5px"></span><span class="slab" style="--s:3px"></span><span class="slab" style="--s:4.5px"></span>
           <div class="cback" aria-hidden="true"><span class="holo"></span><div>
@@ -665,7 +697,7 @@ dialog.lb.pp{width:min(760px,100%)}
             <span class="sesi" id="lbBackSesi"></span></div></div>
           <img id="lbImg" alt="" width="400" height="500" draggable="false">
           <div class="lyrs" id="lbLyrs"></div>
-          <div class="vfw" aria-hidden="true"><svg class="vfr" viewBox="0 0 400 500" aria-hidden="true" focusable="false"><path class="vl" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><g class="vk"><path class="t3" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="t2" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="t1" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="hd" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/></g><g class="vk v2"><path class="t3" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="t2" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="t1" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="hd" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/></g><g class="vtl"><image href="img/vip/tl.webp" x=".667" y="4.667" width="90.667" height="90.667"/></g><g class="vbr"><image href="img/vip/br.webp" x="304" y="404.667" width="91" height="90.667"/></g></svg></div>
+          <div class="vfw" aria-hidden="true"><svg class="vfr" viewBox="0 0 400 500" aria-hidden="true" focusable="false"><path class="vl" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><g class="vtl"><image href="img/vip/tl.webp" x=".667" y="4.667" width="90.667" height="90.667"/></g><g class="vbr"><image href="img/vip/br.webp" x="304" y="404.667" width="91" height="90.667"/></g></svg><span class="vkd" aria-hidden="true"><i class="hd" style="--l:0.045;--w:0.0085;--a:1.00;--d:0.000s"></i><i style="--l:0.062;--w:0.0079;--a:0.70;--d:0.034s"></i><i style="--l:0.062;--w:0.0074;--a:0.61;--d:0.068s"></i><i style="--l:0.062;--w:0.0068;--a:0.51;--d:0.103s"></i><i style="--l:0.062;--w:0.0062;--a:0.41;--d:0.137s"></i><i style="--l:0.062;--w:0.0056;--a:0.31;--d:0.171s"></i><i style="--l:0.062;--w:0.0051;--a:0.22;--d:0.205s"></i><i style="--l:0.062;--w:0.0045;--a:0.12;--d:0.239s"></i><i class="hd" style="--l:0.045;--w:0.0085;--a:1.00;--d:1.400s"></i><i style="--l:0.062;--w:0.0079;--a:0.70;--d:1.434s"></i><i style="--l:0.062;--w:0.0074;--a:0.61;--d:1.468s"></i><i style="--l:0.062;--w:0.0068;--a:0.51;--d:1.503s"></i><i style="--l:0.062;--w:0.0062;--a:0.41;--d:1.537s"></i><i style="--l:0.062;--w:0.0056;--a:0.31;--d:1.571s"></i><i style="--l:0.062;--w:0.0051;--a:0.22;--d:1.605s"></i><i style="--l:0.062;--w:0.0045;--a:0.12;--d:1.639s"></i></span></div>
           <span class="glare"></span>
           <div class="cap" id="lbCap" aria-hidden="true"><div class="capi"><svg viewBox="0 0 200 140">
             <defs><linearGradient id="capk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d0f18"/><stop offset="1" stop-color="#12050a"/></linearGradient>
@@ -772,11 +804,13 @@ const slug = t => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').r
 const split = (text, base = 0) => { let i = base; return text.split(' ').map(w => '<span class="w" aria-hidden="true">' + [...w].map(c => `<span class="ch" style="--i:${i++}">${esc(c)}</span>`).join('') + '</span>').join(' '); };
 const splitEl = el => { const t = el.textContent; el.setAttribute('aria-label', t); el.innerHTML = split(t); };
 
-const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+const seen = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const el = e.target; seen.unobserve(el);
+  /* an ID card steps in with its picture already made (or after a short wait, if the making is slow) */
+  if (el.classList.contains('idc') && !el.classList.contains('pcard')) Promise.race([idDress(el), sleep(1600)]).then(() => el.classList.add('in')); else el.classList.add('in'); }), { rootMargin: '0px 0px -8% 0px' });
 const visible = new Set();
 /* a section that performs only while it is on screen */
 const onStage = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('on', e.isIntersecting)), { rootMargin: '60px 0px' });
-const watch = new IntersectionObserver(es => es.forEach(e => { e.isIntersecting ? visible.add(e.target) : visible.delete(e.target); e.target.classList.toggle('vis', e.isIntersecting); }));
+const watch = new IntersectionObserver(es => es.forEach(e => { e.isIntersecting ? visible.add(e.target) : visible.delete(e.target); e.target.classList.toggle('vis', e.isIntersecting); if (e.target.classList.contains('idc')) idSync(e.target); }));
 
 let cur = '2526', list = [];
 const COL = 'Koleksi Exco 2025/2026', COL24 = 'Koleksi Exco 2024/2025', P1 = 'Ahli Jawatankuasa Penggal 1 2024/2025';
@@ -804,9 +838,24 @@ const wideDust = (n, cnt, seed) => { let r = seed * 7919 + 49297; const rnd = ()
   return Array.from({ length: cnt }, (_, k) => { const near = k % 3 < 2, a = rnd() * 6.283, d = .5 + rnd() * .62, star = k % 4 === 0;
     const x = near ? c[0] + Math.cos(a) * c[2] * d : 4 + rnd() * 92, y = near ? c[1] + Math.sin(a) * c[3] * d : 4 + rnd() * 92;
     return `<i class="${star ? 'ws' : 'wm'}" style="--x:${Math.max(2, Math.min(98, x)).toFixed(1)}%;--y:${Math.max(2, Math.min(98, y)).toFixed(1)}%;--s:${(star ? 9 + rnd() * 12 : 2.6 + rnd() * 3.6).toFixed(1)}px;--o:${(.55 + rnd() * .45).toFixed(2)};--t:${(star ? 2.4 + rnd() * 2.8 : 4 + rnd() * 5).toFixed(1)}s;--d:${(-rnd() * 8).toFixed(1)}s;--dx:${((rnd() - .5) * 30).toFixed(0)}px;--dy:${(-8 - rnd() * 34).toFixed(0)}px"></i>`; }).join(''); };
-/* the advisors' backdrop: fine streaks of gold light that rise fast behind the pair, each with a fading tail */
-const VFX = (() => { let r = 7; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
-  return `<span class="vfx" aria-hidden="true">${Array.from({ length: 28 }, () => `<i style="--x:${(rnd() * 100).toFixed(1)}%;--b:${(rnd() * 64).toFixed(0)}%;--h:${(16 + rnd() * 34).toFixed(0)}px;--y:${(-150 - rnd() * 230).toFixed(0)}px;--o:${(.45 + rnd() * .5).toFixed(2)};--t:${(2.2 + rnd() * 2.4).toFixed(2)}s;--d:${(-rnd() * 5).toFixed(2)}s"></i>`).join('')}</span>`; })();
+/* the advisors' backdrop: the wall's batik in gold. Each backdrop is six small canvases drawn once from the pattern: one in
+   gold that leans from shade to highlight, and five bright strips of it, side by side with soft edges, for the light that
+   crosses it; all fade out towards their edges */
+const VFX = '<span class="vfx" aria-hidden="true"><span class="vbx"><canvas class="vba"></canvas><canvas class="vbs" style="--k:0"></canvas><canvas class="vbs" style="--k:1"></canvas><canvas class="vbs" style="--k:2"></canvas><canvas class="vbs" style="--k:3"></canvas><canvas class="vbs" style="--k:4"></canvas></span></span>';
+let batikTile = null;
+async function batikDress(box) {
+  if (!box || box.dataset.ok) return; box.dataset.ok = 1;
+  let tile; try { const im = await (batikTile || (batikTile = loadImg('img/batik.svg'))); tile = cvs(300, 300); tile.getContext('2d').drawImage(im, 0, 0, 300, 300); } catch (e) { batikTile = null; delete box.dataset.ok; return; }
+  const draw = (c, S, paint, strip) => { c.width = c.height = S; const x = c.getContext('2d'), t = S / 3;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) x.drawImage(tile, i * t, j * t, t, t);
+    x.globalCompositeOperation = 'source-in'; x.fillStyle = paint(x, S); x.fillRect(0, 0, S, S);
+    const g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); [[0, 1], [.55, .95], [.82, .45], [1, 0]].forEach(([at, a]) => g.addColorStop(at, `rgba(0,0,0,${a})`));
+    x.globalCompositeOperation = 'destination-in'; x.fillStyle = g; x.fillRect(0, 0, S, S);
+    if (strip != null) { const m = x.createLinearGradient(0, 0, S, 0), at = .14 + strip * .18; [[at - .2, 0], [at, 1], [at + .2, 0]].forEach(([p, a]) => m.addColorStop(Math.max(0, Math.min(1, p)), `rgba(0,0,0,${a})`)); x.fillStyle = m; x.fillRect(0, 0, S, S); } };
+  const [gold, ...strips] = box.children;
+  draw(gold, 900, (x, S) => { const g = x.createLinearGradient(0, 0, S, S); for (let k = 0; k < 2; k++) GOLD.forEach(([at, r, gg, bb]) => g.addColorStop((k + at) / 2, `rgb(${r},${gg},${bb})`)); return g; });
+  strips.forEach((c, k) => draw(c, 450, () => '#fff7dc', k));
+}
 /* the ID cards: 1 to 12 are Exco, 13 to 16 Majlis Tertinggi (MT), the rest Sekretariat; each kind repeats its own title */
 const idNo = src => { const m = /\/id-(\d\d)\.webp$/.exec(src); return m ? +m[1] : 0; };
 const idKind = n => n <= 12 ? 'exco' : n <= 16 ? 'mt' : 'sek';
@@ -814,12 +863,136 @@ const idKind = n => n <= 12 ? 'exco' : n <= 16 ? 'mt' : 'sek';
 const dust = n => { let r = n * 9301 + 49297; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
   return Array.from({ length: 9 }, (_, k) => { const side = k % 3, x = side === 0 ? 2 + rnd() * 12 : side === 1 ? 86 + rnd() * 12 : 18 + rnd() * 64, y = side === 2 ? 70 + rnd() * 26 : 12 + rnd() * 84;
     return `<i style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--s:${(3 + rnd() * 5).toFixed(1)}px;--o:${(.45 + rnd() * .5).toFixed(2)};--t:${(5 + rnd() * 5).toFixed(1)}s;--d:${(-rnd() * 9).toFixed(1)}s;--dx:${((rnd() - .5) * 24).toFixed(0)}px"></i>`; }).join(''); };
-/* the line of light around an opened ID card: two halves of the card's edge, each drawn from the foot to the top */
-const ID_LINE = (() => { const half = r => `M300 720H${r ? 489 : 111}A14 14 0 0 ${r ? 0 : 1} ${r ? 503 : 97} 706V44A14 14 0 0 ${r ? 0 : 1} ${r ? 489 : 111} 30H300`;
-  const two = c => [0, 1].map(r => `<path class="${c}" pathLength="1000" d="${half(r)}"/>`).join('');
-  return `<svg class="idl" viewBox="0 0 600 750" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><radialGradient id="idl-rg"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><g class="idl-t">${two('l4')}${two('l3')}${two('l2')}${two('l1')}</g><g class="idl-h">${two('h3')}${two('h2')}${two('h1')}</g><circle class="idl-b" cx="300" cy="30" r="52"/></svg>`; })();
+/* the line of light around an opened ID card: the whole edge at rest, six windows that uncover it (foot, sides, top; left
+   and right), a point of light for each window's leading edge, and the bloom where the two lines meet */
+const ID_LINE = (() => { const six = ['gb l', 'gb r', 'gs l', 'gs r', 'gt l', 'gt r'];
+  return `<span class="idl" aria-hidden="true"><span class="idl-r"><i></i></span><span class="idl-ws">${six.map(c => `<span class="idl-w ${c}"><i></i></span>`).join('')}</span>${six.map(c => `<span class="idl-c ${c}"><i></i></span>`).join('')}<i class="idl-b"></i></span>`; })();
+/* the live layer of an ID card: the zone's paper, the rising rows in their window, the veil that fades them, the member's
+   photo cut out again, and the dust. It stays hidden until its photo has been drawn */
 const idLive = src => { const n = idNo(src);
-  return `<span class="idv t-${idKind(n)}" aria-hidden="true"><span class="idz"><span class="idw"><span class="idt"></span></span></span><span class="idf" style="--b:url(${src});--m:url(img/idm-${pad2(n)}.webp)"></span>${dust(n)}</span>`; };
+  return `<span class="idv t-${idKind(n)}" aria-hidden="true"><span class="idg"></span><span class="idz"><span class="idt"></span></span><span class="idh"></span><canvas class="idp"></canvas>${dust(n)}</span>`; };
+const cvs = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+const blobURL = (c, type, q) => new Promise(ok => { try { c.toBlob(b => ok(b ? URL.createObjectURL(b) : c.toDataURL(type, q)), type, q); } catch (e) { ok(c.toDataURL(type, q)); } });
+/* gold for the Majlis Tertinggi: a band of light and shade that leans across whatever is gilded, the same on the page and in
+   the viewer */
+const GOLD = [[0, 184, 134, 45], [.22, 233, 198, 107], [.36, 255, 241, 189], [.5, 214, 164, 67], [.72, 168, 122, 34], [.86, 226, 189, 92], [1, 184, 134, 45]];
+const goldAt = t => { t -= Math.floor(t); let k = 1; while (GOLD[k][0] < t) k++; const a = GOLD[k - 1], b = GOLD[k], f = (t - a[0]) / (b[0] - a[0]); return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f]; };
+/* the MT title in gold leaf: the outline tile takes a gold that runs from shade through a highlight and back, over a dark
+   edge set a little down and to the right, so the letters look pressed into the satin */
+function gildTile(im) {
+  const w = im.naturalWidth, h = im.naturalHeight, tint = fill => { const c = cvs(w, h), x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = fill; x.fillRect(0, 0, w, h); return c; };
+  const o = cvs(w, h), x = o.getContext('2d'), g = x.createLinearGradient(0, 0, 0, h);
+  [[0, '#a67c22'], [.3, '#d4a83f'], [.44, '#f6e19a'], [.6, '#c2932f'], [1, '#946c1c']].forEach(([at, c]) => g.addColorStop(at, c));
+  const dark = tint('#4a2f08'); x.globalAlpha = .75; x.drawImage(dark, 3, 3); x.drawImage(dark, 3, 3 - h); x.globalAlpha = 1; x.drawImage(tint(g), 0, 0);
+  return o;
+}
+/* what every card of one kind shares, made once from the kind's own style rule: its zone at rest (paper with the faded rows
+   on it, drawn to sit on whole pixels of the 600 x 750 picture so that it is only resampled once), and the veil and, for
+   MT, the gold tile that the live layer is styled with */
+const ZONE = [.16381, .04172, .38309, .85809], IDW = 600, IDH = 750, kits = {};
+function idKit(k) {
+  return kits[k] || (kits[k] = (async () => {
+    const probe = document.createElement('i'); probe.className = 't-' + k; document.body.appendChild(probe);
+    const st = getComputedStyle(probe), num = v => parseFloat(st.getPropertyValue(v)) / 100, paperCss = st.getPropertyValue('--paper').trim(), fadeCss = st.getPropertyValue('--fade');
+    const ty = num('--ty'), th = num('--th'), tp = num('--tp'); probe.remove();
+    const fade = [...fadeCss.matchAll(/rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*([\d.]+)\s*\)\s+([\d.]+)%/g)].map(m => [Math.min(1, +m[2] / 100), +m[1]]);
+    const satinUrl = (/url\(["']?([^"')]+)/.exec(paperCss) || [])[1];
+    const [tile0, satin] = await Promise.all([loadImg(`img/idw-${k}.webp`), satinUrl ? loadImg(satinUrl) : null]);
+    const tile = k === 'mt' ? gildTile(tile0) : tile0;
+    const zx = ZONE[0] * IDW, zy = ZONE[1] * IDH, zw = ZONE[2] * IDW, zh = ZONE[3] * IDH, x0 = Math.floor(zx), y0 = Math.floor(zy), cw = Math.ceil(zx + zw) - x0, ch = Math.ceil(zy + zh) - y0, ox = zx - x0, oy = zy - y0;
+    const ramp = (x, inv) => { const g = x.createLinearGradient(0, oy, 0, oy + zh); fade.forEach(([at, a]) => g.addColorStop(at, `rgba(0,0,0,${inv ? 1 - a : a})`)); return g; };
+    const paper = cvs(cw, ch), px = paper.getContext('2d');
+    if (satin) px.drawImage(satin, ox, oy, zw, zh); else { px.fillStyle = paperCss; px.fillRect(0, 0, cw, ch); }
+    /* the rows at rest, faded down the card */
+    const words = cvs(cw, ch), wx = words.getContext('2d'), row = tp * th * zh;
+    for (let y = oy + ty * zh; y < ch; y += row) wx.drawImage(tile, ox, y, zw, row);
+    wx.globalCompositeOperation = 'destination-in'; wx.fillStyle = ramp(wx); wx.fillRect(0, 0, cw, ch);
+    const rest = cvs(cw, ch), rx = rest.getContext('2d'); rx.drawImage(paper, 0, 0); rx.drawImage(words, 0, 0);
+    /* the veil: the same paper, thin where the rows show and whole where they have faded away */
+    const veil = cvs(Math.round(zw), Math.round(zh)), vx = veil.getContext('2d'); vx.drawImage(paper, ox, oy, zw, zh, 0, 0, veil.width, veil.height);
+    const vg = vx.createLinearGradient(0, 0, 0, veil.height); fade.forEach(([at, a]) => vg.addColorStop(at, `rgba(0,0,0,${1 - a})`));
+    vx.globalCompositeOperation = 'destination-in'; vx.fillStyle = vg; vx.fillRect(0, 0, veil.width, veil.height);
+    const root = document.documentElement.style;
+    root.setProperty(`--veil-${k}`, `url(${await blobURL(veil, 'image/png')})`);
+    if (k === 'mt') { root.setProperty('--tile-mt', `url(${await blobURL(tile, 'image/png')})`); tile.width = 0; }
+    paper.width = words.width = veil.width = 0;
+    return { rest, at: [x0, y0] };
+  })());
+}
+/* an ID card's picture and its mask, and the member (with the name bar) cut out of it */
+async function idCut(src) {
+  const n = idNo(src), [base, mask, kit] = await Promise.all([loadImg(src), loadImg(`img/idm-${pad2(n)}.webp`), idKit(idKind(n))]);
+  const W = base.naturalWidth, H = base.naturalHeight, zx = ZONE[0] * W, zy = ZONE[1] * H, zw = ZONE[2] * W, zh = ZONE[3] * H, r = .0553 * zw;
+  const cut = cvs(W, H), cx = cut.getContext('2d'); cx.drawImage(base, 0, 0, W, H); cx.globalCompositeOperation = 'destination-in'; cx.drawImage(mask, 0, 0, W, H);
+  const zone = x => { x.beginPath(); x.moveTo(zx + r, zy); x.lineTo(zx + zw, zy); x.lineTo(zx + zw, zy + zh); x.lineTo(zx, zy + zh); x.lineTo(zx, zy + r); x.quadraticCurveTo(zx, zy, zx + r, zy); x.closePath(); };
+  return { base, cut, kit, W, H, zone };
+}
+/* one ID card's still picture, made once and kept as a small JPEG: the picture as printed, with the zone repainted at rest
+   and the member laid back over it */
+const idMade = new Map();
+function idParts(src) {
+  if (idMade.has(src)) return idMade.get(src);
+  const made = (async () => {
+    const { base, cut, kit, W, H, zone } = await idCut(src), pic = cvs(W, H), x = pic.getContext('2d');
+    x.drawImage(base, 0, 0, W, H); x.save(); zone(x); x.clip(); x.drawImage(kit.rest, ...kit.at); x.restore(); x.drawImage(cut, 0, 0);
+    const url = await blobURL(pic, 'image/jpeg', .92); cut.width = pic.width = 0;   /* a phone keeps a tight budget for canvases: give these back at once */
+    return { url };
+  })();
+  idMade.set(src, made); made.catch(() => idMade.delete(src));
+  return made;
+}
+/* the front of the live layer: the whole card with the zone cut open, except where the member stands. It is a full-size
+   canvas, so it is made when a card needs it and given up when the card leaves the screen */
+async function idFront(src) {
+  const { base, cut, W, H, zone } = await idCut(src), c = cvs(W, H), x = c.getContext('2d');
+  x.drawImage(base, 0, 0, W, H); x.globalCompositeOperation = 'destination-out'; zone(x); x.fill(); x.globalCompositeOperation = 'source-over'; x.drawImage(cut, 0, 0);
+  cut.width = 0; c.className = 'idp'; return c;
+}
+/* the live layer takes its front and shows itself */
+const idUnit = v => v.style.setProperty('--u', (parseFloat(getComputedStyle(v.parentNode).height) / 100).toFixed(4) + 'px');
+function idFill(v, front) { v.querySelector('.idp').replaceWith(front); idUnit(v); v.classList.add('on'); }
+addEventListener('resize', () => document.querySelectorAll('.idv.on').forEach(idUnit));
+/* an ID card on the page is dressed a little before it scrolls into view: it takes its still picture. Should the making
+   fail, it shows the picture as printed */
+let dressing = Promise.resolve();
+const inTurn = job => { const run = dressing.then(job, job); dressing = run.then(() => sleep(24), () => sleep(24)); return run; };
+function idDress(card) {
+  if (card.idMade) return card.idMade;
+  const img = card.querySelector('.face img'), src = img.dataset.id;
+  /* one at a time, with a breath between them, so a run of cards scrolling in never holds the page up */
+  return (card.idMade = (idMade.has(src) ? idParts(src) : inTurn(() => idParts(src))).then(parts => { img.src = parts.url; return (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => { card.idShown = true; idSync(card); }); }, () => { img.src = src; }));
+}
+/* its live layer exists only while the card is on screen and on top of its deck */
+function idSync(card) {
+  const v = card.querySelector('.idv'); if (!v) return;
+  const want = !!card.idShown && card.classList.contains('vis') && (!card.classList.contains('pcard') || card.classList.contains('top'));
+  if (want === !!card.idLive) return;
+  card.idLive = want;
+  if (!want) { v.classList.remove('on'); const c = v.querySelector('.idp'); c.width = c.height = 0; return; }
+  idFront(card.querySelector('.face img').dataset.id).then(c => { if (card.idLive && card.isConnected) idFill(v, c); }, () => { card.idLive = false; });
+}
+/* the Majlis Tertinggi of 2024/2025 have the lettering behind them in gold. On the page, in flight and as the card that
+   leaves, such a poster is a still picture with the lettering gilded; in the viewer the lettering layer itself is gold.
+   The mask's green channel says how strongly each letter was printed, so the faint rows stay faint */
+const GILT = new Set(S['2425'].people.filter(p => p[3] === 'Majlis Tertinggi').map(p => `img/2425-${p[0]}.webp`)), giltUrl = new Map(), giltMade = new Map();
+const giltA = a => Math.min(1, a * 2.4), giltT = (x, y) => (y + .45 * x) / 150;
+function giltParts(src) {
+  if (giltMade.has(src)) return giltMade.get(src);
+  const made = (async () => {
+    const [pi, mi] = await Promise.all([loadImg(src), loadImg(src.replace('img/', 'm/'))]), W = 400, H = 500, c = cvs(W, H), x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(mi, 0, 0, W, H); const M = x.getImageData(0, 0, W, H), d = M.data;
+    for (let y = 0, i = 0; y < H; y++) for (let u = 0; u < W; u++, i += 4) { const a = d[i + 1] / 255 * (1 - d[i] / 255) * (1 - d[i + 2] / 255), g = goldAt(giltT(u, y)); d[i] = g[0]; d[i + 1] = g[1]; d[i + 2] = g[2]; d[i + 3] = giltA(a) * 255; }
+    const leaf = cvs(W, H); leaf.getContext('2d').putImageData(M, 0, 0);
+    x.globalCompositeOperation = 'copy'; x.drawImage(pi, 0, 0, W, H); x.globalCompositeOperation = 'source-over'; x.drawImage(leaf, 0, 0);
+    const url = await blobURL(c, 'image/jpeg', .93); c.width = leaf.width = 0; giltUrl.set(src, url); return url;
+  })();
+  giltMade.set(src, made); made.catch(() => giltMade.delete(src));
+  return made;
+}
+function giltDress(card) { const im = card.querySelector('.face img'), src = im.getAttribute('src'); if (GILT.has(src)) giltParts(src).then(u => { im.src = u; }, () => {}); }
+/* cards that are redrawn (ID cards, gilded posters) are dressed a little before they scroll into view */
+const idNear = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { idNear.unobserve(e.target); e.target.classList.contains('idc') ? idDress(e.target) : giltDress(e.target); } }), { rootMargin: '700px 0px' });
 /* where each poster's face sits (share of width, share of height), from its photo mask: the cast row crops round faces from it */
 const FACES = {'2425-01':[0.657,0.134],'2425-02':[0.523,0.136],'2425-03':[0.505,0.146],'2425-04':[0.498,0.128],'2425-05':[0.516,0.19],'2425-06':[0.515,0.254],'2425-07':[0.456,0.19],'2425-08':[0.5,0.164],'2425-09':[0.501,0.17],'2425-10':[0.5,0.192],'2425-11':[0.517,0.19],'2425-12':[0.503,0.194],'2425-13':[0.49,0.154],'2425-14':[0.467,0.142],'2425-15':[0.498,0.15],'2425-16':[0.516,0.152],'2425-17':[0.493,0.154],'2425-18':[0.507,0.14],'2425-19':[0.486,0.144],'2425-20':[0.495,0.15],'2425-21':[0.508,0.152],'2425-22':[0.504,0.144],'2425-23':[0.515,0.152],'2425-24':[0.504,0.162],'2425-25':[0.5,0.174],'2425-26':[0.516,0.188],'2425-27':[0.505,0.188],'2425-28':[0.514,0.19],'2425-29':[0.499,0.168],'2425-30':[0.499,0.178],'2425-31':[0.487,0.182],'2425-32':[0.501,0.156],'2425-34':[0.506,0.196],'2425-35':[0.48,0.186],'2526-01':[0.483,0.232],'2526-02':[0.501,0.238],'2526-03':[0.492,0.24],'2526-04':[0.502,0.24],'2526-05':[0.501,0.226],'2526-06':[0.495,0.236],'2526-07':[0.486,0.242],'2526-08':[0.497,0.244],'2526-09':[0.496,0.244],'2526-10':[0.488,0.256],'2526-11':[0.497,0.216],'2526-12':[0.493,0.248],'2526-13':[0.504,0.236],'2526-14':[0.494,0.278],'2526-15':[0.495,0.24],'2526-16':[0.483,0.266],'2526-17':[0.509,0.244],'2526-18':[0.5,0.27],'2526-19':[0.497,0.274]};
 const faceOf = src => { const m = /(\d{4}-\d\d)\.webp/.exec(src); return m && FACES[m[1]]; };
@@ -842,7 +1015,12 @@ const FLASH = {
   biro: [['kerjaya','Kerjaya & Hubungan Majikan','llpllll'],['sukan','Sukan & Kebudayaan','llllllllllll'],['kepimpinan','Kepimpinan','llllllllll'],['komunikasi','Komunikasi & Imej Korporat','ppplllpp'],['kerohanian','Kerohanian & Kebajikan','lllllll'],['keusahawanan','Keusahawanan','pppl'],['publisiti','Publisiti','llllll'],['akademik','Akademik','llll']]
 };
 /* the advisors' gold frame, drawn over their poster (its own frame was taken out of the picture so this one can move) */
-const VFRAME = '<svg class="vfr" viewBox="0 0 400 500" aria-hidden="true" focusable="false"><path class="vl" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><g class="vk"><path class="t3" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="t2" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="t1" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="hd" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/></g><g class="vk v2"><path class="t3" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="t2" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="t1" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><path class="hd" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/></g><g class="vtl"><image href="img/vip/tl.webp" x=".667" y="4.667" width="90.667" height="90.667"/></g><g class="vbr"><image href="img/vip/br.webp" x="304" y="404.667" width="91" height="90.667"/></g></svg>';
+/* the two lights that travel round an advisor's gilt frame: each is a bright head and seven shorter, fainter pieces that
+   follow it, every piece a little later than the one before, so the tail bends round the corners. They are plain boxes
+   that are only moved and turned, which a phone can do without drawing anything again */
+const VLIGHT = '<span class="vkd" aria-hidden="true"><i class="hd" style="--l:0.045;--w:0.0085;--a:1.00;--d:0.000s"></i><i style="--l:0.062;--w:0.0079;--a:0.70;--d:0.034s"></i><i style="--l:0.062;--w:0.0074;--a:0.61;--d:0.068s"></i><i style="--l:0.062;--w:0.0068;--a:0.51;--d:0.103s"></i><i style="--l:0.062;--w:0.0062;--a:0.41;--d:0.137s"></i><i style="--l:0.062;--w:0.0056;--a:0.31;--d:0.171s"></i><i style="--l:0.062;--w:0.0051;--a:0.22;--d:0.205s"></i><i style="--l:0.062;--w:0.0045;--a:0.12;--d:0.239s"></i><i class="hd" style="--l:0.045;--w:0.0085;--a:1.00;--d:1.400s"></i><i style="--l:0.062;--w:0.0079;--a:0.70;--d:1.434s"></i><i style="--l:0.062;--w:0.0074;--a:0.61;--d:1.468s"></i><i style="--l:0.062;--w:0.0068;--a:0.51;--d:1.503s"></i><i style="--l:0.062;--w:0.0062;--a:0.41;--d:1.537s"></i><i style="--l:0.062;--w:0.0056;--a:0.31;--d:1.571s"></i><i style="--l:0.062;--w:0.0051;--a:0.22;--d:1.605s"></i><i style="--l:0.062;--w:0.0045;--a:0.12;--d:1.639s"></i></span>';
+const vkdSize = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => { e.target.style.setProperty('--fw', e.contentRect.width.toFixed(2) + 'px'); e.target.style.setProperty('--fh', e.contentRect.height.toFixed(2) + 'px'); })) : null;
+const VFRAME = '<svg class="vfr" viewBox="0 0 400 500" aria-hidden="true" focusable="false"><path class="vl" pathLength="1000" d="M19.17 21.38H380.83V478.6H19.17Z"/><g class="vtl"><image href="img/vip/tl.webp" x=".667" y="4.667" width="90.667" height="90.667"/></g><g class="vbr"><image href="img/vip/br.webp" x="304" y="404.667" width="91" height="90.667"/></g></svg>';
 function render(key) {
   cur = S[key] ? key : '2526';
   const ses = S[cur];
@@ -885,10 +1063,12 @@ function render(key) {
       <h3 class="split">${esc(g.dept)}<small>${sub(g)}</small></h3>${thanks(g) ? '<p class="ded">Terima kasih atas tunjuk ajar dan bimbingan sepanjang sesi lalu. Jejak kalian kami teruskan.</p>' : ''}
       <div class="grid${solo(g) ? ' solo' : ''}${tall(g) ? ' tall' : ''}${thanks(g) ? ' duo' : ''}${vipg(g) ? ' vipduo' : ''}${g.decks ? ' packs' : ''}">${vipg(g) ? VFX : ''}${g.decks ? g.decks.map((d, k) => deckHTML(d, k)).join('') : g.items.map((i, k) => card(list[i], i, k)).join('')}</div></section>`).join('') + (cur === '2526' ? flashHTML() : '');
   $$('#groups .ded').forEach(el => seen.observe(el));
-  onStage.disconnect(); $$('#groups .vipg').forEach(el => onStage.observe(el));
+  onStage.disconnect(); $$('#groups .vipg').forEach(el => onStage.observe(el)); if (!still) $$('#groups .vfx .vbx').forEach(batikDress);
+  if (vkdSize) { vkdSize.disconnect(); $$('.vkd').forEach(el => vkdSize.observe(el)); }
   $$('#groups .grp h3').forEach(el => { const n = el.querySelector('small').outerHTML; const t = el.firstChild.textContent; el.setAttribute('aria-label', t); el.innerHTML = (gi(t) ? `<span class="hgi">${gi(t)}</span>` : '') + split(t) + ' ' + n; seen.observe(el); });
   visible.clear();
-  $$('#groups .card').forEach(c => { if (!c.classList.contains('pcard')) seen.observe(c); watch.observe(c); if (fine) tiltOn(c); });
+  idNear.disconnect();
+  $$('#groups .card').forEach(c => { if (!c.classList.contains('pcard')) seen.observe(c); watch.observe(c); if (fine) tiltOn(c); if (c.classList.contains('idc') || GILT.has(c.querySelector('.face img').getAttribute('src'))) idNear.observe(c); });
   $$('#groups .pack').forEach(d => { seen.observe(d); deckOn(d); });
   if (still) $$('.split, .card, .pack').forEach(el => el.classList.add('in'));
   flashInit();
@@ -904,8 +1084,8 @@ function card(p, i, k) {
     <span class="plate" aria-hidden="true">${vip ? '<img class="crest-s" src="logo-pub.webp" alt="" width="38" height="39">' : ''}<span class="nm">${split(p.name)}${p.deg ? ' <span class="dg">(Degree)</span>' : ''}</span><span class="rl">${esc(p.role)}${rank ? ` <em>${esc(p.dept)}</em>` : ''}</span>${p.nick ? `<span class="nk">dikenali sebagai ${esc(p.nick)}</span>` : ''}</span></span>
   </button>`;
 }
-/* the picture side of a card; an ID card also gets its rising words and gold dust, a thank-you poster the shadows of its lifted polaroids */
-const cardFace = (p, tpl, vip) => `<span class="face"><img src="${p.img}" alt="" ${tpl === 'pp' ? 'width="800" height="1389"' : tpl === 'wide' ? 'width="1600" height="1390"' : 'width="400" height="500"'} loading="lazy" decoding="async">${tpl === 'idc' ? idLive(p.img) : tpl === 'wide' ? wideShadow(wideNo(p.img), false) : ''}<span class="sheen"></span>${vip ? VFRAME : ''}</span>`;
+/* the picture side of a card; an ID card waits for its still picture and carries its live layer, a thank-you poster the shadows of its lifted polaroids */
+const cardFace = (p, tpl, vip) => `<span class="face">${tpl === 'idc' ? `<img data-id="${p.img}" alt="" width="400" height="500" decoding="async">` : `<img src="${p.img}" alt="" ${tpl === 'pp' ? 'width="800" height="1389"' : tpl === 'wide' ? 'width="1600" height="1390"' : 'width="400" height="500"'} loading="lazy" decoding="async">`}${tpl === 'idc' ? (still ? '' : idLive(p.img)) : tpl === 'wide' ? wideShadow(wideNo(p.img), false) : ''}<span class="sheen"></span>${vip ? VFRAME + VLIGHT : ''}</span>`;
 /* a deck: the member's cards stacked, the newest on top; one nameplate under the deck follows the card on top */
 function deckHTML(d, k) {
   const n = d.length, q = list[d[0]];
@@ -920,7 +1100,7 @@ function deckHTML(d, k) {
 function deckOn(d) {
   const cs = [...d.querySelectorAll('.pcard')], n = cs.length, order = cs.map((c, k) => k), pl = d.querySelector('.plate');
   const place = () => {
-    cs.forEach(c => { const p = order.indexOf(+c.dataset.k); c.style.setProperty('--p', p); c.style.setProperty('--s', p ? (p % 2 ? 1 : -1) : 0); c.classList.toggle('top', !p); c.tabIndex = p ? -1 : 0; });
+    cs.forEach(c => { const p = order.indexOf(+c.dataset.k); c.style.setProperty('--p', p); c.style.setProperty('--s', p ? (p % 2 ? 1 : -1) : 0); c.classList.toggle('top', !p); c.tabIndex = p ? -1 : 0; if (c.classList.contains('idc')) idSync(c); });
     const q = list[+cs[order[0]].dataset.i];
     pl.querySelector('.ed').textContent = q.ed; pl.querySelector('.cnt').textContent = `${order[0] + 1}/${n}`;
   };
@@ -1100,6 +1280,7 @@ function paint() {
   s.setProperty('--hx', (50 + side * 1.6).toFixed(1) + '%'); s.setProperty('--hy', (50 - V.rx * 1.6).toFixed(1) + '%');
   s.setProperty('--gx', (50 - side * 1.5).toFixed(1) + '%'); s.setProperty('--gy', (35 + V.rx * 1.5).toFixed(1) + '%');
   /* the back's title writes itself each time the card is turned over */
+  if (V.ry !== TAS.ry && capEl.classList.contains('on')) swing();
   const back = Math.abs(n) > 90;
   if (back !== V.back) { V.back = back; lb.classList.toggle('flipped', back); if (!back) V.ink = true; else { if (orgOn) orgUnfocus(); if (ppOn) ppDrop(); } }
 }
@@ -1180,17 +1361,17 @@ function glyphs(px, shape, W, H) {
   const N = W * H, lab = new Int32Array(N).fill(-1), boxes = [], stack = new Int32Array(N);
   for (let s = 0; s < N; s++) {
     if (lab[s] >= 0 || shape[s] < .1) continue;
-    const id = boxes.length; let sp = 0, x0 = W, y0 = H, x1 = 0, y1 = 0, n = 0, mx = 0;
+    const id = boxes.length; let sp = 0, x0 = W, y0 = H, x1 = 0, y1 = 0, n = 0;
     stack[sp++] = s; lab[s] = id;
     while (sp) {
-      const i = stack[--sp], x = i % W, y = (i / W) | 0; n++; if (shape[i] > mx) mx = shape[i];
+      const i = stack[--sp], x = i % W, y = (i / W) | 0; n++;
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
         const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
         const j = yy * W + xx; if (lab[j] < 0 && shape[j] >= .1) { lab[j] = id; stack[sp++] = j; }
       }
     }
-    boxes.push({ x0, y0, x1, y1, n, mx, to: id });
+    boxes.push({ x0, y0, x1, y1, n, to: id });
   }
   const root = i => { while (boxes[i].to !== i) i = boxes[i].to = boxes[boxes[i].to].to; return i; };
   boxes.forEach((b, i) => {
@@ -1208,22 +1389,19 @@ function glyphs(px, shape, W, H) {
   if (groups.size > 320 || groups.size < 2) return null;
   const out = [], took = new Uint8Array(N);
   groups.forEach(ids => {
-    let x0 = W, y0 = H, x1 = 0, y1 = 0, n = 0, gm = 0;
-    ids.forEach(i => { const b = boxes[i]; x0 = Math.min(x0, b.x0); y0 = Math.min(y0, b.y0); x1 = Math.max(x1, b.x1); y1 = Math.max(y1, b.y1); n += b.n; gm = Math.max(gm, b.mx); });
+    let x0 = W, y0 = H, x1 = 0, y1 = 0, n = 0;
+    ids.forEach(i => { const b = boxes[i]; x0 = Math.min(x0, b.x0); y0 = Math.min(y0, b.y0); x1 = Math.max(x1, b.x1); y1 = Math.max(y1, b.y1); n += b.n; });
     if (n < 6) return;
-    /* pale lettering is traced at half its own strength, so a 30%-opacity row is outlined as cleanly as solid type */
-    const thr = Math.max(.1, gm * .5);
-    const set = new Set(ids), w = x1 - x0 + 3, h = y1 - y0 + 3, img = new ImageData(w, h), solid = new Uint8Array(w * h);
+    const set = new Set(ids), w = x1 - x0 + 3, h = y1 - y0 + 3, img = new ImageData(w, h);
     for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) {
       if (x < 0 || y < 0 || x >= W || y >= H) continue;
       const i = y * W + x, l = lab[i];
       if (l >= 0 ? set.has(root(l)) || set.has(l) : px[i * 4 + 3] > 0) {
         const o = ((y - y0 + 1) * w + (x - x0 + 1)), q = o * 4;
         img.data[q] = px[i * 4]; img.data[q + 1] = px[i * 4 + 1]; img.data[q + 2] = px[i * 4 + 2]; img.data[q + 3] = px[i * 4 + 3]; took[i] = 1;
-        if (l >= 0 && shape[i] >= thr) solid[o] = 1;
       }
     }
-    out.push({ x: x0 - 1, y: y0 - 1, w, h, img, path: gm >= .15 ? outline(solid, w, h, x0 - 1, y0 - 1) : null });
+    out.push({ x: x0 - 1, y: y0 - 1, w, h, img });
   });
   /* faint edges that belong to no letter stay on the layer as they are, so thin outlined type keeps every stroke */
   let left = 0; const rest = new ImageData(W, H);
@@ -1231,43 +1409,84 @@ function glyphs(px, shape, W, H) {
   if (left) out.rest = rest;
   return out;
 }
-/* trace the edge of a glyph (marching squares), smooth it and return SVG path data in poster pixels */
-function outline(mask, w, h, ox, oy) {
+/* the rims of a mask as closed loops (marching squares): each one's corner points in poster pixels (the first again at
+   the end), the length of the rim up to every point, and its box. They only steer the pen, so they are thinned to a few points */
+function rims(mask, w, h, ya = 0, yb = h - 1) {
   const v = (x, y) => (x >= 0 && y >= 0 && x < w && y < h) ? mask[y * w + x] : 0;
   const adj = new Map(), key = (x, y) => x * 4096 + y;
   const link = (a, b) => { (adj.get(a) || adj.set(a, []).get(a)).push(b); (adj.get(b) || adj.set(b, []).get(b)).push(a); };
-  for (let y = -1; y < h; y++) for (let x = -1; x < w; x++) {
+  for (let y = ya - 1; y <= yb; y++) for (let x = -1; x < w; x++) {
     const c = v(x, y) * 8 + v(x + 1, y) * 4 + v(x + 1, y + 1) * 2 + v(x, y + 1);
     if (c === 0 || c === 15) continue;
     const T = key(2 * x + 2, 2 * y + 1), R = key(2 * x + 3, 2 * y + 2), B = key(2 * x + 2, 2 * y + 3), L = key(2 * x + 1, 2 * y + 2);
     const S = { 1: [[L, B]], 2: [[B, R]], 3: [[L, R]], 4: [[T, R]], 5: [[L, T], [B, R]], 6: [[T, B]], 7: [[L, T]], 8: [[L, T]], 9: [[T, B]], 10: [[T, R], [L, B]], 11: [[T, R]], 12: [[L, R]], 13: [[B, R]], 14: [[L, B]] }[c];
     S.forEach(([a, b]) => link(a, b));
   }
-  const seen = new Set(), loops = [];
-  adj.forEach((_, start) => {
-    if (seen.has(start)) return;
-    const pts = []; let prev = -1, cur = start;
-    while (cur !== undefined && !seen.has(cur)) {
-      seen.add(cur); pts.push([(cur / 4096 | 0) / 2 + ox - .5, (cur % 4096) / 2 + oy - .5]);
-      const nb = adj.get(cur); const nx = nb.find(p => p !== prev && !seen.has(p)); prev = cur; cur = nx;
-    }
-    if (pts.length > 6) loops.push(pts);
-  });
   const simp = (p, eps) => {
     if (p.length < 3) return p;
     let dmax = 0, idx = 0; const [a, b] = [p[0], p[p.length - 1]], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
     for (let i = 1; i < p.length - 1; i++) { const d = Math.abs(dy * p[i][0] - dx * p[i][1] + b[0] * a[1] - b[1] * a[0]) / L; if (d > dmax) { dmax = d; idx = i; } }
     return dmax > eps ? simp(p.slice(0, idx + 1), eps).slice(0, -1).concat(simp(p.slice(idx), eps)) : [a, b];
   };
-  let len = 0;
-  const d = loops.map(p => {
-    /* a closed loop is simplified as two open halves split at its farthest point */
+  const seen = new Set(), loops = [];
+  adj.forEach((_, start) => {
+    if (seen.has(start)) return;
+    /* a pixel's centre is at its index plus a half, so a rim point half-way between two pixels is at a whole or half number */
+    const p = []; let prev = -1, cur = start;
+    while (cur !== undefined && !seen.has(cur)) {
+      seen.add(cur); p.push([(cur / 4096 | 0) / 2, (cur % 4096) / 2]);
+      const nb = adj.get(cur); const nx = nb.find(q => q !== prev && !seen.has(q)); prev = cur; cur = nx;
+    }
+    if (p.length < 4) return;
+    /* a closed loop is thinned as two open halves split at its farthest point */
     let far = 0, fd = -1; p.forEach((q, i) => { const d = (q[0] - p[0][0]) ** 2 + (q[1] - p[0][1]) ** 2; if (d > fd) { fd = d; far = i; } });
     const q = simp(p.slice(0, far + 1), .45).slice(0, -1).concat(simp(p.slice(far).concat([p[0]]), .45).slice(0, -1));
-    q.forEach((a, i) => { const b = q[(i + 1) % q.length]; len += Math.hypot(b[0] - a[0], b[1] - a[1]); });
-    return 'M' + q.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L') + 'Z';
-  }).join('');
-  return d ? { d, len } : null;
+    const n = q.length, xy = new Float32Array(n * 2 + 2), cum = new Float32Array(n + 1); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    q.concat([q[0]]).forEach((a, i) => { xy[i * 2] = a[0]; xy[i * 2 + 1] = a[1]; if (i) cum[i] = cum[i - 1] + Math.hypot(a[0] - xy[i * 2 - 2], a[1] - xy[i * 2 - 1]);
+      if (a[0] < x0) x0 = a[0]; if (a[0] > x1) x1 = a[0]; if (a[1] < y0) y0 = a[1]; if (a[1] > y1) y1 = a[1]; });
+    loops.push({ xy, cum, len: cum[n], x0, y0, x1, y1 });
+  });
+  return loops;
+}
+/* what the gold pen needs to trace a type layer, made from the lettering itself:
+   edge   a hairline of gold along the rim of every letter (a thin stroke is all rim), as strong as the lettering is there,
+          so it has the letters' own shape and fades where they fade;
+   loops  the same rims as paths. The pen runs along them, and its line is the hairline under it */
+function penOf(S, W, H) {
+  const N = W * H, hx = new Float32Array(N), D = new Float32Array(N), cov = new Float32Array(N);
+  /* only the rows that hold lettering are worked on */
+  let ya = H, yb = -1; for (let i = 0; i < N; i++) if (S[i] >= .02) { const y = (i / W) | 0; if (y < ya) ya = y; yb = y; }
+  if (yb < 0) return { edge: cvs(W, H), loops: [] };
+  ya = Math.max(0, ya - 4); yb = Math.min(H - 1, yb + 4);
+  /* how strong the lettering is printed around here: the strongest print nearby on the same line of type (20 pixels to
+     either side, as a running maximum over blocks of 41, and 3 rows up and down). A pixel's share of that is how much of
+     the pixel the letter covers, whether the row is solid white or a pale outline. Three quarters of the full print
+     already counts as covered, so the small steps by which a row fades down the poster are not taken for edges */
+  const R = 20, B = 2 * R + 1, pre = new Float32Array(W + B), suf = new Float32Array(W + B);
+  for (let y = ya; y <= yb; y++) { const r = y * W;
+    for (let x = 0; x < W; x++) pre[x] = x % B ? Math.max(pre[x - 1], S[r + x]) : S[r + x];
+    for (let x = W - 1; x >= 0; x--) suf[x] = x % B === B - 1 || x === W - 1 ? S[r + x] : Math.max(suf[x + 1], S[r + x]);
+    for (let x = 0; x < W; x++) { const q = pre[Math.min(W - 1, x + R)]; hx[r + x] = x < R ? q : Math.max(suf[x - R], q); } }
+  for (let y = ya; y <= yb; y++) for (let x = 0; x < W; x++) { const i = y * W + x; let m = 0; for (let k = Math.max(ya, y - 3), e = Math.min(yb, y + 3); k <= e; k++) if (hx[k * W + x] > m) m = hx[k * W + x];
+    D[i] = m; cov[i] = m > .04 ? Math.min(1, S[i] / (m * .75)) : 0; }
+  /* what is still covered one pixel further in from every side, and two pixels further in */
+  const wear = a => { const o = new Float32Array(N); for (let y = ya; y <= yb; y++) for (let x = 0; x < W; x++) { let m = a[y * W + x]; if (m <= 0) continue;
+    for (let dy = -1; dy <= 1 && m > 0; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy, q = xx < 0 || yy < 0 || xx >= W || yy >= H ? 0 : a[yy * W + xx]; if (q < m) m = q; }
+    o[y * W + x] = m; } return o; };
+  const in1 = wear(cov), in2 = wear(in1), im = new ImageData(W, H), px = im.data, mask = new Uint8Array(N);
+  for (let i = ya * W, e = (yb + 1) * W; i < e; i++) {
+    const c = cov[i]; if (c <= 0) continue;
+    /* lettering fainter than about a twentieth is left to fade in without the pen; from there up to a seventh the gold thins out */
+    const t = Math.min(1, Math.max(0, (D[i] - .05) / .09)), f = t * t * (3 - 2 * t); if (f < .03) continue;
+    if (c >= .2) mask[i] = 1;
+    /* the rim: what the letter covers here, less what it still covers one pixel further in. It counts only next to the
+       outside of the letter, so a step in the strength of the print inside a letter draws no line. A rim that falls
+       across two pixels is half as bright in each, so the line is drawn a little over strength to keep it even */
+    const a = in2[i] < .25 ? Math.min(1, (c - in1[i]) * f * 1.4) : 0;
+    if (a > .01) { const q = i * 4; px[q] = 255; px[q + 1] = 234; px[q + 2] = 168; px[q + 3] = a * 255; }
+  }
+  const edge = cvs(W, H); edge.getContext('2d').putImageData(im, 0, 0);
+  return { edge, loops: rims(mask, W, H, ya, yb) };
 }
 const cache = new Map();
 async function layersFor(src) {
@@ -1316,7 +1535,7 @@ async function layersFor(src) {
   for (let i = 0; i < N; i++) { const y = (i / W) | 0; for (let c = 0; c < 3; c++) bg[i * 3 + c] = bgn[i * 3 + c] * sm[y * 3 + c]; }
   const pf = fill(col, wp, W, H);
   const out = [0, 1, 2, 3, 4].map(() => new Uint8ClampedArray(N * 4)), used = [N, 0, 0, 0, 0];
-  const badge = BADGE[tpl], cl = v => v < 0 ? 0 : v > 255 ? 255 : v;
+  const badge = BADGE[tpl], cl = v => v < 0 ? 0 : v > 255 ? 255 : v, gold = GILT.has(src);
   for (let i = 0; i < N; i++) {
     const j = i * 4, x = i % W, y = (i / W) | 0, f = wb[i];
     const b0 = [], o = out[0];
@@ -1327,6 +1546,7 @@ async function layersFor(src) {
       const a = aG[i], k = Math.max(a, .03), u = out[1], c1 = [];
       for (let c = 0; c < 3; c++) { c1[c] = cl(under[c] + (col[i * 3 + c] - under[c]) / k); u[j + c] = c1[c]; }
       u[j + 3] = a * 255; used[1]++;
+      if (gold) { const gc = goldAt(giltT(x, y)); u[j] = gc[0]; u[j + 1] = gc[1]; u[j + 2] = gc[2]; u[j + 3] = giltA(a) * 255; }
       under = under.map((v, c) => v * (1 - a) + c1[c] * a);
     }
     if (aR[i] > .02) {
@@ -1345,14 +1565,22 @@ async function layersFor(src) {
   out.forEach((px, k) => {
     if (k > 0 && used[k] < 60) return;
     const L = { kind: KINDS[k] };
-    if (k === 1) { L.glyphs = glyphs(px, aS, W, H); L.words = wordsOf(src); }
+    if (k === 1) { L.glyphs = glyphs(px, aS, W, H); L.words = wordsOf(src); if (L.glyphs && !still) L.pen = penOf(aS, W, H); }
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     c.getContext('2d').putImageData(new ImageData(px, W, H), 0, 0);
     L.canvas = c;
+    if (k === 1) L.shine = [0, 1, 2, 3, 4].map(n => { const sh = cvs(W, H), sx = sh.getContext('2d'), m = sx.createLinearGradient(0, 0, W, 0), at = .14 + n * .18;
+      sx.drawImage(c, 0, 0); sx.drawImage(c, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = '#fff4d2'; sx.fillRect(0, 0, W, H);
+      [[at - .2, 0], [at, 1], [at + .2, 0]].forEach(([p, a]) => m.addColorStop(Math.max(0, Math.min(1, p)), `rgba(0,0,0,${a})`)); sx.globalCompositeOperation = 'destination-in'; sx.fillStyle = m; sx.fillRect(0, 0, W, H);
+      sh.className = 'gsb'; sh.style.setProperty('--k', n); return sh; });
     if (k === 2) {
       const g = document.createElement('canvas'); g.width = W; g.height = H; const gx = g.getContext('2d');
       gx.drawImage(c, 0, 0); gx.globalCompositeOperation = 'source-in'; gx.fillStyle = '#ffd98a'; gx.fillRect(0, 0, W, H);
-      L.aura = g;
+      /* blurred by drawing it small and large again, then faded out down the card */
+      const sm = cvs(W >> 3, H >> 3); sm.getContext('2d').drawImage(g, 0, 0, sm.width, sm.height);
+      const au = cvs(W, H), ax = au.getContext('2d'), fg = ax.createLinearGradient(0, 0, 0, H); ax.imageSmoothingQuality = 'high'; ax.drawImage(sm, 0, 0, W, H);
+      fg.addColorStop(.35, '#000'); fg.addColorStop(.72, 'rgba(0,0,0,0)'); ax.globalCompositeOperation = 'destination-in'; ax.fillStyle = fg; ax.fillRect(0, 0, W, H);
+      L.aura = au;
     }
     res.push(L);
   });
@@ -1360,7 +1588,6 @@ async function layersFor(src) {
   cache.set(src, res);
   return res;
 }
-const SVGNS = 'http://www.w3.org/2000/svg';
 function layerEl(L, k, n) {
   const d = document.createElement('div'); d.className = 'lyr ' + L.kind;
   d.style.setProperty('--k', (k - (n - 1) / 2).toFixed(2));
@@ -1394,7 +1621,6 @@ function layerEl(L, k, n) {
     });
     const step = Math.min(.13, 1.7 / gs.length), t = gs.length > 40 ? .7 : 1;
     if (L.glyphs.rest) { const r = document.createElement('canvas'); r.width = 400; r.height = 500; r.className = 'rest'; r.getContext('2d').putImageData(L.glyphs.rest, 0, 0); d.appendChild(r); }
-    const svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('class', 'ink'); svg.setAttribute('viewBox', '0 0 400 500'); svg.setAttribute('aria-hidden', 'true');
     const ends = {}; word.forEach((w, i) => { ends[w] = i; });
     const rd = i => (ends[word[i]] * step + t * .7).toFixed(3) + 's';
     const rest = d.querySelector('.rest'); if (rest) rest.style.setProperty('--rd', rd(gs.length - 1));
@@ -1405,22 +1631,78 @@ function layerEl(L, k, n) {
       const dl = (i * step).toFixed(3) + 's';
       c.style.setProperty('--d', dl); c.style.setProperty('--t', t + 's'); c.style.setProperty('--rd', rd(i));
       d.appendChild(c);
-      if (g.path) { const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', g.path.d); p.style.setProperty('--len', Math.ceil(g.path.len + 2)); p.style.setProperty('--d', dl); p.style.setProperty('--t', t + 's'); svg.appendChild(p); }
     });
-    d.appendChild(svg);
-    d.dataset.total = ((gs.length - 1) * step + t + .6).toFixed(2);
+    let end = (gs.length - 1) * step;
+    if (L.pen) {
+      /* every rim is traced with the letter it belongs to: the smallest letter whose box holds its middle. Rims of
+         lettering too pale to have been cut into letters follow the letter before them in reading order, and are
+         themselves taken line by line and left to right, the rims of one letter together */
+      const ink = cvs(400, 500), lone = new Map(); ink.className = 'ink'; ink.setAttribute('aria-hidden', 'true'); ink.edge = L.pen.edge;
+      ink.pen = L.pen.loops.map(r => { const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, q = { r, d: 0, t }; let hit = -1, ha = 1e9, prev = -1;
+        gs.forEach((g, i) => { if (cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h) { if (g.w * g.h < ha) { ha = g.w * g.h; hit = i; } } else if (g.y + g.h <= cy || (g.y <= cy && g.x + g.w / 2 < cx)) prev = i; });
+        if (hit >= 0) q.d = hit * step; else (lone.get(prev) || lone.set(prev, []).get(prev)).push({ q, cx, cy, y0: r.y0, y1: r.y1 });
+        return q; });
+      lone.forEach((rs, prev) => {
+        const rows = []; rs.sort((a, b) => (b.y1 - b.y0) - (a.y1 - a.y0)).forEach(a => { const row = rows.find(l => a.cy >= l.y0 && a.cy <= l.y1); if (row) row.rs.push(a); else rows.push({ y0: a.y0, y1: a.y1, rs: [a] }); });
+        let j = 0; rows.sort((a, b) => a.y0 - b.y0).forEach(row => { let last = -1e9; row.rs.sort((a, b) => a.cx - b.cx).forEach(a => { if (a.cx - last > 4) j++; last = a.cx; a.q.d = Math.min((prev + j) * step, (gs.length - 1) * step + .5); if (a.q.d > end) end = a.q.d; }); });
+      });
+      d.appendChild(ink);
+    }
+    if (L.shine) d.append(...L.shine);
+    /* the writing is over when the last letter and the last rim are done */
+    d.dataset.total = (end + t + .6).toFixed(2);
     return d;
   }
   d.appendChild(L.canvas); return d;
 }
-/* the gold pen traces each letter, then the letter fills in behind it */
-let inkT1 = 0, inkT2 = 0;
+/* the gold pen traces each letter, then the letter fills in behind it. The pen's strokes are drawn broad on a canvas
+   out of sight; what is shown is the picture of the hairlines wherever those strokes have passed, so all the pen ever
+   leaves is the lettering's own rim: the line follows the letters exactly, corner for corner. Each time only the new
+   stretch of every rim is stroked, and only the part of the picture around those stretches is redrawn; it is done
+   thirty times a second, which is as smooth as a pen needs and leaves every other frame to the rest of the card */
+let inkT1 = 0, inkT2 = 0, penRaf = 0, penAcc = null;
+function penRun(ink) {
+  cancelAnimationFrame(penRaf);
+  const W = ink.width, H = ink.height, x = ink.getContext('2d');
+  if (!penAcc) { penAcc = cvs(W, H); const c = penAcc.getContext('2d'); c.lineWidth = 6; c.lineJoin = c.lineCap = 'round'; c.strokeStyle = '#fff'; }
+  const acc = penAcc.getContext('2d'); acc.clearRect(0, 0, W, H); x.clearRect(0, 0, W, H);
+  const t0 = performance.now(), ease = u => u < .5 ? 2 * u * u : 1 - (2 - 2 * u) * (2 - 2 * u) / 2;
+  let live = ink.pen.map(q => ({ r: q.r, d: q.d, t: q.t, at: 0, k: 0 })), drawn = 0;
+  const frame = now => {
+    if (!ink.isConnected || !lb.open) return;
+    if (now - drawn < 28) { penRaf = requestAnimationFrame(frame); return; }
+    drawn = now;
+    const sec = (now - t0) / 1000, path = new Path2D(); let x0 = W, y0 = H, x1 = 0, y1 = 0;
+    const to = (px, py, first) => { first ? path.moveTo(px, py) : path.lineTo(px, py); if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; };
+    live = live.filter(q => {
+      const u = (sec - q.d) / q.t; if (u <= 0) return true;
+      const r = q.r, xy = r.xy, cum = r.cum, end = u >= 1 ? r.len : r.len * ease(u);
+      if (u < 1 && end - q.at < .4) return true;
+      let k = q.k, f = (q.at - cum[k]) / ((cum[k + 1] - cum[k]) || 1);
+      to(xy[k * 2] + (xy[k * 2 + 2] - xy[k * 2]) * f, xy[k * 2 + 1] + (xy[k * 2 + 3] - xy[k * 2 + 1]) * f, true);
+      while (cum[k + 1] < end) { k++; to(xy[k * 2], xy[k * 2 + 1]); }
+      f = (end - cum[k]) / ((cum[k + 1] - cum[k]) || 1);
+      to(xy[k * 2] + (xy[k * 2 + 2] - xy[k * 2]) * f, xy[k * 2 + 1] + (xy[k * 2 + 3] - xy[k * 2 + 1]) * f);
+      q.at = end; q.k = k; return u < 1;
+    });
+    if (x1 >= x0) {
+      acc.stroke(path);
+      const bx = Math.max(0, Math.floor(x0) - 4), by = Math.max(0, Math.floor(y0) - 4), bw = Math.min(W, Math.ceil(x1) + 4) - bx, bh = Math.min(H, Math.ceil(y1) + 4) - by;
+      /* inside that box: the strokes so far, then the hairlines kept only where the strokes are */
+      x.save(); x.beginPath(); x.rect(bx, by, bw, bh); x.clip();
+      x.clearRect(bx, by, bw, bh); x.drawImage(penAcc, bx, by, bw, bh, bx, by, bw, bh);
+      x.globalCompositeOperation = 'source-in'; x.drawImage(ink.edge, bx, by, bw, bh, bx, by, bw, bh); x.restore();
+    }
+    if (live.length) penRaf = requestAnimationFrame(frame);
+  };
+  penRaf = requestAnimationFrame(frame);
+}
 function replayInk() {
   const t = lyrBox.querySelector('.lyr.type'); if (!t || still) return;
-  const svg = t.querySelector('.ink'); if (!svg) return;
-  svg.querySelectorAll('path').forEach(p => { if (!(+p.style.getPropertyValue('--len') > 4)) p.style.setProperty('--len', Math.ceil(p.getTotalLength() + 2)); });
+  const ink = t.querySelector('.ink'); if (!ink) return;
   clearTimeout(inkT1); clearTimeout(inkT2);
   t.classList.remove('writing', 'inked', 'hush'); void t.offsetWidth; t.classList.add('writing');
+  penRun(ink);
   const T = (+t.dataset.total || 2) * 1000;
   inkT1 = setTimeout(() => t.classList.add('inked'), T + 300);
   inkT2 = setTimeout(() => t.classList.remove('writing'), T + 1500);
@@ -1457,13 +1739,15 @@ function capIn(delay) {
       { transform: 'translate(0,7%) rotate(5deg)', offset: .78 }, { transform: 'translate(0,-2%) rotate(-2deg)', offset: .9 }, { transform: 'none', opacity: 1 }
     ], { duration: 1700, easing: 'cubic-bezier(.3,.55,.3,1)', fill: 'forwards' });
     TAS.a = 18; TAS.v = 0; TAS.ry = V.ry;
-    setTimeout(() => { TAS.v -= 260; capPuff(); }, 1330);              /* the tassel kicks as the cap lands */
+    setTimeout(() => { if (!lb.classList.contains('prof')) return; TAS.v -= 260; capPuff(); swing(); }, 1330);   /* the tassel kicks as the cap lands */
     a.onfinish = () => capEl.classList.add('done');
     swing();
   }, delay);
 }
-/* the tassel hangs straight down (the cap itself is tilted 14deg) and lags behind the card when it turns */
+/* the tassel hangs straight down (the cap itself is tilted 14deg) and lags behind the card when it turns. Once it hangs
+   still the loop stops; turning the card (or the cap landing) sets it going again */
 function swing() {
+  if (TAS.raf) return;
   let last = performance.now();
   const step = now => {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
@@ -1471,6 +1755,7 @@ function swing() {
     TAS.v += (-60 * (TAS.a + 14 + V.ry * .25) - 2.6 * TAS.v) * dt - dry * 9;
     TAS.a += TAS.v * dt; TAS.a = Math.max(-70, Math.min(42, TAS.a));
     capEl.style.setProperty('--sw', TAS.a.toFixed(2) + 'deg');
+    if (!dry && Math.abs(TAS.v) < .5 && Math.abs(TAS.a + 14 + V.ry * .25) < .06) { TAS.raf = 0; return; }
     TAS.raf = requestAnimationFrame(step);
   };
   TAS.raf = requestAnimationFrame(step);
@@ -1485,12 +1770,13 @@ function capPuff() {
     const an = Math.PI * (1.1 + .8 * u + (Math.random() - .5) * .3), sp = (50 + Math.random() * 120) * k;
     FX.puff.push({ x: cx, y: cy, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, t: 0 });
   }
+  if (FX.wake && !FX.raf) FX.raf = requestAnimationFrame(FX.wake);
 }
-function stopFx() { FX.on = false; cancelAnimationFrame(FX.raf); lb.classList.remove('vip'); const x = fxC.getContext('2d'); x.clearRect(0, 0, fxC.width, fxC.height); }
+function stopFx() { FX.on = false; FX.wake = null; cancelAnimationFrame(FX.raf); FX.raf = 0; lb.classList.remove('vip'); const x = fxC.getContext('2d'); x.clearRect(0, 0, fxC.width, fxC.height); }
 async function startFx(delay) {
   stopFx(); if (still) return;
-  const pts = await crestPoints(); lb.classList.add('vip'); FX.on = true;
-  const dpr = Math.min(2, devicePixelRatio || 1), r = fxC.getBoundingClientRect();
+  const pts = await crestPoints(); batikDress($('.vbv .vbx')); lb.classList.add('vip'); FX.on = true;
+  const dpr = Math.min(fine ? 2 : 1.5, devicePixelRatio || 1), r = fxC.getBoundingClientRect();
   fxC.width = Math.round(r.width * dpr); fxC.height = Math.round(r.height * dpr);
   const x = fxC.getContext('2d'), Wc = fxC.width, Hc = fxC.height, cx = Wc / 2, cy = Hc * .44, S = Wc * .42, n = pts.length;
   const P = pts.map(([u, v, rr, gg, bb]) => {
@@ -1540,9 +1826,11 @@ async function startFx(delay) {
         x.fillStyle = g2; x.fillRect(q.x - R, q.y - R, 2 * R, 2 * R); });
       x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
     }
+    /* nothing left to draw: the canvas rests until the cap lands and throws up its dust */
+    if (t >= 3.4 && !FX.puff.length) { FX.raf = 0; FX.wake = frame; return; }
     FX.raf = requestAnimationFrame(frame);
   };
-  FX.raf = requestAnimationFrame(frame);
+  FX.wake = null; FX.raf = requestAnimationFrame(frame);
 }
 /* deal: the old card is tossed aside and the next one slides in from the other side, landing with a small settle */
 const deal = $('#lbDeal'), cap = $('.lb-cap'), counter = $('#lbN');
@@ -1551,7 +1839,7 @@ const EASE_OUT = 'cubic-bezier(.22,.9,.28,1)', EASE_IN = 'cubic-bezier(.55,0,.8,
 function tossOut(src, dir) {
   const g = document.createElement('div'); g.className = 'ghost'; g.setAttribute('aria-hidden', 'true');
   const n = ((V.ry % 360) + 540) % 360 - 180, ry = Math.abs(n) > 90 ? 0 : n;
-  g.innerHTML = `<img src="${src}" alt="" draggable="false">${tplOf(src) === 'idc' ? idLive(src) : ''}`;
+  g.innerHTML = `<img src="${src}" alt="" draggable="false">`;
   /* it keeps the size of the card it was, even when the next card has another shape */
   const sr = stage.getBoundingClientRect(); Object.assign(g.style, { inset: 'auto', left: '50%', top: '50%', width: sr.width + 'px', height: sr.height + 'px', margin: `${-sr.height / 2}px 0 0 ${-sr.width / 2}px` });
   stage.appendChild(g);
@@ -1865,15 +2153,18 @@ async function prepare(src) {
     return;
   }
   if (tplOf(src) === 'idc') {
-    /* an ID card stays one flat card; its words rise and its dust drifts as on the page, and once it has landed a line
-       of white light is drawn round its edge */
+    /* an ID card flies in as its still picture (show() has asked for it). Once it has landed, the live layer covers the
+       zone, starting from the same rows the picture shows, and a line of white light is drawn round the card's edge */
+    lyrBox.innerHTML = '';
+    if (still) return;
+    let front = null; try { [, front] = await Promise.all([idParts(src), idFront(src)]); } catch (e) { front = null; }
+    if (my !== job || !front) return;
     const d = document.createElement('div'); d.className = 'lyr base'; d.style.setProperty('--k', 0);
-    d.innerHTML = `<img class="idimg" src="${src}" alt="" draggable="false">${idLive(src)}${ID_LINE}`;
-    lyrBox.innerHTML = ''; lyrBox.appendChild(d);
-    const img = d.querySelector('img'); try { await img.decode(); } catch (e) {}
+    d.innerHTML = idLive(src) + ID_LINE; idFill(d.querySelector('.idv'), front);
+    lyrBox.appendChild(d);
+    await sleep(Math.max(0, landAt - performance.now()) + 40);
     if (my !== job) return;
-    lb.classList.add('ready');
-    if (still) d.classList.add('lit'); else setTimeout(() => { if (my === job) d.classList.add('lit'); }, Math.max(0, landAt - performance.now() - 140));
+    lb.classList.add('ready'); d.classList.add('lit');
     return;
   }
   let res = null;
@@ -1894,7 +2185,10 @@ function show(i, dir = 0) {
   const old = $('#lbImg').getAttribute('src');
   at = (i + list.length) % list.length; const p = list[at];
   if (dir && old && lb.open && !still) tossOut(old, dir);
-  $('#lbImg').src = p.img; $('#lbImg').alt = `Poster ${p.name}, ${p.role}`;
+  const pic = $('#lbImg'); pic.alt = `Poster ${p.name}, ${p.role}`; lb.classList.remove('snap');
+  /* an ID card shows its still picture, never the one with the printed heading (unless the making fails) */
+  if (tplOf(p.img) === 'idc') { pic.removeAttribute('src'); const put = u => { if (list[at] !== p) return; pic.src = u; lb.classList.add('snap'); }; idParts(p.img).then(s => put(s.url), () => put(p.img)); }
+  else { pic.src = giltUrl.get(p.img) || p.img; if (GILT.has(p.img)) giltParts(p.img).catch(() => {}); }
   stage.setAttribute('aria-label', `Poster ${p.name}, ${p.role}`);
   $('#lbHint').textContent = 'Seret kad untuk memusing dan membalikkannya.';
   orgOff(); ppOff(); lb.classList.toggle('org', tplOf(p.img) === 'org'); lb.classList.toggle('pp', tplOf(p.img) === 'pp'); lb.classList.toggle('wide', tplOf(p.img) === 'wide'); lb.classList.toggle('idc', tplOf(p.img) === 'idc');
@@ -1920,7 +2214,7 @@ function show(i, dir = 0) {
 }
 function closeLb() {
   if (!lb.open) return;
-  stopFx(); capOut(); orgUnfocus(); if (ppOn) ppDrop();
+  stopFx(); capOut(); orgUnfocus(); if (ppOn) ppDrop(); document.documentElement.classList.remove('viewing');
   if (still) { lb.close(); return; }
   deal.getAnimations().forEach(x => x.cancel());
   const a = deal.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(36px) rotateX(16deg) scale(.92)', opacity: 0 }], { duration: 260, easing: EASE_IN, fill: 'forwards' });
@@ -1933,13 +2227,13 @@ let lbTok = 0;
 $('#groups').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return;
   /* in a deck, a drag is not a tap, and a tap on a card behind brings it to the top instead of opening it */
   const dk = c.closest('.pack'); if (dk) { if (dk.dataset.drag) return; if (!c.classList.contains('top')) { dk.deckTo(+c.dataset.k); return; } }
-  lbTok++; V.hx = V.hy = 0; $('#lbImg').removeAttribute('src'); if (lb.showModal) lb.showModal(); else lb.setAttribute('open', ''); show(+c.dataset.i); });
+  lbTok++; V.hx = V.hy = 0; $('#lbImg').removeAttribute('src'); if (lb.showModal) lb.showModal(); else lb.setAttribute('open', ''); document.documentElement.classList.add('viewing'); show(+c.dataset.i); });
 $('#lbPrev').addEventListener('click', () => show(at - 1, -1));
 $('#lbNext').addEventListener('click', () => show(at + 1, 1));
 $('#lbX').addEventListener('click', closeLb);
 lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
 lb.addEventListener('cancel', e => { e.preventDefault(); if (orgOn) orgUnfocus(); else if (ppOn) ppDrop(); else closeLb(); });
-lb.addEventListener('close', () => { stopFx(); capOut(); });
+lb.addEventListener('close', () => { stopFx(); capOut(); document.documentElement.classList.remove('viewing'); });
 lb.addEventListener('keydown', e => {
   if (e.key === 'Escape') { e.preventDefault(); if (orgOn) orgUnfocus(); else if (ppOn) { ppDrop(); stage.focus(); } else closeLb(); return; }
   /* with a compartment brought forward, the arrows walk through the chart instead of the posters */
