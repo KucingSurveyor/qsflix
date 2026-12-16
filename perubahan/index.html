@@ -720,6 +720,16 @@ dialog.lb.org{width:min(980px,100%)}
 .lb.wide .lyrs{--wp:1150;--wl:calc(var(--wu,5) * (.38 + .62 * var(--gd,0)))}
 .wp{position:absolute;display:block;background-image:var(--img);background-repeat:no-repeat;backface-visibility:hidden;
   transform:translateZ(calc(var(--z) * var(--wl) * 1px)) scale(calc(1 - var(--z) * var(--wl) / var(--wp)))}
+/* touching the thank-you posters in the viewer */
+.lb.wide .wl{pointer-events:auto}
+.lb.wide .wl .wp{pointer-events:auto;cursor:pointer;transition:translate .5s cubic-bezier(.2,.8,.2,1),scale .5s cubic-bezier(.2,.8,.2,1),filter .4s,opacity .4s}
+.lb.wide .wl .wp.hov:not(.on){translate:0 -4px 14px;scale:1.05;filter:brightness(1.12) drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+.lb.wide .wl.focus .wp:not(.on){filter:brightness(.55);opacity:.85}
+.lb.wide .wl .wp.on{animation:none;transform-origin:50% 50% !important;translate:var(--fx) var(--fy) 90px;scale:var(--fs);filter:drop-shadow(0 22px 30px rgba(0,0,0,.7));z-index:9}
+.lb.wide .wl .wd{pointer-events:none}
+.wtag{position:absolute;left:50%;bottom:3%;transform:translate(-50%,10px) translateZ(120px);padding:7px 16px;border-radius:999px;background:rgba(20,6,10,.82);border:1px solid rgba(214,180,110,.55);color:#f2dfb4;font-weight:600;font-size:clamp(13px,1.6vw,17px);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
+.wtag.in{opacity:1;transform:translate(-50%,0) translateZ(120px)}
+@media (prefers-reduced-motion:reduce){.lb.wide .wl .wp{transition:none}}
 /* the polaroids are never quite still */
 .card.wide.vis .wp.pl,.lyrs .wp.pl{animation:wbob 5.6s var(--bd) ease-in-out infinite}
 @keyframes wbob{50%{translate:0 -3px}}
@@ -968,6 +978,37 @@ const pad2 = n => String(n).padStart(2, '0');
 /* the two thank-you posters, measured: the outline of every polaroid (p, lowest first) and small card (c), in thousandths
    of the poster's width (which makes it 868.2 tall). They are cut from the poster itself and lifted off it */
 const WIDE = {"36":{"p":[[521,590,770,694,698,867,658,867,443,777],[648,444,950,503,907,729,604,671],[968,206,999,434,698,479,664,251]],"c":[[134,162,170,314,49,342,13,190],[280,124,316,276,195,304,160,154],[426,90,462,242,341,270,306,118],[573,56,609,208,488,236,452,85],[443,431,479,582,358,611,322,459],[582,225,618,377,497,405,461,253],[147,328,183,479,61,508,26,356],[292,293,328,445,207,473,171,322],[298,465,334,617,213,645,178,493],[304,634,339,786,218,814,183,662],[158,668,194,820,73,848,37,697],[437,259,473,411,352,439,316,288],[153,499,189,651,68,679,32,528],[588,396,624,548,503,576,467,425],[449,599,485,751,364,780,328,628]]},"37":{"p":[[772,242,772,651,227,651,227,242]],"c":[[631,68,631,221,509,221,509,68],[491,68,491,221,368,221,368,68],[349,68,350,220,227,221,226,69],[772,68,772,221,649,221,649,68],[422,672,422,825,299,825,299,672],[561,672,561,825,438,825,438,672],[700,672,700,825,577,825,577,672],[838,672,839,825,716,825,716,672],[283,672,283,825,160,825,160,672],[985,568,985,721,864,721,864,568],[136,568,136,721,13,721,13,569],[985,401,985,555,864,555,864,401],[136,401,136,555,14,555,13,401],[136,234,136,389,14,389,13,235],[985,234,985,389,864,389,864,234]]}}, WH = 868.2;
+/* in the viewer every card and polaroid of a thank-you poster can be touched: it rises under the pointer, and a tap brings it
+   forward to the middle with the member's name; a second tap, or a tap on the poster, sets it back */
+const WNAMES = {"36":["Harith Iskandar","Nadhirah","Nadia","Zulfaqar","Nur Zulaika","Hannah Safiah","Danish","Nur Hidayah","Hanim Karmila","Nabil Ashraf","Ikhwan","Ahmad Mohsin","Faiqah Zahirah","Wahda","Aini Najiha","Kenangan bersama","Kenangan bersama","Kenangan bersama"],"37":["Harith Iskandar","Nadhirah","Nadia","Zulfaqar","Nur Zulaika","Hannah Safiah","Danish","Nur Hidayah","Hanim Karmila","Nabil Ashraf","Ikhwan","Ahmad Mohsin","Faiqah Zahirah","Wahda","Aini Najiha","Kenangan bersama"]};
+function widePlay(w, n) {
+  const ps = [...w.querySelectorAll('.wp')], tag = document.createElement('span'); let on = null;
+  tag.className = 'wtag'; w.appendChild(tag);
+  const drop = () => { if (!on) return; on.classList.remove('on'); on = null; w.classList.remove('focus'); tag.classList.remove('in'); };
+  ps.forEach((el, k) => {
+    el.dataset.nm = WNAMES[n][k] || '';
+    el.addEventListener('pointerenter', () => el.classList.add('hov'));
+    el.addEventListener('pointerleave', () => el.classList.remove('hov'));
+    let down = null;
+    el.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, performance.now()]; });
+    el.addEventListener('click', e => e.stopPropagation());
+    /* the stage captures the pointer for its own drag, so a tap is read from where the finger lifts */
+    addEventListener('pointerup', e => { if (!down || !w.isConnected) return; const [x, y, t] = down; down = null;
+      if (Math.hypot(e.clientX - x, e.clientY - y) > 8 || performance.now() - t > 450) return;
+      e.stopPropagation(); pick();
+      addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true }); }, true);
+    const pick = () => {
+      if (on === el) return drop();
+      drop();
+      const big = el.classList.contains('pl') ? 1.25 : Math.min(2.1, .62 * w.offsetHeight / el.offsetHeight);
+      el.style.setProperty('--fx', (w.offsetWidth / 2 - el.offsetLeft - el.offsetWidth / 2).toFixed(1) + 'px');
+      el.style.setProperty('--fy', (w.offsetHeight / 2 - el.offsetTop - el.offsetHeight / 2).toFixed(1) + 'px');
+      el.style.setProperty('--fs', big);
+      on = el; el.classList.add('on'); w.classList.add('focus');
+      tag.textContent = el.dataset.nm; tag.classList.add('in');
+    };
+  });
+}
 const wideNo = src => { const m = /2425-(3[67])\.webp$/.exec(src); return m ? m[1] : ''; };
 const wideShadow = (n, all) => { const W = WIDE[n], sv = (k, ps) => `<svg class="wsh ${k}" viewBox="0 0 1000 ${WH}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${ps.map(a => `<polygon points="${a.join(' ')}"/>`).join('')}</svg>`;
   return (all ? sv('c', W.c) : '') + sv('p', W.p) + sv('k', all ? W.c.concat(W.p) : W.p); };
@@ -2316,7 +2357,7 @@ async function prepare(src) {
     d.innerHTML = `<img class="idimg" src="${src}" alt="" draggable="false">${wideShadow(n, true)}`;
     w.className = 'wl'; w.style.setProperty('--img', `url(${src})`);
     w.innerHTML = `<span class="wd lo">${wideDust(n, 16, 3)}</span>${widePieces(n, true)}<span class="wd hi">${wideDust(n, 28, 11)}</span>`;
-    lyrBox.innerHTML = ''; lyrBox.append(d, w);
+    lyrBox.innerHTML = ''; lyrBox.append(d, w); widePlay(w, n);
     try { await d.querySelector('img').decode(); } catch (e) {}
     if (my !== job) return;
     ppUnit(); lb.classList.add('ready');
