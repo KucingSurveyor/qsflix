@@ -212,7 +212,11 @@ button{font:inherit;color:inherit}
 .fl-sem li::before{content:"";flex:none;width:7px;height:7px;transform:translateY(-2px) rotate(45deg);background:linear-gradient(135deg,#f6e3a8,#9b7531)}
 .fl-sem.in li{opacity:1;transform:none}
 /* QS Festival: hovering it (or tapping it on a phone) opens a small photo card that plays the festival's events */
-.fl-sem li.qsd{position:relative;cursor:pointer;outline:none}
+.fl-sem li.qsd{position:relative;cursor:pointer;outline:none;flex-wrap:wrap}
+.qsd-in{display:inline-flex;align-items:baseline;gap:8px;color:inherit;text-decoration:none}
+.qsd-in small{font-size:10.5px;font-weight:600;letter-spacing:.04em;color:#e9c977;border:1px solid rgba(212,168,63,.5);border-radius:99px;padding:2px 7px;white-space:nowrap}
+@media (hover:hover){.qsd-in:hover{color:#f6e19a}}
+.qsd-in.kf{border-bottom:1px dashed rgba(212,168,63,.55)}.qsd-in.kf svg{width:15px;height:15px;align-self:center;fill:none;stroke:var(--gold);stroke-width:1.6;opacity:.85}
 .fl-sem li.qsd>u{text-decoration:none;border-bottom:1px dashed rgba(212,168,63,.55)}
 .fl-sem li.qsd>svg{flex:none;width:15px;height:15px;align-self:center;fill:none;stroke:var(--gold);stroke-width:1.6;opacity:.85}
 .qsd-c{position:absolute;z-index:6;left:20px;bottom:calc(100% + 12px);width:min(300px,78vw);aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:#1a0609;
@@ -220,6 +224,8 @@ button{font:inherit;color:inherit}
 .qsd.open .qsd-c{opacity:1;visibility:visible;transform:none;transition:opacity .28s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
 .qsd-c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
 .qsd-c img.on{opacity:1}
+.qsd-c i{position:absolute;top:9px;right:9px;font:600 11px/1 var(--sans,inherit);font-style:normal;color:#fff;background:rgba(110,13,22,.85);border:1px solid rgba(212,168,63,.6);padding:6px 9px;border-radius:99px}
+.qsd.open .qsd-c{pointer-events:auto;cursor:pointer}
 .qsd-c b{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 9px;font:600 12.5px/1.2 var(--sans,inherit);letter-spacing:.02em;color:#f6e19a;background:linear-gradient(transparent,rgba(10,2,4,.85))}
 @media (max-width:700px){.fl-sem{grid-template-columns:1fr}.fl-eps{grid-auto-columns:46%}.fl-cap{padding-top:50px}.fl-ep span{font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){.fl-sl.on .ph{animation:none}.fl-sl{transition:none}.fl-sem li{opacity:1;transform:none;transition:none}}
@@ -1021,7 +1027,7 @@ const gi = name => { const k = GI_OF[name] || name, d = GI[k]; return d ? `<svg 
    'p' marks a portrait photo, shown whole on the screen over a blurred copy of itself */
 const FLASH = {
   sem: [['Semester September 25’ hingga Februari 26’', ['QS Kembara Fakulti', 'Pencarian Sekretariat PERUBAHAN', 'Ice breaking PERUBAHAN', 'QS Majlis Anugerah Dekan', 'QS Bowling Championship', 'ESKEP25’', 'Ohana Splash Market (IDEAS)', 'QS Bacaan Yasin Perdana']],
-        ['Semester Mac hingga Ogos 26’', ['QS Festival', 'QS Cultural Run', 'QS Fun Fair', 'QS Got Talent', 'QS eSports Tournament', 'QS TikTok Challenge', 'QS Majlis Anugerah Dekan', 'Annual General Meeting', 'QS Watikah Pelantikan CR/ACR', 'QS Bacaan Yasin Perdana']]],
+        ['Semester Mac hingga Ogos 26’', ['QS Festival', 'QS Talk', 'QS Cultural Run', 'QS Amazing Race', 'QS Moot Arbitration', 'QS Fun Fair', 'QS Got Talent', 'QS eSports Tournament', 'QS TikTok Challenge', 'QS Majlis Anugerah Dekan', 'Annual General Meeting', 'QS Watikah Pelantikan CR/ACR', 'QS Bacaan Yasin Perdana']]],
   biro: [['kerjaya','Kerjaya & Hubungan Majikan','llpllll'],['sukan','Sukan & Kebudayaan','llllllllllll'],['kepimpinan','Kepimpinan','llllllllll'],['komunikasi','Komunikasi & Imej Korporat','ppplllpp'],['kerohanian','Kerohanian & Kebajikan','lllllll'],['keusahawanan','Keusahawanan','pppl'],['publisiti','Publisiti','llllll'],['akademik','Akademik','llll']]
 };
 /* the advisors' gold frame, drawn over their poster (its own frame was taken out of the picture so this one can move) */
@@ -1161,10 +1167,12 @@ function flashHTML() {
       <div class="fl-cap" aria-live="polite"><b></b><span></span></div>
     </div>
     <div class="fl-eps">${FLASH.biro.map(([id, name, k], b) => `<button class="fl-ep" type="button" data-b="${b}" aria-label="${esc(name)}, ${k.length} gambar"><img src="${flSrc(id, 0)}" alt="" loading="lazy" decoding="async"><span>${esc(name)}</span><i></i></button>`).join('')}</div>
-    <div class="fl-sem">${FLASH.sem.map(([h, xs]) => `<div><h4>${esc(h)}</h4><ol>${xs.map((x, i) => x === 'QS Festival' ? `<li class="qsd" style="--i:${i}" tabindex="0" aria-label="QS Festival, lihat gambar"><u>${esc(x)}</u><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></li>` : `<li style="--i:${i}">${esc(x)}</li>`).join('')}</ol></div>`).join('')}</div>
+    <div class="fl-sem">${FLASH.sem.map(([h, xs]) => `<div><h4>${esc(h)}</h4><ol>${xs.map((x, i) => x === 'QS Festival' ? `<li class="qsd" style="--i:${i}" tabindex="0" aria-label="QS Festival, lihat gambar"><u>${esc(x)}</u><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></li>` : QSD_SUB[x] ? `<li style="--i:${i}"><a class="qsd-in" href="qsfestival/#${QSD_SUB[x]}">${esc(x)}<small>QS Festival</small></a></li>` : x === 'QS Majlis Anugerah Dekan' ? `<li style="--i:${i}"><a class="qsd-in kf" href="${/Mac/.test(h) ? 'anugerah-mac/' : 'anugerah-sep/'}">${esc(x)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></a></li>` : x === 'QS Kembara Fakulti' ? `<li style="--i:${i}"><a class="qsd-in kf" href="kembara/">${esc(x)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></a></li>` : `<li style="--i:${i}">${esc(x)}</li>`).join('')}</ol></div>`).join('')}</div>
   </section>`;
 }
 /* QS Festival's photo card: the pictures load only when it is first opened, then cross-fade one by one while it is open */
+/* events that were part of QS Festival: each carries a small tag and opens its own part of the festival gallery */
+const QSD_SUB = { 'QS Talk': 'qstalk', 'QS Amazing Race': 'amazingrace', 'QS Moot Arbitration': 'moot', 'QS Cultural Run': 'culturalrun', 'QS Got Talent': 'gottalent', 'QS eSports Tournament': 'egames' };
 const QSD = [['pendaftaran', 'Pendaftaran & Merchandise', 5], ['qstalk', 'QS Talk', 6], ['egames', 'E-Games PUBG & ML', 4], ['moot', 'Moot Arbitration', 6], ['culturalrun', 'QS Cultural Run', 4], ['amazingrace', 'QS Amazing Race', 4], ['gottalent', 'QS Got Talent', 5]];
 function qsdInit(li) {
   if (!li) return;
@@ -1174,13 +1182,16 @@ function qsdInit(li) {
     const nx = ims[(k + 1) % ims.length]; if (!nx.src) nx.src = nx.dataset.src; };
   const open = () => {
     if (!card) { card = document.createElement('span'); card.className = 'qsd-c'; card.setAttribute('aria-hidden', 'true');
-      card.innerHTML = pics.map(p => `<img alt="" decoding="async" data-src="${p.src}">`).join('') + '<b></b>'; li.appendChild(card); card.querySelector('img').src = pics[0].src; }
+      card.innerHTML = pics.map(p => `<img alt="" decoding="async" data-src="${p.src}">`).join('') + '<b></b><i>Buka galeri</i>'; li.appendChild(card); card.querySelector('img').src = pics[0].src; }
     li.classList.add('open'); show(at); clearInterval(t); if (!still) t = setInterval(() => { at = (at + 1) % pics.length; show(at); }, 1600);
   };
   const close = () => { li.classList.remove('open'); clearInterval(t); };
   li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') open(); });
   li.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') close(); });
-  li.addEventListener('click', e => { if (e.pointerType === 'mouse') return; li.classList.contains('open') ? close() : open(); });
+  /* a click with the mouse, or a tap on the open card, goes to the festival's own gallery page; a first tap on a phone opens the card */
+  const go = () => { location.href = 'qsfestival/'; };
+  li.addEventListener('click', e => { if (e.pointerType === 'mouse' || (card && card.contains(e.target))) return go(); li.classList.contains('open') ? close() : open(); });
+  li.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
   li.addEventListener('focus', () => { if (li.matches(':focus-visible')) open(); }); li.addEventListener('blur', close);
   document.addEventListener('pointerdown', e => { if (!li.contains(e.target)) close(); });
 }
@@ -2353,6 +2364,19 @@ $$('[data-s]').forEach(b => b.addEventListener('click', () => {
 addEventListener('hashchange', () => { if (/^#sesi-/.test(location.hash)) render(fromHash()); });
 render(fromHash());
 }
+</script>
+<script>
+/* Anugerah Dekan: a click opens a circle of the page's colour with golden butterflies flying out, then the page loads */
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="anugerah-"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  e.preventDefault(); const red = a.getAttribute('href').startsWith('anugerah-sep'), x = e.clientX || innerWidth / 2, y = e.clientY || innerHeight / 2;
+  const o = document.createElement('div'); o.style.cssText = `position:fixed;inset:0;z-index:9999;pointer-events:none;background:${red ? '#4a070c' : '#08291e'};clip-path:circle(0 at ${x}px ${y}px);transition:clip-path .7s cubic-bezier(.6,0,.3,1)`;
+  for (let i = 0; i < 26; i++) { const b = document.createElement('i'), ang = Math.random() * 6.283, d = 160 + Math.random() * 420;
+    b.textContent = '🦋'; b.style.cssText = `position:absolute;left:${x}px;top:${y}px;font-size:${14 + Math.random() * 18}px;filter:sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.2) drop-shadow(0 0 6px #f3cf72);transition:transform .9s cubic-bezier(.2,.7,.3,1) ${Math.random() * .2}s,opacity .9s ease .3s;transform:translate(-50%,-50%)`;
+    o.appendChild(b); requestAnimationFrame(() => requestAnimationFrame(() => { b.style.transform = `translate(calc(-50% + ${Math.cos(ang) * d}px),calc(-50% + ${Math.sin(ang) * d}px)) rotate(${(Math.random() - .5) * 60}deg)`; b.style.opacity = 0; })); }
+  document.body.appendChild(o); requestAnimationFrame(() => requestAnimationFrame(() => { o.style.clipPath = `circle(150% at ${x}px ${y}px)`; }));
+  setTimeout(() => { location.href = a.href; }, 750);
+});
 </script>
 </body>
 </html>
