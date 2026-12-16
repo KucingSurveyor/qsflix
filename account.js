@@ -50,30 +50,30 @@ const st = document.createElement('style'); st.textContent = css; document.head.
 /* ---------- butang ---------- */
 const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/></svg>';
 const btn = document.createElement('button');
-btn.type = 'button'; btn.className = 'qa-btn'; btn.innerHTML = icon; btn.title = 'Log masuk / Daftar akaun'; btn.setAttribute('aria-label', 'Log masuk atau daftar akaun');
+btn.type = 'button'; btn.className = 'qa-btn'; btn.innerHTML = icon; btn.title = 'Sign in / Create account'; btn.setAttribute('aria-label', 'Sign in or create an account');
 const mount = document.querySelector('.hud-r') || document.querySelector('#topnav') || document.querySelector('.topbar .wrap');
 if (mount) { if (mount.classList.contains('hud-r')) mount.prepend(btn); else mount.appendChild(btn); }
 else { btn.classList.add('qa-fixed'); document.body.appendChild(btn); }
 
 /* ---------- dialog ---------- */
-const dlg = document.createElement('dialog'); dlg.className = 'qa-dlg'; dlg.setAttribute('aria-label', 'Akaun QSflix');
+const dlg = document.createElement('dialog'); dlg.className = 'qa-dlg'; dlg.setAttribute('aria-label', 'QSflix account');
 document.body.appendChild(dlg);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let mode = 'in';
 
 function viewAuth(msg = '', ok = false) {
   const up = mode === 'up';
-  dlg.innerHTML = `<div class="qa-in"><button class="qa-x" type="button" aria-label="Tutup">×</button>
-  <h2 class="qa-h">${up ? 'Daftar akaun' : 'Log masuk'}</h2>
-  <p class="qa-sub">Simpan progress game anda dan sambung di mana-mana peranti.</p>
-  <div class="qa-tabs" role="tablist"><button type="button" role="tab" data-m="in" aria-selected="${!up}">Log masuk</button><button type="button" role="tab" data-m="up" aria-selected="${up}">Daftar akaun</button></div>
+  dlg.innerHTML = `<div class="qa-in"><button class="qa-x" type="button" aria-label="Close">×</button>
+  <h2 class="qa-h">${up ? 'Create account' : 'Sign in'}</h2>
+  <p class="qa-sub">Save your game progress and pick up on any device.</p>
+  <div class="qa-tabs" role="tablist"><button type="button" role="tab" data-m="in" aria-selected="${!up}">Sign in</button><button type="button" role="tab" data-m="up" aria-selected="${up}">Create account</button></div>
   <form class="qa-f" novalidate>
-    ${up ? '<label for="qa-n">Nama</label><input id="qa-n" name="n" autocomplete="nickname" maxlength="40" required>' : ''}
-    <label for="qa-e">Emel</label><input id="qa-e" name="e" type="email" autocomplete="email" required>
-    <label for="qa-p">Kata laluan</label><input id="qa-p" name="p" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" minlength="6" required>
-    <button class="qa-go" type="submit">${up ? 'Daftar akaun' : 'Log masuk'}</button>
-    ${GOOGLE ? '<button class="qa-g" type="button" data-g>Teruskan dengan Google</button>' : ''}
-    ${up ? '' : '<button class="qa-link" type="button" data-forgot>Lupa kata laluan?</button>'}
+    ${up ? '<label for="qa-n">Name</label><input id="qa-n" name="n" autocomplete="nickname" maxlength="40" required>' : ''}
+    <label for="qa-e">Email</label><input id="qa-e" name="e" type="email" autocomplete="email" required>
+    <label for="qa-p">Password</label><input id="qa-p" name="p" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" minlength="6" required>
+    <button class="qa-go" type="submit">${up ? 'Create account' : 'Sign in'}</button>
+    ${GOOGLE ? '<button class="qa-g" type="button" data-g>Continue with Google</button>' : ''}
+    ${up ? '' : '<button class="qa-link" type="button" data-forgot>Forgot password?</button>'}
     <p class="qa-msg${ok ? ' ok' : ''}" role="status">${esc(msg)}</p>
   </form></div>`;
   wire();
@@ -82,10 +82,10 @@ function viewAuth(msg = '', ok = false) {
 function viewMe() {
   const name = user.user_metadata?.name || user.email.split('@')[0];
   const keys = Object.keys(snapshot()).length;
-  dlg.innerHTML = `<div class="qa-in"><button class="qa-x" type="button" aria-label="Tutup">×</button>
+  dlg.innerHTML = `<div class="qa-in"><button class="qa-x" type="button" aria-label="Close">×</button>
   <div class="qa-me"><div class="qa-av">${esc(name[0].toUpperCase())}</div><div><h2 class="qa-h">${esc(name)}</h2><p class="qa-sub" style="margin:0">${esc(user.email)}</p></div></div>
-  <div class="qa-stat" role="status">✓ Progress disimpan dalam akaun anda${keys ? ` (${keys} rekod)` : ''}. Ia dikemas kini sendiri semasa anda bermain.</div>
-  <button class="qa-out" type="button" data-out>Log keluar</button></div>`;
+  <div class="qa-stat" role="status">✓ Your progress is saved to your account${keys ? ` (${keys} records)` : ''}. It updates by itself while you play.</div>
+  <button class="qa-out" type="button" data-out>Sign out</button></div>`;
   wire();
 }
 
@@ -104,14 +104,14 @@ dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
 const say = (m, ok) => { const p = dlg.querySelector('.qa-msg'); if (p) { p.textContent = m; p.classList.toggle('ok', !!ok); } };
 const MSG = {
-  'Invalid login credentials': 'Emel atau kata laluan salah.',
-  'Email not confirmed': 'Emel belum disahkan. Semak peti masuk anda.',
-  'User already registered': 'Emel ini sudah ada akaun. Sila log masuk.',
+  'Invalid login credentials': 'Wrong email or password.',
+  'Email not confirmed': 'Email not confirmed yet. Check your inbox.',
+  'User already registered': 'This email already has an account. Please sign in.',
 };
-const human = e => MSG[e?.message] || (/rate|seconds/i.test(e?.message || '') ? 'Terlalu banyak cubaan. Cuba lagi sebentar lagi.' : (e?.message || 'Ada masalah. Cuba lagi.'));
+const human = e => MSG[e?.message] || (/rate|seconds/i.test(e?.message || '') ? 'Too many tries. Please wait a moment and try again.' : (e?.message || 'Something went wrong. Please try again.'));
 
 async function client() {
-  if (!ready) throw new Error('Akaun belum disambungkan ke pelayan. Sila cuba lagi kemudian.');
+  if (!ready) throw new Error('Accounts are not connected yet. Please try again later.');
   if (!sb) { const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'); sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
   return sb;
 }
@@ -120,16 +120,16 @@ async function submit(e) {
   e.preventDefault();
   const f = e.target, go = f.querySelector('.qa-go');
   const email = f.e.value.trim(), pass = f.p.value, name = f.n ? f.n.value.trim() : '';
-  if (mode === 'up' && !name) return say('Sila isi nama.');
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say('Sila isi emel yang betul.');
-  if (pass.length < 6) return say('Kata laluan sekurang-kurangnya 6 aksara.');
+  if (mode === 'up' && !name) return say('Please enter your name.');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say('Please enter a valid email.');
+  if (pass.length < 6) return say('Password must be at least 6 characters.');
   go.disabled = true; say('');
   try {
     const c = await client();
     if (mode === 'up') {
       const { data, error } = await c.auth.signUp({ email, password: pass, options: { data: { name }, emailRedirectTo: location.href } });
       if (error) throw error;
-      if (!data.session) { mode = 'in'; viewAuth('Akaun dibuat. Semak emel anda untuk pautan pengesahan, kemudian log masuk.', true); return; }
+      if (!data.session) { mode = 'in'; viewAuth('Account created. Check your email for the confirmation link, then sign in.', true); return; }
     } else {
       const { error } = await c.auth.signInWithPassword({ email, password: pass });
       if (error) throw error;
@@ -145,8 +145,8 @@ async function google() {
 
 async function forgot() {
   const email = dlg.querySelector('#qa-e').value.trim();
-  if (!email) return say('Isi emel dahulu, kemudian tekan "Lupa kata laluan?".');
-  try { const c = await client(); const { error } = await c.auth.resetPasswordForEmail(email, { redirectTo: location.href }); if (error) throw error; say('Pautan untuk tukar kata laluan telah dihantar ke emel anda.', true); }
+  if (!email) return say('Enter your email first, then tap "Forgot password?".');
+  try { const c = await client(); const { error } = await c.auth.resetPasswordForEmail(email, { redirectTo: location.href }); if (error) throw error; say('A link to reset your password has been sent to your email.', true); }
   catch (err) { say(human(err)); }
 }
 
@@ -211,8 +211,8 @@ addEventListener('pagehide', () => { if (user) push(true); });
 function setUser(u) {
   user = u || null;
   btn.classList.toggle('in', !!user);
-  if (user) { const n = user.user_metadata?.name || user.email; btn.textContent = n[0].toUpperCase(); btn.title = 'Akaun: ' + n; btn.setAttribute('aria-label', 'Akaun ' + n); }
-  else { btn.innerHTML = icon; btn.title = 'Log masuk / Daftar akaun'; btn.setAttribute('aria-label', 'Log masuk atau daftar akaun'); }
+  if (user) { const n = user.user_metadata?.name || user.email; btn.textContent = n[0].toUpperCase(); btn.title = 'Account: ' + n; btn.setAttribute('aria-label', 'Account ' + n); }
+  else { btn.innerHTML = icon; btn.title = 'Sign in / Create account'; btn.setAttribute('aria-label', 'Sign in or create an account'); }
 }
 
 if (ready) {
@@ -227,7 +227,7 @@ if (ready) {
           const changed = await pull();
           if (dlg.open) dlg.close();
           if (changed) location.reload(); // papar progress yang dipulihkan
-        } catch (e) { if (dlg.open) say('Log masuk berjaya, tetapi progress belum dapat disegerakkan. Cuba muat semula.'); }
+        } catch (e) { if (dlg.open) say('Signed in, but progress could not sync yet. Try reloading.'); }
       }
     });
   }).catch(() => {});
@@ -264,39 +264,39 @@ async function loadReviews(lab) {
 const summary = rows => rows.length ? { avg: rows.reduce((a, r) => a + r.rating, 0) / rows.length, n: rows.length } : { avg: 0, n: 0 };
 
 async function openReviews(lab) {
-  dlg.innerHTML = `<div class="qa-in"><button class="qa-x" type="button" aria-label="Tutup">×</button>
-    <h2 class="qa-h">Ulasan ${esc(LABS[lab])}</h2><p class="qa-sub">Apa pendapat anda tentang game ini?</p><div class="qa-body"><p class="qa-sub">Memuatkan…</p></div></div>`;
+  dlg.innerHTML = `<div class="qa-in"><button class="qa-x" type="button" aria-label="Close">×</button>
+    <h2 class="qa-h">${esc(LABS[lab])} reviews</h2><p class="qa-sub">What do you think of this game?</p><div class="qa-body"><p class="qa-sub">Loading…</p></div></div>`;
   dlg.querySelector('.qa-x').onclick = () => dlg.close();
   if (!dlg.open) dlg.showModal();
   let rows = [];
-  try { rows = await loadReviews(lab); } catch (e) { dlg.querySelector('.qa-body').innerHTML = `<p class="qa-msg">${esc(ready ? 'Ulasan tidak dapat dimuatkan. Cuba lagi sebentar lagi.' : 'Ulasan belum dibuka. Sila cuba lagi kemudian.')}</p>`; return; }
+  try { rows = await loadReviews(lab); } catch (e) { dlg.querySelector('.qa-body').innerHTML = `<p class="qa-msg">${esc(ready ? 'Reviews could not load. Please try again shortly.' : 'Reviews are not open yet. Please try again later.')}</p>`; return; }
   const mine = user && rows.find(r => r.user_id === user.id), s = summary(rows);
   let pick = mine ? mine.rating : 0;
   const body = dlg.querySelector('.qa-body');
   body.innerHTML = `
-    <div class="qa-avg">${s.n ? `<b>${s.avg.toFixed(1)}</b><span class="s" style="color:#f2b51b">${starTxt(Math.round(s.avg))}</span><span>${s.n} ulasan</span>` : '<span>Belum ada ulasan. Jadilah yang pertama.</span>'}</div>
+    <div class="qa-avg">${s.n ? `<b>${s.avg.toFixed(1)}</b><span class="s" style="color:#f2b51b">${starTxt(Math.round(s.avg))}</span><span>${s.n} review${s.n === 1 ? '' : 's'}</span>` : '<span>No reviews yet. Be the first.</span>'}</div>
     ${user ? `<form class="qa-f" novalidate>
-      <label>Bintang anda</label>
-      <div class="qa-stars" role="radiogroup" aria-label="Bintang">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" role="radio" aria-label="${n} bintang">★</button>`).join('')}</div>
-      <label for="qa-c">Komen (pilihan)</label><textarea id="qa-c" maxlength="500" placeholder="Apa yang awak suka, atau apa yang boleh diperbaiki?">${esc(mine?.comment || '')}</textarea>
-      <button class="qa-go" type="submit">${mine ? 'Kemas kini ulasan' : 'Hantar ulasan'}</button>
+      <label>Your rating</label>
+      <div class="qa-stars" role="radiogroup" aria-label="Rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" role="radio" aria-label="${n} star${n > 1 ? 's' : ''}">★</button>`).join('')}</div>
+      <label for="qa-c">Comment (optional)</label><textarea id="qa-c" maxlength="500" placeholder="What did you like, or what could be better?">${esc(mine?.comment || '')}</textarea>
+      <button class="qa-go" type="submit">${mine ? 'Update review' : 'Post review'}</button>
       <p class="qa-msg" role="status"></p></form>`
-    : `<button class="qa-go" type="button" data-login>Log masuk untuk beri ulasan</button>`}
-    <div class="qa-list">${rows.map(r => `<div class="qa-it"><span class="s">${starTxt(r.rating)}</span><small>${esc(r.display_name || 'Pemain')} · ${new Date(r.created_at).toLocaleDateString('ms-MY')}</small>${r.comment ? `<p>${esc(r.comment)}</p>` : ''}</div>`).join('')}</div>`;
-  const lg = body.querySelector('[data-login]'); if (lg) lg.onclick = () => { mode = 'in'; viewAuth('Log masuk dahulu untuk memberi ulasan.', true); };
+    : `<button class="qa-go" type="button" data-login>Sign in to write a review</button>`}
+    <div class="qa-list">${rows.map(r => `<div class="qa-it"><span class="s">${starTxt(r.rating)}</span><small>${esc(r.display_name || 'Player')} · ${new Date(r.created_at).toLocaleDateString('en-GB')}</small>${r.comment ? `<p>${esc(r.comment)}</p>` : ''}</div>`).join('')}</div>`;
+  const lg = body.querySelector('[data-login]'); if (lg) lg.onclick = () => { mode = 'in'; viewAuth('Sign in first to write a review.', true); };
   const f = body.querySelector('form'); if (!f) return;
   const paint = () => f.querySelectorAll('.qa-stars button').forEach(b => { b.classList.toggle('on', +b.dataset.n <= pick); b.setAttribute('aria-checked', +b.dataset.n === pick); });
   f.querySelectorAll('.qa-stars button').forEach(b => b.onclick = () => { pick = +b.dataset.n; paint(); }); paint();
   f.onsubmit = async e => {
     e.preventDefault(); const msg = f.querySelector('.qa-msg');
-    if (!pick) { msg.textContent = 'Pilih bilangan bintang dahulu.'; return; }
+    if (!pick) { msg.textContent = 'Pick a star rating first.'; return; }
     const go = f.querySelector('.qa-go'); go.disabled = true;
     try {
       const c = await client();
       const { error } = await c.from('reviews').upsert({ user_id: user.id, lab, rating: pick, comment: f.querySelector('textarea').value.trim().slice(0, 500) || null, display_name: user.user_metadata?.name || user.email.split('@')[0] }, { onConflict: 'user_id,lab' });
       if (error) throw error;
       await openReviews(lab); refreshChips();
-      const m2 = dlg.querySelector('.qa-avg'); if (m2) m2.insertAdjacentHTML('afterend', '<p class="qa-msg ok" role="status">Terima kasih! Ulasan anda disimpan.</p>');
+      const m2 = dlg.querySelector('.qa-avg'); if (m2) m2.insertAdjacentHTML('afterend', '<p class="qa-msg ok" role="status">Thank you! Your review is saved.</p>');
     } catch (err) { msg.textContent = human(err); go.disabled = false; }
   };
 }
@@ -304,13 +304,13 @@ async function openReviews(lab) {
 /* butang ulasan: dalam lab di sebelah butang akaun, dan cip bintang pada kad lab di halaman utama */
 const chips = [];
 if (labHere) {
-  const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'qa-rv'; rb.innerHTML = '<b>★</b><span>Ulasan</span>'; rb.title = 'Beri ulasan untuk game ini';
+  const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'qa-rv'; rb.innerHTML = '<b>★</b><span>Reviews</span>'; rb.title = 'Rate this game';
   rb.onclick = () => openReviews(labHere); btn.after(rb); chips.push([rb, labHere, true]);
 } else {
   document.querySelectorAll('.site').forEach(card => {
     const a = card.querySelector('a[href^="lab/"]'), lab = a && (a.getAttribute('href').match(/lab\/(wblff|site-clearance)\//) || [])[1];
     if (!lab) return;
-    const ch = document.createElement('button'); ch.type = 'button'; ch.className = 'qa-chip'; ch.innerHTML = '<b>★</b> Ulasan';
+    const ch = document.createElement('button'); ch.type = 'button'; ch.className = 'qa-chip'; ch.innerHTML = '<b>★</b> Reviews';
     ch.onclick = e => { e.preventDefault(); e.stopPropagation(); openReviews(lab); };
     (card.querySelector('.site-p') || card).appendChild(ch); chips.push([ch, lab, false]);
   });
