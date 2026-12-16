@@ -211,6 +211,16 @@ button{font:inherit;color:inherit}
 .fl-sem li{display:flex;align-items:baseline;gap:12px;color:var(--ivory);font-size:15px;line-height:1.35;opacity:0;transform:translateX(-12px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 55ms)}
 .fl-sem li::before{content:"";flex:none;width:7px;height:7px;transform:translateY(-2px) rotate(45deg);background:linear-gradient(135deg,#f6e3a8,#9b7531)}
 .fl-sem.in li{opacity:1;transform:none}
+/* QS Festival: hovering it (or tapping it on a phone) opens a small photo card that plays the festival's events */
+.fl-sem li.qsd{position:relative;cursor:pointer;outline:none}
+.fl-sem li.qsd>u{text-decoration:none;border-bottom:1px dashed rgba(212,168,63,.55)}
+.fl-sem li.qsd>svg{flex:none;width:15px;height:15px;align-self:center;fill:none;stroke:var(--gold);stroke-width:1.6;opacity:.85}
+.qsd-c{position:absolute;z-index:6;left:20px;bottom:calc(100% + 12px);width:min(300px,78vw);aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:#1a0609;
+  box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px rgba(212,168,63,.55);opacity:0;visibility:hidden;transform:translate3d(0,10px,0) scale(.96);transform-origin:20% 100%;transition:opacity .28s ease,transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;pointer-events:none}
+.qsd.open .qsd-c{opacity:1;visibility:visible;transform:none;transition:opacity .28s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
+.qsd-c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
+.qsd-c img.on{opacity:1}
+.qsd-c b{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 9px;font:600 12.5px/1.2 var(--sans,inherit);letter-spacing:.02em;color:#f6e19a;background:linear-gradient(transparent,rgba(10,2,4,.85))}
 @media (max-width:700px){.fl-sem{grid-template-columns:1fr}.fl-eps{grid-auto-columns:46%}.fl-cap{padding-top:50px}.fl-ep span{font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){.fl-sl.on .ph{animation:none}.fl-sl{transition:none}.fl-sem li{opacity:1;transform:none;transition:none}}
 </style>
@@ -1151,8 +1161,28 @@ function flashHTML() {
       <div class="fl-cap" aria-live="polite"><b></b><span></span></div>
     </div>
     <div class="fl-eps">${FLASH.biro.map(([id, name, k], b) => `<button class="fl-ep" type="button" data-b="${b}" aria-label="${esc(name)}, ${k.length} gambar"><img src="${flSrc(id, 0)}" alt="" loading="lazy" decoding="async"><span>${esc(name)}</span><i></i></button>`).join('')}</div>
-    <div class="fl-sem">${FLASH.sem.map(([h, xs]) => `<div><h4>${esc(h)}</h4><ol>${xs.map((x, i) => `<li style="--i:${i}">${esc(x)}</li>`).join('')}</ol></div>`).join('')}</div>
+    <div class="fl-sem">${FLASH.sem.map(([h, xs]) => `<div><h4>${esc(h)}</h4><ol>${xs.map((x, i) => x === 'QS Festival' ? `<li class="qsd" style="--i:${i}" tabindex="0" aria-label="QS Festival, lihat gambar"><u>${esc(x)}</u><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></li>` : `<li style="--i:${i}">${esc(x)}</li>`).join('')}</ol></div>`).join('')}</div>
   </section>`;
+}
+/* QS Festival's photo card: the pictures load only when it is first opened, then cross-fade one by one while it is open */
+const QSD = [['pendaftaran', 'Pendaftaran & Merchandise', 5], ['qstalk', 'QS Talk', 6], ['egames', 'E-Games PUBG & ML', 4], ['moot', 'Moot Arbitration', 6], ['culturalrun', 'QS Cultural Run', 4], ['amazingrace', 'QS Amazing Race', 4], ['gottalent', 'QS Got Talent', 5]];
+function qsdInit(li) {
+  if (!li) return;
+  const pics = QSD.flatMap(([id, name, n]) => Array.from({ length: n }, (_, j) => ({ src: `img/qsday/${id}-${String(j + 1).padStart(2, '0')}.webp`, name })));
+  let card = null, at = 0, t = 0;
+  const show = k => { const ims = card.querySelectorAll('img'); ims.forEach((im, j) => im.classList.toggle('on', j === k)); card.querySelector('b').textContent = pics[k].name;
+    const nx = ims[(k + 1) % ims.length]; if (!nx.src) nx.src = nx.dataset.src; };
+  const open = () => {
+    if (!card) { card = document.createElement('span'); card.className = 'qsd-c'; card.setAttribute('aria-hidden', 'true');
+      card.innerHTML = pics.map(p => `<img alt="" decoding="async" data-src="${p.src}">`).join('') + '<b></b>'; li.appendChild(card); card.querySelector('img').src = pics[0].src; }
+    li.classList.add('open'); show(at); clearInterval(t); if (!still) t = setInterval(() => { at = (at + 1) % pics.length; show(at); }, 1600);
+  };
+  const close = () => { li.classList.remove('open'); clearInterval(t); };
+  li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') open(); });
+  li.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') close(); });
+  li.addEventListener('click', e => { if (e.pointerType === 'mouse') return; li.classList.contains('open') ? close() : open(); });
+  li.addEventListener('focus', () => { if (li.matches(':focus-visible')) open(); }); li.addEventListener('blur', close);
+  document.addEventListener('pointerdown', e => { if (!li.contains(e.target)) close(); });
 }
 function flashInit() {
   cancelAnimationFrame(FL.raf); FL.raf = 0; if (FL.io) FL.io.disconnect();
@@ -1161,6 +1191,7 @@ function flashInit() {
   FL.root = root; FL.screen = root.querySelector('.fl-screen'); FL.sl = root.querySelectorAll('.fl-sl'); FL.eps = root.querySelectorAll('.fl-ep'); FL.at = -1;
   FL.cap = root.querySelector('.fl-cap b'); FL.num = root.querySelector('.fl-cap span');
   seen.observe(root.querySelector('.fl-sem'));
+  qsdInit(root.querySelector('.qsd'));
   FL.io = new IntersectionObserver(es => { FL.vis = es[0].isIntersecting; flRun(); }, { threshold: .3 });
   FL.io.observe(FL.screen);
   /* the first photo is up straight away; the screen only starts playing once it is in view */
