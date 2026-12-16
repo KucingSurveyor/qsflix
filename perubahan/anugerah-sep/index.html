@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QS Anugerah Dekan 2025 · Galeri PERUBAHAN</title>
+<meta name="theme-color" content="#6e0d16">
+<style>
+:root{--maroon:#6e0d16;--maroon2:#3e050b;--gold:#e1b04a;--bg:#5e0a10;--bg2:#3a0508;--ink:#f6e3a6}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{overflow-x:clip;font:16px/1.5 Georgia,'Times New Roman',serif;color:var(--ink);background:var(--bg2)}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,4vw,40px);background:linear-gradient(var(--maroon),var(--maroon2));box-shadow:0 2px 0 var(--gold),0 8px 24px rgba(0,0,0,.35)}
+.bar .back{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#fff;text-decoration:none;border:1px solid rgba(225,176,74,.6)}
+.bar .back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.bar img{height:34px;width:auto}
+.track{position:relative;height:340vh}
+.stage{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;perspective:1100px;perspective-origin:50% 40%;touch-action:pan-y;cursor:grab;background:var(--bg)}
+.stage.drag{cursor:grabbing}
+/* layers, back to front; --z is how strongly each answers the pointer and the scroll. Only transform and opacity change */
+.L{position:absolute;pointer-events:none;will-change:transform}
+.fac{inset:-8%;background:url(el/bg.webp) center/cover;transform:translate3d(calc(var(--px,0) * -8px),calc(var(--p,0) * 50px),0) scale(calc(1.08 + var(--p,0) * .2))}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 70% at 50% 38%,rgba(0,0,0,0),rgba(94,10,16,.75))}
+.shade{position:absolute;left:50%;top:6%;width:min(110vw,1100px);height:70%;transform:translateX(-50%);pointer-events:none;background:radial-gradient(closest-side,rgba(0,0,0,.38),rgba(0,0,0,0))}
+.glitter{left:50%;top:6%;width:min(90vw,820px);margin-left:calc(min(90vw,820px) / -2);opacity:.4;mix-blend-mode:screen;transform:translate3d(calc(var(--px,0) * -20px),calc(var(--p,0) * -80px),0) rotate(calc(var(--p,0) * 30deg));animation:drift 14s ease-in-out infinite alternate}
+.swoosh{left:-12%;top:-4%;width:min(80vw,760px);opacity:.8;mix-blend-mode:screen;transform:translate3d(calc(var(--px,0) * 26px + var(--p,0) * 6vw),calc(var(--p,0) * -60px),0) scale(calc(1 + var(--p,0) * .15))}
+.beam{-webkit-mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent),linear-gradient(transparent 0,#000 10%);mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);left:50%;top:-4%;width:min(70vw,620px);margin-left:calc(min(70vw,620px) / -2);opacity:.16;mix-blend-mode:screen;transform:translate3d(0,calc(var(--p,0) * -60px),0) scaleY(calc(1 + var(--p,0) * .4));transform-origin:50% 0;animation:beam 5s ease-in-out infinite alternate}
+.marble{right:-3%;top:0;height:100%;width:auto;max-width:26vw;object-fit:cover;object-position:left;transform:translate3d(calc(var(--px,0) * 18px + var(--p,0) * 3vw),calc(var(--p,0) * -30px),0)}
+.trailg{left:58%;top:24%;width:min(14vw,130px);opacity:.85;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(50% 50% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(50% 50% at 50% 50%,#000 55%,transparent 100%);transform-origin:50% 100%;transform:translate3d(calc(var(--px,0) * 24px + var(--p,0) * 4vw),calc(var(--p,0) * -20svh),0) rotate(calc(var(--p,0) * 12deg));animation:wisp 4.5s ease-in-out infinite alternate}
+@keyframes wisp{0%{rotate:-7deg;scale:.94 1;opacity:.55}50%{rotate:3deg;scale:1.04 1.08;opacity:.95}100%{rotate:8deg;scale:.98 1.02;translate:0 -18px;opacity:.7}}
+.smudge{left:4%;top:42%;width:min(40vw,380px);opacity:.55;mix-blend-mode:screen;transform:translate3d(calc(var(--px,0) * -14px + var(--p,0) * -4vw),calc(var(--p,0) * -40px),0)}
+.sw2{right:-6%;top:20%;width:min(60vw,560px);opacity:.8;mix-blend-mode:screen;transform:translate3d(calc(var(--px,0) * 20px + var(--p,0) * 5vw),calc(var(--p,0) * -60px),0)}
+.flo{width:min(38vw,380px)}
+.fl1{left:-3%;bottom:-3%;width:min(30vw,300px);transform:translate3d(calc(var(--px,0) * -22px + var(--p,0) * -4vw),calc(var(--p,0) * 30px),0) rotate(calc(var(--p,0) * -8deg))}
+.fl2{right:-2%;top:7%;transform:translate3d(calc(var(--px,0) * 22px + var(--p,0) * 40vw),calc(var(--p,0) * -120px),0) rotate(calc(180deg + var(--p,0) * 20deg))}
+.wave{left:-6%;bottom:-3%;width:min(70vw,700px);transform:translate3d(calc(var(--px,0) * -30px + var(--p,0) * -10vw),calc(var(--p,0) * -70px),0)}
+.wave2{left:auto;right:-6%;transform-origin:50% 100%;transform:translate3d(calc(var(--px,0) * 30px + var(--p,0) * 6vw),calc(var(--p,0) * -14svh),0) scaleX(-1) rotate(calc(var(--p,0) * -8deg)) scale(calc(1 + var(--p,0) * .25))}
+.st{width:var(--s);height:var(--s);background:radial-gradient(circle,#fff 0 4%,rgba(255,236,170,.9) 8%,rgba(255,220,140,0) 30%),linear-gradient(90deg,transparent 0 46%,rgba(255,240,190,.9) 50%,transparent 54%) center/100% 8% no-repeat,linear-gradient(transparent 0 46%,rgba(255,240,190,.9) 50%,transparent 54%) center/8% 100% no-repeat;left:var(--x);top:var(--y);mix-blend-mode:screen;animation:twinkle var(--t) var(--d) ease-in-out infinite;transform:translate3d(0,calc(var(--p,0) * var(--m)),0)}
+@keyframes twinkle{0%,100%{opacity:.2;scale:.6}50%{opacity:1;scale:1.1}}
+@keyframes drift{to{translate:0 14px}}
+.swoosh,.sw2{animation:sway 7s ease-in-out infinite alternate}
+.wave{animation:ripple 3.2s ease-in-out infinite alternate}
+@keyframes ripple{0%{translate:0 0;rotate:0deg}50%{translate:-2vw -12px;rotate:-2deg}100%{translate:1vw -22px;rotate:1.5deg}}
+.fl1{animation:leaf 6s ease-in-out infinite alternate}.fl2{animation:leaf 6s -3s ease-in-out infinite alternate}
+.marble,.smudge{animation:bob 8s ease-in-out infinite alternate}
+.fac{animation:breathe 16s ease-in-out infinite alternate}
+.sweep{position:absolute;top:-20%;bottom:-20%;left:0;width:45vw;z-index:4;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(90deg,rgba(255,220,140,0),rgba(255,226,150,.55) 45%,rgba(255,250,220,.85) 50%,rgba(255,226,150,.55) 55%,rgba(255,220,140,0));transform:translate3d(calc((var(--p,0) * 4.2 - 1.1) * 100vw),0,0) skewX(-18deg);opacity:calc(1 - abs(var(--p,0) * 4.2 - 1.3) * 1.4)}
+.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;mix-blend-mode:screen}
+@keyframes sway{from{translate:-3vw 0}to{translate:3vw -10px}}
+@keyframes bob{to{translate:0 -14px}}
+@keyframes leaf{to{rotate:4deg;translate:0 -8px}}
+@keyframes breathe{to{translate:-1.5% -1%}}
+@keyframes beam{to{opacity:.26}}
+/* the poster's lettering: the ornament, QS, ANUGERAH, the five gold letters of DEKAN and the date */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.title{--T:min(94vw,88svh);--q:min(1,var(--p,0) * 3.2);position:absolute;left:0;right:0;top:clamp(10px,3svh,34px);z-index:3;margin:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;transform-origin:50% 45%;transform:translate3d(calc(var(--px,0) * 12px),calc(var(--py,0) * 8px),0) scale(calc(1 + var(--q) * var(--q) * 1.4));opacity:calc(1 - var(--q) * var(--q));filter:blur(calc(var(--q) * var(--q) * 6px))}
+.title img{display:block;height:auto}
+.orn{width:calc(var(--T) * .42);transform:translate3d(0,calc(var(--p,0) * -60px),0);animation:rise .9s cubic-bezier(.2,.8,.2,1) backwards}
+.qs{width:calc(var(--T) * .44);filter:brightness(1.25) drop-shadow(0 3px 8px rgba(0,0,0,.5));margin-top:4px;transform:translate3d(0,calc(var(--p,0) * -110px),0) scale(calc(1 - var(--p,0) * .3));animation:qsin 1s .1s cubic-bezier(.2,1.4,.3,1) backwards}
+.ang{width:calc(var(--T) * .8);margin-top:-1%;transform:translate3d(0,calc(var(--p,0) * -70px),0) scaleX(calc(1 + var(--p,0) * .15));animation:rise .9s .25s cubic-bezier(.2,.8,.2,1) backwards}
+.dekan{display:flex;align-items:flex-end;gap:0;width:calc(var(--T) * .9);margin-top:-1%}
+.dekan img{width:20%;position:relative;z-index:calc(1 + var(--h,0) * 10);filter:drop-shadow(0 calc(6px + var(--h,0) * 18px) calc(10px + var(--h,0) * 16px) rgba(0,0,0,.45)) drop-shadow(0 0 calc(var(--h,0) * 22px) rgba(255,215,120,calc(var(--h,0) * .8))) brightness(calc(1 + var(--h,0) * .35));transform:translate3d(calc(var(--p,0) * var(--sx) + var(--hx,0) * 1px),calc(var(--p,0) * var(--sy) - var(--h,0) * 34px),0) rotate(calc(var(--p,0) * var(--sr) + var(--hr,0) * 1deg)) scale(calc(1 + var(--h,0) * .32));animation:drop .8s calc(.4s + var(--i) * .09s) cubic-bezier(.2,1.5,.3,1) backwards}
+.date{width:calc(var(--T) * .56);filter:brightness(1.7) saturate(1.2) drop-shadow(0 1px 0 rgba(0,0,0,.9)) drop-shadow(0 2px 6px rgba(0,0,0,.8));margin-top:min(2vw,14px);transform:translate3d(0,calc(var(--p,0) * 160px),0) rotate(calc(var(--p,0) * -3deg));animation:rise .9s .9s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes qsin{from{opacity:0;transform:scale(.6) translateY(30px)}}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-70px) rotate(-12deg) scale(1.2)}}
+/* the butterfly crosses over the hall as the page scrolls, leaving a trail of gold */
+.trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:4}
+.trail path{fill:none;stroke:#e9c977;stroke-width:2;stroke-dasharray:2 10;stroke-linecap:round;opacity:.8;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 4px rgba(255,210,140,.35))}
+.fly{position:absolute;left:0;top:0;z-index:5;width:clamp(60px,9vw,120px);pointer-events:none;opacity:0;will-change:transform}
+.fly img{display:block;width:100%;height:auto;transform-origin:50% 50%;animation:flap .32s ease-in-out infinite alternate;filter:drop-shadow(0 0 12px rgba(255,210,140,.35))}
+@keyframes flap{to{transform:scaleX(.45) skewY(6deg)}}
+.world{position:absolute;left:50%;top:58%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(calc(-4deg + var(--py,0) * -5deg)) rotateY(calc(var(--px,0) * 7deg))}
+
+.ring{position:absolute;transform-style:preserve-3d;transform:translateZ(calc(var(--r) * -1px)) rotateY(var(--a,0deg))}
+.pol{position:absolute;left:calc(var(--w) * -.5px);top:calc(var(--w) * -.62px);width:calc(var(--w) * 1px);padding:calc(var(--w) * .055px) calc(var(--w) * .055px) 0;background:#fbf6e6;border-radius:3px;border:0;cursor:pointer;backface-visibility:hidden;
+  box-shadow:0 0 0 2px rgba(225,176,74,.8),0 18px 30px rgba(0,0,0,.45);
+  transform:translate3d(0,calc((1 - var(--in,0)) * 95vh - var(--out,0) * 110vh),0) rotateY(calc(var(--k) * var(--step))) translateZ(calc(var(--r) * 1px)) rotateX(calc((1 - var(--in,0)) * 50deg)) rotateZ(calc(var(--tz) + (1 - var(--in,0)) * var(--sp,40deg) - var(--out,0) * var(--sp,40deg))) scale(calc(1 + var(--out,0) * .3));
+  opacity:calc(var(--in,0) * (1 - var(--out,0)))}
+.pol img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;pointer-events:none}
+.pol em{display:block;padding:calc(var(--w) * .035px) 0 calc(var(--w) * .05px);white-space:nowrap;font:italic calc(var(--w) * .075px)/1 Georgia,serif;color:#8a6a24;text-align:center}
+.hint{position:absolute;left:50%;bottom:22px;z-index:6;transform:translateX(-50%);display:flex;align-items:center;gap:8px;font:600 12.5px system-ui,sans-serif;color:#2a1a08;background:rgba(246,227,166,.92);padding:8px 14px;border-radius:99px;transition:opacity .5s}
+.hint svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.stage.used .hint,.stage.gone .hint{opacity:0}
+.pile{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(38vw,240px),1fr));gap:clamp(14px,3vw,30px);padding:clamp(20px,5vw,60px) clamp(14px,5vw,60px) 80px;max-width:1200px;margin:0 auto}
+.pile button{border:0;background:#fbf6e6;padding:8% 8% 0;border-radius:3px;box-shadow:0 0 0 2px rgba(225,176,74,.7),0 14px 26px rgba(0,0,0,.4);cursor:pointer;opacity:0;transform:translate3d(0,-90px,0) rotate(calc(var(--tz) * 3));transition:opacity .35s ease,transform .55s cubic-bezier(.2,1.3,.35,1);transition-delay:calc(var(--d) * 50ms)}
+.pile button.in{opacity:1;transform:rotate(var(--tz))}
+.pile img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.pile em{display:block;padding:8px 0 10px;font:italic clamp(13px,2.2vw,17px)/1 Georgia,serif;color:#8a6a24;text-align:center;white-space:nowrap}
+@media (hover:hover){.pile button.in:hover{transform:rotate(0deg) scale(1.04);transition-delay:0s}}
+.say{position:relative;height:260vh;margin-top:-1px;background:radial-gradient(70% 45% at 50% 50%,color-mix(in srgb,var(--bg) 70%,#000),var(--bg2) 80%)}
+.stage::after{content:'';position:absolute;left:0;right:0;bottom:0;height:28%;z-index:6;pointer-events:none;background:linear-gradient(rgba(0,0,0,0),var(--bg2));opacity:var(--p,0)}
+.say .in{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;align-content:center;padding:0 clamp(20px,7vw,110px)}
+.say p{margin:0 auto;max-width:17em;font:400 clamp(28px,5.4vw,68px)/1.14 Georgia,'Times New Roman',serif;letter-spacing:-.01em;color:var(--ink);text-align:left;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.say p span{opacity:.12;display:inline-block;transform:translateY(.35em);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.say p span.on{opacity:1;transform:none}
+.say .big{position:absolute;left:0;bottom:-.24em;white-space:nowrap;font:400 clamp(120px,30vw,420px)/1 Georgia,serif;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px rgba(225,176,74,.4);transform:translate3d(calc(4vw - var(--s,0) * 60vw),0,0);pointer-events:none;will-change:transform}
+.pile{background:linear-gradient(color-mix(in srgb,var(--bg2) 80%,transparent),color-mix(in srgb,var(--bg2) 92%,transparent)),url(el/bg.webp) center/cover fixed}
+.intro .title *,.intro .title{animation-play-state:paused!important}
+.intro .qs{opacity:0}
+.qs.reveal{transition:opacity .7s ease;opacity:1}
+.bfly{position:fixed;inset:0;z-index:50;pointer-events:none;width:100%;height:100%}
+footer{background:var(--maroon2);color:#f3d9a0;text-align:center;font:600 11px/1 system-ui,sans-serif;letter-spacing:.16em;padding:16px}
+dialog{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh}
+dialog::backdrop{background:rgba(10,6,4,.92)}
+.lb{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.lb figure{margin:0;background:#fbf6e6;padding:12px 12px 0;border-radius:4px;box-shadow:0 0 0 2px rgba(225,176,74,.8),0 30px 70px rgba(0,0,0,.55);animation:pop .45s cubic-bezier(.2,1.2,.3,1)}
+.lb img{display:block;width:auto;height:auto;max-width:min(88vw,820px);max-height:70vh}
+.lb figcaption{padding:10px 0 12px;text-align:center;font:italic 18px/1 Georgia,serif;color:#8a6a24}
+@keyframes pop{from{transform:scale(.85) rotate(-3deg);opacity:0}}
+.lb button{position:absolute;width:46px;height:46px;border-radius:50%;border:1px solid rgba(225,176,74,.7);background:rgba(110,13,22,.88);color:#fff;display:grid;place-items:center;cursor:pointer}
+.lb button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.lb .x{top:max(14px,env(safe-area-inset-top));right:14px}.lb .pv{left:12px;top:50%;margin-top:-23px}.lb .nx{right:12px;top:50%;margin-top:-23px}
+@media (max-width:600px){.lb .pv,.lb .nx{top:auto;bottom:40px;margin:0}}
+@media (prefers-reduced-motion:reduce){.track{height:auto}.stage{position:relative}.L,.title *,.fly img,.st{animation:none!important}.dust{display:none}.lb figure,.pile button{transition:none;animation:none}}
+</style>
+</head>
+<body class="intro">
+<canvas class="bfly" aria-hidden="true"></canvas>
+<header class="bar">
+  <a class="back" href="../#imbas-kembali" aria-label="Kembali ke Galeri PERUBAHAN"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <img src="../qsfestival/logos.webp" alt="Evolusi Dekad, UiTM dan PERUBAHAN" width="900" height="126">
+</header>
+<div class="track"><section class="stage" aria-label="Gambar QS Anugerah Dekan 2025, leret untuk memutar">
+  <div class="L fac"></div><div class="vig"></div><div class="shade"></div>
+  <img class="L sw2" style="--z:.9" src="el/swoosh2.webp" alt="">
+  <img class="L glitter" src="../anugerah-mac/el/glitter.webp" alt="">
+  <img class="L swoosh" src="../anugerah-mac/el/swoosh.webp" alt="">
+  <img class="L flo fl1" src="el/flourish.webp" alt="">
+  <img class="L wave wave2" src="../anugerah-mac/el/wave.webp" alt="">
+  <i class="L st" style="--s:70px;--x:14%;--y:30%;--t:2.6s;--d:0s;--m:-120px"></i><i class="L st" style="--s:50px;--x:80%;--y:26%;--t:3.1s;--d:0.8s;--m:-90px"></i><i class="L st" style="--s:90px;--x:70%;--y:52%;--t:2.2s;--d:1.4s;--m:-150px"></i><i class="L st" style="--s:40px;--x:24%;--y:58%;--t:3.4s;--d:0.4s;--m:-60px"></i><i class="L st" style="--s:60px;--x:52%;--y:18%;--t:2.8s;--d:1.9s;--m:-110px"></i>
+  <h1 class="title"><span class="sr">QS Anugerah Dekan 2025</span>
+    <img class="orn" src="el/orn.webp" alt="">
+    <img class="qs" src="el/qs.webp" alt="">
+    <img class="ang" src="el/anugerah.webp" alt="">
+    <span class="dekan"><img src="../anugerah-mac/el/d.webp" alt="" style="--i:0;--sx:-16vw;--sy:-50px;--sr:-12deg"><img src="../anugerah-mac/el/e.webp" alt="" style="--i:1;--sx:-8vw;--sy:40px;--sr:8deg"><img src="../anugerah-mac/el/k.webp" alt="" style="--i:2;--sx:0vw;--sy:-80px;--sr:-4deg"><img src="../anugerah-mac/el/a.webp" alt="" style="--i:3;--sx:8vw;--sy:30px;--sr:10deg"><img src="../anugerah-mac/el/n.webp" alt="" style="--i:4;--sx:16vw;--sy:-40px;--sr:14deg"></span>
+    <img class="date" src="el/date.webp" alt="Jumaat, 14 November 2025, Dewan Al-Khawarizmi, 2.30 hingga 6.00 petang">
+  </h1>
+  <div class="sweep"></div>
+  <canvas class="dust" aria-hidden="true"></canvas>
+  <svg class="trail" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path d=""/></svg>
+  <div class="fly" aria-hidden="true"><img src="el/fly.webp" alt=""></div>
+  <div class="world"><div class="ring"></div></div>
+  <div class="hint"><svg viewBox="0 0 24 24"><path d="M8 12h8M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>Leret untuk memutar, sentuh untuk buka</div>
+</section></div>
+<section class="say" aria-label="Ucapan"><div class="in"><p><span>Tahniah</span> <span>kepada</span> <span>semua</span> <span>penerima</span> <span>Anugerah</span> <span>Dekan</span> <span>Semester</span> <span>September</span> <span>2025</span> <span>hingga</span> <span>Februari</span> <span>2026.</span> <span>Usaha</span> <span>anda</span> <span>hari</span> <span>ini</span> <span>membina</span> <span>juruukur</span> <span>bahan</span> <span>hari</span> <span>esok.</span></p><div class="big" aria-hidden="true">Anugerah Dekan</div></div></section>
+<section class="pile" aria-label="Semua gambar"></section>
+<footer>BERSAMA MENUJU REVOLUSI, MENCIPTA SUATU PERUBAHAN</footer>
+<dialog id="lb" aria-label="Paparan gambar"><div class="lb">
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="x" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="pv" type="button" aria-label="Sebelum"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="nx" type="button" aria-label="Seterusnya"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div></dialog>
+<script>
+const CAP = 'QS Anugerah Dekan', pics = ["ad-01.webp", "ad-02.webp", "ad-03.webp", "ad-04.webp", "ad-05.webp", "ad-06.webp", "ad-07.webp", "ad-08.webp", "ad-09.webp", "ad-10.webp", "ad-11.webp", "ad-12.webp", "ad-13.webp", "ad-14.webp", "ad-15.webp", "ad-16.webp", "ad-17.webp", "ad-18.webp", "ad-19.webp", "ad-20.webp", "ad-21.webp", "ad-22.webp", "ad-23.webp", "ad-24.webp", "ad-25.webp", "ad-26.webp", "ad-27.webp", "ad-28.webp", "ad-29.webp", "ad-30.webp"], N = pics.length, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage = document.querySelector('.stage'), ring = document.querySelector('.ring');
+/* with only a few photos they sit on an arc in front rather than all the way round */
+/* the ring holds at most 10 photos, picked evenly; all of them are in the pile below */
+const RI = N > 10 ? Array.from({ length: 10 }, (_, i) => Math.round(i * N / 10)) : pics.map((_, i) => i), RN = RI.length;
+const STEP = 360 / Math.max(RN, 9); ring.style.setProperty('--step', STEP + 'deg');
+ring.innerHTML = RI.map(i => pics[i]).map((p, k) => `<button class="pol" type="button" style="--k:${k};--tz:${((k * 37) % 7 - 3) * .8}deg" data-i="${RI[k]}" aria-label="Gambar ${RI[k] + 1}"><img src="${p}" alt="" decoding="async" width="900" height="900"><em>${CAP}</em></button>`).join('');
+const size = () => { const w = Math.min(280, Math.max(160, innerWidth * (innerWidth < 700 ? .44 : .24))); ring.style.setProperty('--w', w); ring.style.setProperty('--r', Math.round(w * (RN > 8 ? 2.1 : 2.2))); };
+size(); addEventListener('resize', size);
+const home = -(RN - 1) * STEP / 2, few = RN < 9;
+let a = home, v = 0, drag = null, moved = false, raf = 0;
+const tick = () => {
+  if (!drag) { if (few) { v += (home - a) * .02; v *= .86; } else { v = v * .95 + (still ? 0 : -.06) * .05; } a += v; }
+  ring.style.setProperty('--a', a.toFixed(2) + 'deg');
+  raf = (document.hidden || (!drag && Math.abs(v) < .005 && (!few || Math.abs(home - a) < .05) && (few || still))) ? 0 : requestAnimationFrame(tick);
+};
+const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+document.addEventListener('visibilitychange', wake); wake();
+stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, a, t: performance.now(), lx: e.clientX }; moved = false; stage.classList.add('drag'); wake(); });
+addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') { const r = stage.getBoundingClientRect(); stage.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5).toFixed(3)); stage.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5).toFixed(3)); }
+  if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) { moved = true; stage.classList.add('used'); }
+  a = drag.a + dx * .25; const now = performance.now(); v = (e.clientX - drag.lx) * .25 / Math.max(1, (now - drag.t) / 16.7); drag.lx = e.clientX; drag.t = now;
+});
+const end = () => { if (!drag) return; drag = null; stage.classList.remove('drag'); v = Math.max(-6, Math.min(6, v)); wake(); };
+addEventListener('pointerup', end); addEventListener('pointercancel', end);
+addEventListener('deviceorientation', e => { if (e.gamma == null) return; stage.style.setProperty('--px', Math.max(-.5, Math.min(.5, e.gamma / 50)).toFixed(3)); stage.style.setProperty('--py', Math.max(-.5, Math.min(.5, (e.beta - 45) / 60)).toFixed(3)); });
+/* scrolling: the lettering drifts apart, the butterfly crosses the hall and the polaroids fall one after another */
+const track = document.querySelector('.track'), cards = [...ring.children]; let sp = -1;
+cards.forEach((c, k) => c.style.setProperty('--sp', `${((k * 53) % 9 - 4) * 14}deg`));
+const fly = document.querySelector('.fly'), trail = document.querySelector('.trail path');
+const path = t => { const x = -8 + t * 116, y = 58 - 34 * Math.sin(t * Math.PI) + 10 * Math.sin(t * Math.PI * 4); return [x, y]; };
+const flyAt = p => {
+  const t = Math.max(0, Math.min(1, p / .7)), W = stage.clientWidth, H = stage.clientHeight;
+  const [x, y] = path(t), [x2, y2] = path(Math.min(1, t + .01)), ang = Math.atan2((y2 - y) * H, (x2 - x) * W) * 180 / Math.PI;
+  fly.style.opacity = t > 0 && t < 1 ? 1 : 0;
+  fly.style.transform = `translate3d(${x / 100 * W}px,${y / 100 * H}px,0) translate(-50%,-50%) rotate(${(ang * .4).toFixed(1)}deg)`;
+  let d = ''; for (let u = Math.max(0, t - .35); u <= t; u += .008) { const [a, b] = path(u); d += (d ? 'L' : 'M') + (a * 10).toFixed(1) + ' ' + (b * 6).toFixed(1); }
+  trail.setAttribute('d', t > 0 && t < 1 ? d : '');
+};
+let target = 0, shown = 0, glide = 0;
+const slide = () => { shown += (target - shown) * .16; if (Math.abs(target - shown) < .0005) shown = target; stage.style.setProperty('--p', shown.toFixed(4)); glide = shown === target ? 0 : requestAnimationFrame(slide); };
+const onScroll = () => {
+  const p = Math.max(0, Math.min(1, -track.getBoundingClientRect().top / (track.offsetHeight - innerHeight)));
+  if (Math.abs(p - sp) < .002) return; sp = p;
+  target = p; if (!glide) glide = requestAnimationFrame(slide); stage.classList.toggle('gone', p > .04);
+  flyAt(p);
+  const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  cards.forEach((c, k) => { const o = (k / RN) * .18; c.style.setProperty('--in', ease((p - .3 - o) / .22).toFixed(3)); c.style.setProperty('--out', ease((p - .8 - o * .5) / .16).toFixed(3)); });
+};
+/* idle life: gold dust rises all the time and the butterfly flutters around the title until the page is scrolled */
+const cv = document.querySelector('.dust'), cx = cv.getContext('2d'); let parts = [], idle = true;
+const fit = () => { const r = Math.min(2, devicePixelRatio || 1); cv.width = stage.clientWidth * r; cv.height = stage.clientHeight * r; cx.setTransform(r, 0, 0, r, 0, 0);
+  parts = Array.from({ length: innerWidth < 700 ? 34 : 60 }, () => ({ x: Math.random() * stage.clientWidth, y: Math.random() * stage.clientHeight, s: .6 + Math.random() * 2.2, v: .15 + Math.random() * .45, w: Math.random() * 6.28, t: Math.random() * 6.28 })); };
+fit(); addEventListener('resize', fit);
+/* each DEKAN letter lifts, grows and glows as the mouse comes near it */
+const lets = [...document.querySelectorAll('.dekan img')]; let mx = -1e4, my = -1e4;
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX; my = e.clientY; } });
+document.addEventListener('pointerleave', () => { mx = my = -1e4; });
+const hov = lets.map(() => 0);
+const live = now => {
+  lets.forEach((el, i) => { const r = el.getBoundingClientRect(), cxl = r.left + r.width / 2, cyl = r.top + r.height / 2, dx = mx - cxl, d = Math.hypot(dx, (my - cyl) * 1.3), t = Math.max(0, 1 - d / (r.width * 1.6));
+    hov[i] += (t - hov[i]) * .18; el.style.setProperty('--h', hov[i].toFixed(3)); el.style.setProperty('--hx', (-dx * hov[i] * .12).toFixed(1)); el.style.setProperty('--hr', (dx / r.width * -10 * hov[i]).toFixed(1)); });
+  if (!still && !document.hidden) {
+    const W = stage.clientWidth, H = stage.clientHeight; cx.clearRect(0, 0, W, H);
+    for (const q of parts) { q.y -= q.v; q.w += .012; q.t += .05; const x = q.x + Math.sin(q.w) * 14; if (q.y < -10) { q.y = H + 10; q.x = Math.random() * W; }
+      const a = .35 + .55 * Math.abs(Math.sin(q.t)); cx.globalAlpha = a; cx.fillStyle = '#f3d98c'; cx.beginPath(); cx.arc(x, q.y, q.s, 0, 6.283); cx.fill();
+      if (q.s > 2.2) { cx.globalAlpha = a * .25; cx.beginPath(); cx.arc(x, q.y, q.s * 3, 0, 6.283); cx.fill(); } }
+    if (sp < .02) { const k = now / 1000, R = document.querySelector('.ang').getBoundingClientRect(), S = stage.getBoundingClientRect(), x = R.left - S.left + -.05 * R.height + Math.sin(k * .9) * 14, y = R.top - S.top + R.height * .2 + Math.sin(k * 1.7) * 10, ang = Math.sin(k * .9) * 12;
+      fly.style.opacity = 1; fly.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) rotate(${ang.toFixed(1)}deg)`; idle = true; }
+    else if (idle) { idle = false; flyAt(sp); }
+  }
+  requestAnimationFrame(live);
+};
+requestAnimationFrame(live);
+/* the message lights up word by word as it is scrolled, the giant outline title slides across */
+const say = document.querySelector('.say'), words = [...say.querySelectorAll('p span')], big = say.querySelector('.big');
+const sayAt = () => { const r = say.getBoundingClientRect(), q = Math.max(0, Math.min(1, -r.top / (say.offsetHeight - innerHeight)));
+  big.style.setProperty('--s', q.toFixed(3)); const n = Math.round(Math.max(0, (q - .12) / .7) * words.length); words.forEach((w, i) => w.classList.toggle('on', still || i < n)); };
+addEventListener('scroll', () => requestAnimationFrame(sayAt), { passive: true }); sayAt();
+/* intro: a swarm of golden butterflies flies in and settles into the QS logo, then the poster plays */
+(() => {
+  const cv = document.querySelector('.bfly'), qs = document.querySelector('.title .qs');
+  const done = () => { document.body.classList.remove('intro'); qs.classList.add('reveal'); };
+  if (still) { cv.remove(); done(); return; }
+  const go = () => {
+    const r = qs.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    /* points inside the logo, read from its own picture */
+    const S = 120, o = document.createElement('canvas'), k = qs.naturalHeight / qs.naturalWidth; o.width = S; o.height = Math.round(S * k);
+    const ox = o.getContext('2d'); ox.drawImage(qs, 0, 0, o.width, o.height); const px = ox.getImageData(0, 0, o.width, o.height).data, pts = [];
+    for (let j = 0; j < o.height; j += 3) for (let i = 0; i < o.width; i += 3) if (px[(j * o.width + i) * 4 + 3] > 140) pts.push([r.left + i / o.width * r.width, r.top + j / o.height * r.height]);
+    pts.sort(() => Math.random() - .5); const N = Math.min(pts.length, innerWidth < 700 ? 90 : 150);
+    const B = Array.from({ length: N }, (_, n) => { const a = Math.random() * 6.283, d = Math.max(W, H) * (.7 + Math.random() * .4);
+      return { sx: W / 2 + Math.cos(a) * d, sy: H / 2 + Math.sin(a) * d, tx: pts[n][0], ty: pts[n][1], c: (Math.random() - .5) * 360, s: 9 + Math.random() * 9, f: Math.random() * 6, dl: Math.random() * .5 }; });
+    const T0 = performance.now(), FLY = 2, HOLD = .4, FADE = .7;
+    const wing = (b, px, py, ang, flap, a, sz) => {
+      x.save(); x.translate(px, py); x.rotate(ang); x.globalAlpha = a;
+      const g = x.createRadialGradient(0, 0, 0, 0, 0, sz * 1.6); g.addColorStop(0, '#fff6d2'); g.addColorStop(.5, '#f0c96a'); g.addColorStop(1, 'rgba(200,140,40,0)');
+      x.fillStyle = g; const w = sz * (.25 + .75 * Math.abs(Math.sin(flap)));
+      x.beginPath(); x.ellipse(-w * .55, -sz * .1, w * .6, sz * .55, -.35, 0, 6.283); x.ellipse(w * .55, -sz * .1, w * .6, sz * .55, .35, 0, 6.283);
+      x.ellipse(-w * .4, sz * .45, w * .4, sz * .35, .3, 0, 6.283); x.ellipse(w * .4, sz * .45, w * .4, sz * .35, -.3, 0, 6.283); x.fill(); x.restore();
+    };
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    const tick = now => {
+      const t = (now - T0) / 1000; x.clearRect(0, 0, W, H);
+      x.globalCompositeOperation = 'lighter';
+      for (const b of B) {
+        const u = Math.max(0, Math.min(1, (t - b.dl) / FLY)), e = ease(u);
+        const mx = (b.sx + b.tx) / 2 + Math.cos(b.c) * 160, my = (b.sy + b.ty) / 2 + Math.sin(b.c) * 160;
+        const p = (q, A, M, Z) => (1 - q) * (1 - q) * A + 2 * (1 - q) * q * M + q * q * Z;
+        const X = p(e, b.sx, mx, b.tx), Y = p(e, b.sy, my, b.ty), X2 = p(Math.min(1, e + .02), b.sx, mx, b.tx), Y2 = p(Math.min(1, e + .02), b.sy, my, b.ty);
+        const ang = u < 1 ? Math.atan2(Y2 - Y, X2 - X) + 1.571 : 0;
+        const settle = Math.max(0, t - FLY - b.dl), a = settle > HOLD ? Math.max(0, 1 - (settle - HOLD) / FADE) : 1;
+        const sz = b.s * (1 - .55 * e);
+        wing(b, X, Y, ang, now / 1000 * (u < 1 ? 22 : 6) + b.f, a, sz);
+      }
+      x.globalCompositeOperation = 'source-over';
+      if (t > FLY + .5 && !qs.classList.contains('reveal')) done();
+      if (t < FLY + .5 + HOLD + FADE + .1) requestAnimationFrame(tick); else cv.remove();
+    };
+    requestAnimationFrame(tick);
+  };
+  (qs.complete && qs.naturalWidth ? Promise.resolve() : new Promise(r => { qs.onload = r; qs.onerror = r; })).then(() => requestAnimationFrame(go));
+})();
+let sq = 0; addEventListener('scroll', () => { if (!sq) sq = requestAnimationFrame(() => { sq = 0; onScroll(); }); }, { passive: true }); onScroll();
+const pile = document.querySelector('.pile');
+pile.innerHTML = pics.map((p, k) => `<button type="button" data-k="${k}" style="--tz:${((k * 37) % 7 - 3) * .9}deg;--d:${k % 4}" aria-label="Gambar ${k + 1}"><img src="${p}" alt="" decoding="async" width="900" height="900"><em>${CAP}</em></button>`).join('');
+const land = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); land.unobserve(e.target); } }), { rootMargin: '0px 0px 10% 0px' });
+pile.querySelectorAll('button').forEach(b => still ? b.classList.add('in') : land.observe(b));
+const lb = document.getElementById('lb'), im = lb.querySelector('img'), cap = lb.querySelector('figcaption'); let at = 0;
+const show = k => { at = (k + N) % N; im.src = pics[at]; cap.textContent = `${CAP} · ${at + 1} / ${N}`; const f = lb.querySelector('figure'); f.style.animation = 'none'; void f.offsetWidth; f.style.animation = ''; };
+ring.addEventListener('click', e => { const b = e.target.closest('.pol'); if (!b || moved) return; show(+b.dataset.i); lb.showModal(); });
+pile.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; show(+b.dataset.k); lb.showModal(); });
+lb.querySelector('.x').onclick = () => lb.close(); lb.querySelector('.pv').onclick = () => show(at - 1); lb.querySelector('.nx').onclick = () => show(at + 1);
+lb.addEventListener('click', e => { if (e.target.classList.contains('lb')) lb.close(); });
+addEventListener('keydown', e => { if (lb.open) { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); } });
+let sx = null; lb.addEventListener('pointerdown', e => { sx = e.clientX; }); lb.addEventListener('pointerup', e => { if (sx == null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1)); });
+</script>
+</body>
+</html>
