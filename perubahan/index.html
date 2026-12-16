@@ -30,6 +30,80 @@ button{font:inherit;color:inherit}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true">
+<style>
+#intro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;pointer-events:auto;cursor:pointer}
+#intro .cv{position:absolute;inset:0;width:50.5%;transition:transform 1s cubic-bezier(.7,0,.2,1);background:radial-gradient(120% 90% at 100% 50%,#5e0a14,#2a050b 55%,#0e0205);will-change:transform}
+#intro .cv.r{left:auto;right:0;background:radial-gradient(120% 90% at 0% 50%,#5e0a14,#2a050b 55%,#0e0205)}
+#intro .cv::after{content:"";position:absolute;inset:0;background:url(img/batik.svg) center/220px;opacity:.06}
+#intro .cv.l{left:0}
+#intro .seam{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:linear-gradient(transparent,#f3d48a,transparent);opacity:0;transition:opacity .3s}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro .core{position:relative;width:min(62vmin,440px);aspect-ratio:1;transition:transform .9s cubic-bezier(.6,-.2,.3,1),opacity .6s;will-change:transform}
+#intro .halo{position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,120,.55),rgba(214,64,74,.22) 55%,transparent 72%);filter:blur(6px);animation:inHalo 2.4s ease-in-out infinite alternate}
+#intro .ring{position:absolute;inset:-6%;border-radius:50%;border:1.5px dashed rgba(243,212,138,.55);animation:inSpin 14s linear infinite}
+#intro .ring.b{inset:-11%;border:1px solid rgba(243,212,138,.25);border-top-color:#f3d48a;border-right-color:#f3d48a;animation-duration:3.2s;animation-direction:reverse}
+#intro .ring.c{inset:-17%;border:1px dotted rgba(243,212,138,.3);animation-duration:22s}
+#intro video,#intro .post{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:circle(49.6% at 50% 50%);border-radius:50%;box-shadow:0 0 0 2px rgba(243,212,138,.6),0 30px 80px rgba(0,0,0,.6)}
+#intro .post{opacity:0}
+#intro .shock{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;border:3px solid #ffe3a0;opacity:0}
+#intro .bar{position:absolute;left:50%;bottom:max(9vh,40px);width:min(46vw,240px);height:2px;transform:translateX(-50%);background:rgba(243,212,138,.18);border-radius:2px;overflow:hidden;transition:opacity .4s}
+#intro .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8862f,#ffe3a0,#b8862f);box-shadow:0 0 10px #ffd479;transition:width .3s}
+#intro .tap{position:absolute;bottom:max(9vh,40px);left:50%;transform:translate(-50%,18px);font:600 10.5px/1 Archivo,system-ui,sans-serif;letter-spacing:.22em;color:rgba(243,212,138,.55)}
+#intro.go .core{transform:scale(.16) translateY(-260%);opacity:0}
+#intro.go .shock{animation:inShock .9s cubic-bezier(.1,.7,.3,1) forwards}
+#intro.go .bar,#intro.go .tap,#intro.go canvas{opacity:0;transition:opacity .3s}
+#intro.open .cv.l{transform:translateX(-101%)}#intro.open .cv.r{transform:translateX(101%)}
+#intro.open .seam{opacity:1}
+@keyframes inSpin{to{transform:rotate(360deg)}}
+@keyframes inHalo{to{transform:scale(1.08);opacity:.75}}
+@keyframes inShock{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(160)}}
+@media (prefers-reduced-motion:reduce){#intro{display:none}}
+</style>
+<div class="cv l"></div><div class="cv r"></div><span class="seam"></span>
+<canvas></canvas>
+<div class="core"><span class="ring c"></span><span class="halo"></span><span class="ring"></span><span class="ring b"></span>
+<video muted playsinline autoplay preload="auto" src="img/load.mp4"></video></div>
+<span class="shock"></span>
+<div class="bar"><i></i></div><span class="tap">SENTUH UNTUK TERUS</span>
+<script>
+/* loading screen: the club crest plays inside gold rings on maroon velvet, with gold dust;
+   when the page is ready the crest flies up, a gold shockwave rings out and the curtains part */
+(() => {
+  const el = document.getElementById('intro');
+  let seen = false; try { seen = sessionStorage.getItem('pb-intro') === '1'; } catch (e) {}
+  if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); return; }
+  try { sessionStorage.setItem('pb-intro', '1'); } catch (e) {}
+  document.documentElement.style.overflow = 'hidden';
+  const v = el.querySelector('video'), bar = el.querySelector('.bar i'), cv = el.querySelector('canvas'), x = cv.getContext('2d');
+  let W, H, P = [], run = true, vidDone = false, pageDone = document.readyState === 'complete', gone = false;
+  const fit = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+    P = Array.from({ length: W < 700 ? 60 : 110 }, () => ({ a: Math.random() * 6.283, r: 60 + Math.random() * Math.max(W, H) * .6, s: .4 + Math.random() * 1.8, w: (.0015 + Math.random() * .004) * (Math.random() < .5 ? -1 : 1), t: Math.random() * 6.283 })); };
+  fit(); addEventListener('resize', fit);
+  const draw = () => { if (!run) return; x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
+    for (const p of P) { p.a += p.w; p.t += .05; p.r -= .15; if (p.r < 40) p.r = Math.max(W, H) * .65;
+      const px = W / 2 + Math.cos(p.a) * p.r, py = H / 2 + Math.sin(p.a) * p.r * .8, al = .25 + .6 * Math.abs(Math.sin(p.t));
+      x.fillStyle = `rgba(255,214,130,${al})`; x.beginPath(); x.arc(px, py, p.s, 0, 6.283); x.fill(); }
+    x.globalCompositeOperation = 'source-over'; requestAnimationFrame(draw); };
+  requestAnimationFrame(draw);
+  const prog = () => { const t = Math.min(1, (v.currentTime || 0) / (v.duration || 3)); bar.style.width = ((pageDone ? .5 : .35) * t + (pageDone ? .5 : t * .3)) * 100 + '%'; if (!gone) requestAnimationFrame(prog); };
+  requestAnimationFrame(prog);
+  const finish = () => {
+    if (gone) return; gone = true; bar.style.width = '100%';
+    el.classList.add('go');
+    setTimeout(() => el.classList.add('open'), 380);
+    setTimeout(() => { run = false; el.remove(); document.documentElement.style.overflow = ''; }, 1500);
+  };
+  const maybe = () => { if (vidDone && pageDone) setTimeout(finish, 250); };
+  v.addEventListener('ended', () => { vidDone = true; maybe(); });
+  v.addEventListener('error', () => { vidDone = true; maybe(); });
+  addEventListener('load', () => { pageDone = true; maybe(); });
+  v.play().catch(() => { vidDone = true; maybe(); });
+  el.addEventListener('click', finish);
+  setTimeout(finish, 9000); /* never keep anyone waiting on a slow connection */
+})();
+</script>
+</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gi-gold" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="22"><stop offset="0" stop-color="#fff1c7"/><stop offset=".5" stop-color="#d8b56a"/><stop offset=".62" stop-color="#a98339"/><stop offset="1" stop-color="#f1d88f"/></linearGradient></defs></svg>
 
 <style>
@@ -636,6 +710,14 @@ dialog.lb.wide{width:min(1060px,100%)}
 dialog.lb.pp{width:min(760px,100%)}
 .lb.pp .lb-stage{aspect-ratio:2332.5/4050;width:min(560px,calc(100vw - 28px),calc((100dvh - 128px) * .5759));perspective:1000px}
 .lb.pp .lb-cap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* desktop: the poster fills the height, the arrows flank it at mid-height and the count sits under it */
+@media (min-width:900px) and (min-height:560px){
+.lb.pp{--cw:min(640px,calc((100dvh - 96px) * .5759))}
+.lb.pp .lb-stage{width:var(--cw)}
+.lb.pp .lb-nav{position:absolute;left:50%;top:50%;width:calc(var(--cw) + 220px);transform:translate(-50%,-50%);justify-content:space-between;pointer-events:none}
+.lb.pp .lb-nav .pbtn{pointer-events:auto}
+.lb.pp .lb-nav span{position:absolute;right:0;top:calc(50% + 40px);min-width:0;width:56px;font-size:13px;opacity:.85}
+}
 @media (max-width:700px){.lb.pp .lb-in{padding-top:64px}.lb.pp .lb-stage{width:min(calc(100vw - 28px),calc((100dvh - 152px) * .5759))}}
 .ppb>img{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;display:block;pointer-events:none}
 /* each picture is a layer of its own, only as big as itself, so a phone keeps them all in memory; a lifted layer is shrunk about the
