@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QS Festival 2026 · Galeri PERUBAHAN</title>
+<meta name="theme-color" content="#6e0d16">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--maroon:#6e0d16;--maroon2:#3e050b;--gold:#e1b04a;--blue:#1446b8;--ink:#0d1f45;--sky:#dff1fb}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{font:16px/1.5 Archivo,system-ui,sans-serif;color:var(--ink);background:#eaf6fc url(sky.webp) center top/cover fixed;min-height:100vh}
+@media (hover:none){body{background-attachment:scroll}}
+a{color:inherit}
+/* the poster's maroon band, with its thin gold edge */
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,4vw,40px);background:linear-gradient(var(--maroon),var(--maroon2));box-shadow:0 2px 0 var(--gold),0 8px 24px rgba(40,4,8,.25)}
+.bar .back{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#fff;text-decoration:none;border:1px solid rgba(225,176,74,.6)}
+.bar .back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.bar img{height:34px;width:auto}
+.bar .tag{margin-left:auto;color:#fff;font:600 13px/1 Orbitron,sans-serif;letter-spacing:.08em}
+/* hero: the title over the sky, the faculty sketched below it */
+.hero{position:relative;display:flex;flex-direction:column;align-items:center;padding:clamp(40px,9vh,90px) 16px 0;overflow:hidden;text-align:center}
+.hero h1,.hero p{position:relative;z-index:2}
+.hero h1{margin:0;font:800 clamp(40px,10.5vw,130px)/.95 Orbitron,sans-serif;color:var(--blue);letter-spacing:.02em;text-shadow:0 2px 0 rgba(255,255,255,.6)}
+.hero h1 span{display:block;opacity:0;transform:translateY(24px);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+.hero h1 span:nth-child(2){animation-delay:.15s}.hero h1 span:nth-child(3){animation-delay:.3s}
+.hero p{margin:18px 0 0;max-width:34ch;font-size:15px;color:#2b3d63;opacity:0;animation:fade 1s .6s forwards}
+.hero .bld{position:relative;display:block;margin:28px 0 -2px;width:min(980px,135vw);height:auto;opacity:0;animation:fade 1.4s .4s forwards;pointer-events:none}
+.hero .cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--maroon);color:#fff;box-shadow:0 0 0 3px rgba(225,176,74,.7);text-decoration:none}
+.hero .cue svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;animation:bob 2s ease-in-out infinite}
+@keyframes rise{to{opacity:1;transform:none}}@keyframes fade{to{opacity:1}}@keyframes bob{50%{transform:translateY(4px)}}
+/* events: a white sheet like a site drawing; one row of event chips, then the photos */
+main{position:relative;background:#fbfdff;border-top:3px solid var(--gold);padding:clamp(26px,5vw,54px) clamp(14px,4vw,48px) 70px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 0 6px;margin:0 auto 26px;max-width:1180px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid #c9d7ea;background:#fff;color:var(--ink);font:600 13.5px/1 Archivo,sans-serif;padding:10px 15px;border-radius:99px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.ev{max-width:1180px;margin:0 auto 46px}
+.ev h2{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;font:800 clamp(20px,3vw,28px)/1.1 Orbitron,sans-serif;color:var(--blue)}
+.ev h2 small{font:600 13px Archivo,sans-serif;color:#7b8aa6}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.grid button{position:relative;display:block;padding:0;border:0;border-radius:10px;overflow:hidden;aspect-ratio:3/2;background:#dbe7f3;cursor:zoom-in;box-shadow:0 6px 16px rgba(13,31,69,.12)}
+.grid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+@media (hover:hover){.grid button:hover img{transform:scale(1.05)}}
+.grid button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+footer{background:var(--maroon2);color:#f3d9a0;text-align:center;font:600 11px/1 Orbitron,sans-serif;letter-spacing:.14em;padding:16px}
+/* the viewer */
+dialog{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh}
+dialog::backdrop{background:rgba(8,14,30,.92)}
+.lb{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.lb img{max-width:94vw;max-height:80vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lb .cap{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font:600 14px Archivo,sans-serif}
+.lb .cap b{color:var(--gold);font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:.08em;margin-right:8px}
+.lb button{position:absolute;width:46px;height:46px;border-radius:50%;border:1px solid rgba(225,176,74,.7);background:rgba(110,13,22,.85);color:#fff;display:grid;place-items:center;cursor:pointer}
+.lb button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.lb .x{top:max(14px,env(safe-area-inset-top));right:14px}.lb .pv{left:12px;top:50%;margin-top:-23px}.lb .nx{right:12px;top:50%;margin-top:-23px}
+@media (max-width:600px){.lb .pv,.lb .nx{top:auto;bottom:56px;margin:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.hero h1 span,.hero p,.hero .bld{position:relative;display:block;margin:28px 0 -2px;width:min(980px,135vw);height:auto;opacity:0;animation:fade 1.4s .4s forwards;pointer-events:none}.hero .bld{position:relative;display:block;margin:28px 0 -2px;width:min(980px,135vw);height:auto;opacity:0;animation:fade 1.4s .4s forwards;pointer-events:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../#imbas-kembali" aria-label="Kembali ke Galeri PERUBAHAN"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <img src="logos.webp" alt="Evolusi Dekad, UiTM dan PERUBAHAN" width="900" height="126">
+</header>
+<section class="hero">
+  <h1><span>QS</span><span>FESTIVAL</span><span>2026</span></h1>
+  <p>Semua acara di bawah ini sebahagian daripada QS Festival 2026.</p>
+  <img class="bld" src="building.webp" alt="" width="1200" height="1045">
+  <a class="cue" href="#acara" onclick="event.preventDefault();document.getElementById('acara').scrollIntoView({behavior:'smooth'})" aria-label="Lihat gambar"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></a>
+</section>
+<main id="acara">
+  <nav class="chips" aria-label="Acara"></nav>
+  <div id="evs"></div>
+</main>
+<footer>BERSAMA MENUJU REVOLUSI, MENCIPTA SUATU PERUBAHAN</footer>
+<dialog id="lb" aria-label="Paparan gambar"><div class="lb">
+  <img alt="">
+  <div class="cap"><b></b><span></span></div>
+  <button class="x" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="pv" type="button" aria-label="Sebelum"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="nx" type="button" aria-label="Seterusnya"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div></dialog>
+<script>
+const EV = [['pendaftaran', 'Pendaftaran & Merchandise', 5], ['qstalk', 'QS Talk', 6], ['egames', 'E-Games PUBG & ML', 4], ['moot', 'Moot Arbitration', 6], ['culturalrun', 'QS Cultural Run', 4], ['amazingrace', 'QS Amazing Race', 4], ['gottalent', 'QS Got Talent', 5]];
+const src = (id, j) => `../img/qsday/${id}-${String(j + 1).padStart(2, '0')}.webp`;
+const all = []; EV.forEach(([id, name, n]) => { for (let j = 0; j < n; j++) all.push({ s: src(id, j), name, id }); });
+const chips = document.querySelector('.chips'), evs = document.getElementById('evs');
+chips.innerHTML = ['<button type="button" data-f="" aria-pressed="true">Semua</button>'].concat(EV.map(([id, name]) => `<button type="button" data-f="${id}" aria-pressed="false">${name}</button>`)).join('');
+evs.innerHTML = EV.map(([id, name, n]) => `<section class="ev" data-id="${id}"><h2>${name}<small>${n} gambar</small></h2><div class="grid">${Array.from({ length: n }, (_, j) => `<button type="button" data-k="${all.findIndex(p => p.s === src(id, j))}" aria-label="${name}, gambar ${j + 1}"><img src="${src(id, j)}" alt="" loading="lazy" decoding="async" width="900" height="600"></button>`).join('')}</div></section>`).join('');
+chips.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  chips.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  evs.querySelectorAll('.ev').forEach(s => s.hidden = !!b.dataset.f && s.dataset.id !== b.dataset.f); });
+/* arriving from the gallery with an event named (#gottalent and so on) opens that event */
+const pick = () => { const b = chips.querySelector(`[data-f="${location.hash.slice(1)}"]`); if (b) { b.click(); document.getElementById('acara').scrollIntoView(); } };
+addEventListener('hashchange', pick); pick();
+const lb = document.getElementById('lb'), im = lb.querySelector('img'); let at = 0;
+const show = k => { at = (k + all.length) % all.length; const p = all[at]; im.src = p.s; lb.querySelector('.cap b').textContent = p.name; lb.querySelector('.cap span').textContent = `${at + 1} / ${all.length}`; };
+evs.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; show(+b.dataset.k); lb.showModal(); });
+lb.querySelector('.x').onclick = () => lb.close();
+lb.querySelector('.pv').onclick = () => show(at - 1); lb.querySelector('.nx').onclick = () => show(at + 1);
+lb.addEventListener('click', e => { if (e.target.classList.contains('lb')) lb.close(); });
+addEventListener('keydown', e => { if (!lb.open) return; if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
+let sx = null; lb.addEventListener('pointerdown', e => { sx = e.clientX; }); lb.addEventListener('pointerup', e => { if (sx == null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1)); });
+</script>
+</body>
+</html>
