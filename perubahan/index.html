@@ -465,9 +465,9 @@ button{font:inherit;color:inherit}
 .t-mt{--ty:-11.222%;--th:126.286%;--tp:11.9281%;--tm:-11.9281%;--dur:8.20s;--tile:var(--tile-mt);--paper:#f3e9e6 url(img/idb.webp) 0 0/100% 100%;--veil:var(--veil-mt);
   --fade:linear-gradient(rgba(0,0,0,0) 0.00%,rgba(0,0,0,1) 3.47%,rgba(0,0,0,1) 25.52%,rgba(0,0,0,0.5) 40.65%,rgba(0,0,0,0.4) 55.71%,rgba(0,0,0,0.3) 70.74%,rgba(0,0,0,0.2) 85.80%,rgba(0,0,0,0.11) 100.00%)}
 /* the live layer fades in over the still picture, so the hand-over from one to the other never shows */
-.card .idv.on,.lb.ready .lyrs .idv{animation:idin .32s ease both}
+.card .idv.on,.lb.ready .lyrs .idv,.wspot .idv.on{animation:idin .32s ease both}
 @keyframes idin{from{opacity:0}}
-.card.vis .idv.on .idt,.lb.ready .lyrs .idt{animation:idrise var(--dur) linear infinite}
+.card.vis .idv.on .idt,.lb.ready .lyrs .idt,.wspot .idv.on .idt{animation:idrise var(--dur) linear infinite}
 /* --u is one hundredth of the card's height, set when the live layer is filled; --rh is one row's height in those units.
    Moving by a length (and not by a percentage of the box) lets every browser hand the motion to its compositor */
 @keyframes idrise{to{transform:translate3d(0,calc(var(--u,0px) * var(--rh) * -1),0)}}
@@ -475,16 +475,16 @@ button{font:inherit;color:inherit}
 /* a mote of dust is a dot at the foot of a tall strip, so that it can rise by a share of the card's height */
 .idv>i{position:absolute;left:var(--x);top:calc(var(--y) - 15%);width:var(--s);height:15%;opacity:0}
 .idv>i::before{content:"";position:absolute;left:0;bottom:0;width:var(--s);height:var(--s);border-radius:50%;opacity:var(--o);background:radial-gradient(circle,#fff7de 0 22%,rgba(236,204,135,.7) 44%,rgba(236,204,135,0) 70%)}
-.card.vis .idv.on>i,.lb.ready .lyrs .idv>i{animation:dust var(--t) var(--d) ease-in-out infinite}
+.card.vis .idv.on>i,.lb.ready .lyrs .idv>i,.wspot .idv.on>i{animation:dust var(--t) var(--d) ease-in-out infinite}
 @keyframes dust{0%{opacity:0;transform:translate3d(0,0,0)}22%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),calc(var(--u,0px) * -15),0)}}
 @media (max-width:600px){.card .idv>i:nth-of-type(n+7){display:none}}
 .lyr .idimg{position:absolute;inset:0;width:100%;height:100%;border-radius:12px}
 /* in the viewer the still picture is the card that flies in; the live layer and the line of light join it once it has
    landed. Turned over, the front is put away (some phones let it show through the back, mirrored) */
 /* member cards: the session year glows in the empty strips either side of the card, sliding along them */
-.lb .lyrs .idv::before,.lb .lyrs .idv::after{content:"";position:absolute;top:2%;bottom:2%;width:calc(var(--u,4px) * 8.8);pointer-events:none;opacity:.5;z-index:5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='520'%3E%3Cdefs%3E%3Cfilter id='g'%3E%3CfeGaussianBlur stdDeviation='2.2'/%3E%3C/filter%3E%3C/defs%3E%3Cg transform='translate(42 520) rotate(-90)' font-family='Georgia,serif' font-size='44' font-weight='700' letter-spacing='2'%3E%3Ctext x='10' y='0' fill='none' stroke='%23f3d48a' stroke-width='3' opacity='.55' filter='url(%23g)'%3E2024/2025%3C/text%3E%3Ctext x='10' y='0' fill='none' stroke='%23f6dfa0' stroke-width='1' opacity='.9'%3E2024/2025%3C/text%3E%3C/g%3E%3C/svg%3E") 50% 0/100% calc(var(--u,4px) * 76.27) repeat-y;-webkit-mask:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(transparent,#000 12%,#000 88%,transparent);animation:idside 9s linear infinite}
-.lb .lyrs .idv::before{left:2.5%}
-.lb .lyrs .idv::after{right:2.5%;transform:scale(-1,-1)}
+.lb .lyrs .idv::before,.lb .lyrs .idv::after,.wspot .idv::before,.wspot .idv::after{content:"";position:absolute;top:2%;bottom:2%;width:calc(var(--u,4px) * 8.8);pointer-events:none;opacity:.5;z-index:5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='520'%3E%3Cdefs%3E%3Cfilter id='g'%3E%3CfeGaussianBlur stdDeviation='2.2'/%3E%3C/filter%3E%3C/defs%3E%3Cg transform='translate(42 520) rotate(-90)' font-family='Georgia,serif' font-size='44' font-weight='700' letter-spacing='2'%3E%3Ctext x='10' y='0' fill='none' stroke='%23f3d48a' stroke-width='3' opacity='.55' filter='url(%23g)'%3E2024/2025%3C/text%3E%3Ctext x='10' y='0' fill='none' stroke='%23f6dfa0' stroke-width='1' opacity='.9'%3E2024/2025%3C/text%3E%3C/g%3E%3C/svg%3E") 50% 0/100% calc(var(--u,4px) * 76.27) repeat-y;-webkit-mask:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(transparent,#000 12%,#000 88%,transparent);animation:idside 9s linear infinite}
+.lb .lyrs .idv::before,.wspot .idv::before{left:2.5%}
+.lb .lyrs .idv::after,.wspot .idv::after{right:2.5%;transform:scale(-1,-1)}
 @keyframes idside{to{background-position:50% calc(var(--u,4px) * -76.27)}}
 @media (prefers-reduced-motion:reduce){.lb .lyrs .idv::before,.lb .lyrs .idv::after{animation:none}}
 .lb.idc:not(.snap) .c3d>img{visibility:hidden}
@@ -735,7 +735,8 @@ dialog.lb.org{width:min(980px,100%)}
 .wspot.out .ws-it{transition:transform .5s cubic-bezier(.5,0,.75,0)}
 .ws-in{position:relative;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.8,.2,1);
   border-radius:10px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.7),0 0 0 1px rgba(214,180,110,.4),0 0 60px rgba(214,150,90,.16)}
-.wspot.card .ws-in{width:min(78vw,calc(64dvh * .8),440px);aspect-ratio:4/5}
+.wspot.card .ws-in{width:min(78vw,calc(64dvh * .8),440px);aspect-ratio:4/5;border-radius:12px}
+.wspot .ws-id{position:absolute;inset:0}
 .wspot.pola .ws-in{width:min(88vw,calc(60dvh * 1.35),720px);background:#f6f1e7;padding:clamp(8px,2.2%,16px) clamp(8px,2.2%,16px) clamp(34px,9%,66px);border-radius:4px;
   box-shadow:0 30px 70px rgba(0,0,0,.7),0 0 50px rgba(255,236,200,.12)}
 .ws-in img{display:block;width:100%;height:100%;object-fit:cover}
@@ -1012,18 +1013,25 @@ let wspotClose = null;
 function wideSpot(el, src, isCard, name, role) {
   const lb = document.getElementById('lb'), sp = document.createElement('div');
   sp.className = 'wspot' + (isCard ? ' card' : ' pola');
-  sp.innerHTML = `<div class="ws-it"><div class="ws-in"><img alt="" decoding="async"><i class="ws-gl"></i></div></div>
+  const idc = isCard && /(^|\/)id-\d\d\.webp$/.test(src);
+  sp.innerHTML = `<div class="ws-it"><div class="ws-in"><img alt="" decoding="async">${idc ? `<span class="ws-id">${idLive(src) + ID_LINE}</span>` : ''}<i class="ws-gl"></i></div></div>
     <div class="ws-cap"><b></b><span></span></div>`;
   const it = sp.querySelector('.ws-it'), inn = sp.querySelector('.ws-in'), im = sp.querySelector('img');
-  im.src = src; im.alt = name || 'Kenangan bersama';
+  im.alt = name || 'Kenangan bersama';
+  /* a member's card is the same ID card as in the collection: its still picture first, then the rising rows, the dust,
+     the glowing year and the line of light once it has landed */
+  const still = idc ? idParts(src).then(x => x.url, () => src) : Promise.resolve(src);
   sp.querySelector('b').textContent = name || 'Kenangan bersama';
-  sp.querySelector('span').textContent = role || 'Sesi 2024/2025';
+  sp.querySelector('.ws-cap span').textContent = role || 'Sesi 2024/2025';
   lb.appendChild(sp);
   const from = () => { const r = el.getBoundingClientRect(), t = it.getBoundingClientRect();
     return `translate(${r.left + r.width / 2 - t.left - t.width / 2}px,${r.top + r.height / 2 - t.top - t.height / 2}px) scale(${Math.max(r.width / t.width, .05)})`; };
   const go = () => { it.style.transition = 'none'; it.style.transform = from(); el.classList.add('src');
     it.offsetWidth; it.style.transition = ''; sp.classList.add('in'); it.style.transform = ''; };
-  im.decode ? im.decode().then(go, go) : go();
+  im.src = src; (im.decode ? im.decode() : Promise.resolve()).then(go, go);
+  still.then(u => { if (u !== src && sp.isConnected) { const n = new Image(); n.src = u; (n.decode ? n.decode() : Promise.resolve()).then(() => { im.src = u; }, () => {}); } });
+  if (idc) Promise.all([idFront(src), sleep(700)]).then(([front]) => { if (!sp.isConnected || sp.classList.contains('out')) return;
+    const v = sp.querySelector('.idv'); idFill(v, front); sp.querySelector('.ws-id').classList.add('lit'); }, () => {});
   let raf = 0;
   const lean = e => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const r = it.getBoundingClientRect();
     const x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / r.width)), y = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / r.height));
@@ -1044,7 +1052,7 @@ function widePlay(w, n) {
   const ps = [...w.querySelectorAll('.wp')]; let pk = 0;
   ps.forEach((el, k) => {
     const nm = WNAMES[n][k] || '', isCard = !el.classList.contains('pl') && WCARD[nm];
-    const src = isCard ? `img/2425-${WCARD[nm][0]}.webp` : `img/2425-${n}-${WPOLA[n][pk++] || 'k1'}.webp`;
+    const src = isCard ? (IDC[WCARD[nm][0]] ? `img/id-${String(IDC[WCARD[nm][0]][0]).padStart(2, '0')}.webp` : `img/2425-${WCARD[nm][0]}.webp`) : `img/2425-${n}-${WPOLA[n][pk++] || 'k1'}.webp`;
     el.addEventListener('pointerenter', () => el.classList.add('hov'));
     el.addEventListener('pointerleave', () => el.classList.remove('hov'));
     let down = null;
