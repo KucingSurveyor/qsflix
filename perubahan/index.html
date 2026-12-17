@@ -162,7 +162,11 @@ button{font:inherit;color:inherit}
 /* the title is one word on one line at every width: it never wraps between its letters, and it is sized to fit */
 .title{margin:0;font:800 min(12.5vw,168px)/.9 var(--serif);letter-spacing:.01em;color:var(--ivory);perspective:600px;white-space:nowrap}
 .title .ch{transform:translateY(calc(var(--p,0) * var(--f) * -1px)) rotateX(calc(var(--p,0) * var(--r) * 1deg));opacity:calc(1 - var(--p,0) * .7);
-  animation:rise .9s cubic-bezier(.2,.8,.2,1) backwards;will-change:transform;animation-delay:calc(var(--i) * 70ms + 150ms);text-shadow:0 10px 40px rgba(0,0,0,.45)}
+  animation:rise .9s cubic-bezier(.2,.8,.2,1) backwards;will-change:transform;animation-delay:calc(var(--i) * 70ms + 150ms)}
+.title .ch{background:linear-gradient(105deg,var(--ivory) 0 36%,#e9c77a 42%,#fff 48% 52%,#e9c77a 58%,var(--ivory) 64% 100%) 0 0/320% 100% no-repeat;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 10px 30px rgba(0,0,0,.45));animation:rise .9s cubic-bezier(.2,.8,.2,1) backwards,glint 7s ease-in-out infinite;animation-delay:calc(var(--i) * 70ms + 150ms),calc(var(--i) * 110ms + 1.6s)}
+@keyframes glint{0%{background-position:100% 0;filter:drop-shadow(0 10px 30px rgba(0,0,0,.45))}9%{filter:drop-shadow(0 0 18px rgba(255,214,130,.8)) drop-shadow(0 10px 30px rgba(0,0,0,.45))}18%,100%{background-position:0 0;filter:drop-shadow(0 10px 30px rgba(0,0,0,.45))}}
+@media (prefers-reduced-motion:reduce){.title .ch{animation:none;background-position:100% 0}}
 @keyframes rise{from{opacity:0;transform:translateY(.45em) rotateX(-70deg);filter:blur(8px)}}
 .lede{max-width:52ch;margin:18px auto 0;color:var(--muted);font-size:clamp(16px,1.5vw,18px)}
 .decks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,4vw,48px);max-width:860px;margin:clamp(28px,5vw,52px) auto 0}
