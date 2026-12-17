@@ -239,7 +239,7 @@ function geomList(p) {
 function footArea(p) { if (p.ent) return 1; return geomList(p).reduce((s, q) => s + polyArea(q.pts), 0) || 1e6; }
 function centroidOf(p) {
   if (p.ent) { const e = S.ents.get(p.ent); return new THREE.Vector3(e.x, e.top || 2, e.z); }
-  const gl = geomList(p); if (!gl.length) return centre.clone().setY(1);
+  const gl = geomList(p); if (!gl.length) { const h = p.type === 'tsdep' && S.scen.heaps && S.scen.heaps.topsoil; return h ? new THREE.Vector3(h.x, 1.2, h.z) : centre.clone().setY(1); }
   let x = 0, z = 0, n = 0, ytop = -99; gl.forEach(q => { q.pts.forEach(([a, b]) => { x += a; z += b; n++; }); ytop = Math.max(ytop, q.y1); });
   return new THREE.Vector3(x / n, Math.max(ytop, 0) + .4, z / n);
 }
@@ -265,7 +265,7 @@ function initScene() {
   W = createWorld({ scene, camera, renderer, controls, canvas, S, MAT, tween, E, speed: () => SPEED, prism, geomList, centroidOf, pieceSq, toast, pIn, heaps: () => heapMeshes, growHeap, secPlane, fitCamera: () => fitCamera() });
 }
 
-function clearScene() {
+function clearScene() { heapPick = null;
   for (let i = scene.children.length - 1; i >= 0; i--) { const o = scene.children[i]; if (!o.isLight) scene.remove(o); }
   pvMeshes = []; pvOn = null; { const b = document.getElementById('pvBar'); if (b) b.hidden = true; const pj = document.getElementById('projBox'); if (pj) pj.hidden = true; document.body.classList.remove('pj-open'); }
   proxies.length = 0; labels.length = 0; labelsEl.innerHTML = ''; heapMeshes = {}; heapVol = {}; bushData = [];
@@ -346,10 +346,13 @@ function buildEntities() {
 }
 
 /* piece meshes (WBLFF + clearing areas) ------------------------------- */
+let heapPick = null;
 function buildPieceMeshes() {
   S.pieces.forEach(p => {
     if (p.ent) return;
-    const gl = geomList(p); if (!gl.length) return;
+    const gl = geomList(p);
+    if (!gl.length && p.type === 'tsdep' && S.scen.heaps && S.scen.heaps.topsoil) { const h = S.scen.heaps.topsoil; heapPick = heapPick || (() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.3, 2.6, 20).translate(h.x, 1.3, h.z), MAT.pick); m.userData.heap = 'topsoil'; scene.add(m); proxies.push(m); return m; })(); p.proxy = [heapPick]; return; }
+    if (!gl.length) return;
     const geos = gl.map(q => prism(q.pts, q.y0, q.y1));
     p.proxy = geos.map(g => { const m = new THREE.Mesh(g, MAT.pick); m.userData.pid = p.id; scene.add(m); proxies.push(m); return m; });
     if (p.ddt) {
@@ -436,6 +439,7 @@ function pickAt(ev) {
     let p = null;
     if (h.object.userData.ent) p = S.pieces.find(q => q.ent === h.object.userData.ent);
     else if (h.object.userData.pid) p = pieceById(h.object.userData.pid);
+    else if (h.object.userData.heap) p = S.pieces.find(q => q.type === 'tsdep' && !q.taken) || null;
     if (p && !p.taken && !cands.includes(p)) cands.push(p);
     if (h.object.userData.ent && S.phase === 'count') { const e = S.ents.get(h.object.userData.ent); if (!cands.includes(e)) cands.unshift(e); }
   });
@@ -1184,7 +1188,9 @@ function initTools() {
   toolList = TOOLS[S.lab].filter(t => S.pieces.some(p => t.types.includes(p.type))).sort((a, b) => ord(a) - ord(b)).slice(0, 10).map((t, i) => Object.assign({}, t, { key: String((i + 1) % 10), col: TCOL[t.id] || '#ffcc4d' }));
   S.tool = toolList.length ? toolList[0].id : null;
 }
-function setTool(id, quiet) { if (!toolList.some(t => t.id === id)) return; if (S.tool !== id && !quiet) sfx('tool'); S.tool = id; renderHotbar(); }
+function setTool(id, quiet) { if (!toolList.some(t => t.id === id)) return; const was = S.tool; if (S.tool !== id && !quiet) sfx('tool'); S.tool = id; renderHotbar();
+  /* the stockpile pieces live at the topsoil heap, off to the side of the site: show it */
+  if (was !== id) { const t = toolList.find(x => x.id === id), hp = t && t.types.includes('tsdep') && S.pieces.find(q => q.type === 'tsdep' && !q.taken); if (hp) flyTo(hp); } }
 function renderHotbar() {
   const hb = $('#hotbar'); if (!hb) return;
   hb.hidden = S.phase !== 'dig' || !toolList.length;
