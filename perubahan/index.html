@@ -596,9 +596,14 @@ button{font:inherit;color:inherit}
 <style>
 .foot{padding:28px max(4vw,14px) 40px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;max-width:1240px;margin:20px auto 0}
 .foot a{color:var(--gold)}
+.fcred{display:grid;gap:10px;line-height:1.55;max-width:640px}
+.fcred b{color:var(--gold);font-weight:700;letter-spacing:.03em}
+.fcred q{font:italic 600 16px/1.4 var(--serif);color:#f7e2a6;quotes:"“" "”"}
 </style>
 <footer class="foot">
-  <span>Poster asal dari reka bentuk Canva PERUBAHAN 24/25 dan 25/26.</span>
+  <div class="fcred"><b>🛑✨PERSATUAN UKUR BAHAN [PERUBAHAN] SESI 2025/2026✨🛑</b>
+    <span>Dikeluarkan oleh<br>Unit Multimedia, Persatuan Ukur Bahan [PERUBAHAN] Sesi 2025/2026<br>UiTM Cawangan Perak<br>Kampus Seri Iskandar</span>
+    <q>BERSAMA MENUJU REVOLUSI, MENCIPTA SUATU PERUBAHAN</q></div>
   <a href="https://qsflix.dpdns.org/">Kembali ke QSflix</a>
 </footer>
 
@@ -834,6 +839,15 @@ dialog.lb::backdrop{background:radial-gradient(70% 60% at 50% 38%,rgba(70,12,22,
 .lb-nav{position:relative;display:flex;align-items:center;justify-content:center;gap:22px}
 .lb-nav span{min-width:64px;text-align:center;color:var(--gold);font:600 15px/1 var(--serif);font-variant-numeric:tabular-nums;letter-spacing:.08em}
 /* the how-to line stays for screen readers only: on screen the card speaks for itself */
+.pp-cue{position:absolute;left:50%;bottom:max(10px,env(safe-area-inset-bottom));z-index:8;margin:0;display:none;align-items:center;gap:10px;transform:translateX(-50%);padding:8px 16px 8px 12px;border-radius:99px;white-space:nowrap;
+  font:600 13.5px/1 var(--sans);letter-spacing:.02em;color:#f7e2a6;background:rgba(20,4,8,.78);border:1px solid rgba(212,168,63,.55);box-shadow:0 0 18px rgba(212,168,63,.25);backdrop-filter:blur(6px);pointer-events:none;animation:cueIn .6s 1s ease backwards,cueBob 2.4s 1.6s ease-in-out infinite}
+.pp-cue i{position:relative;width:10px;height:10px;border-radius:50%;background:#f7e2a6;box-shadow:0 0 8px #f7e2a6}
+.pp-cue i::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px solid rgba(247,226,166,.8);animation:cuePing 1.6s ease-out infinite}
+.lb.pp .pp-cue{display:flex}.lb.pp.ppseen .pp-cue{display:none}
+@keyframes cueIn{from{opacity:0;transform:translate(-50%,10px)}}
+@keyframes cueBob{50%{transform:translate(-50%,-3px)}}
+@keyframes cuePing{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pp-cue,.pp-cue i::after{animation:none}}
 .lb-hint{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* the 2024/2025 posters end in a navy bar; the black above it is faded down into that navy so the step between them,
    and the shadow line the lifted layers cast on it, are not seen */
@@ -1092,6 +1106,7 @@ dialog.lb.pp{width:min(760px,100%)}
       <figcaption class="lb-cap"><b id="lbName"></b><span id="lbRole"></span><i id="lbNick"></i></figcaption>
     </figure>
     <div class="lb-nav"><button class="pbtn" type="button" id="lbPrev" aria-label="Poster sebelum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="lbN"></span><button class="pbtn" type="button" id="lbNext" aria-label="Poster seterusnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <p class="pp-cue" aria-hidden="true"><i></i>Ketik wajah untuk kenali setiap ahli</p>
     <p class="lb-hint" id="lbHint">Seret kad untuk memusing dan membalikkannya.</p>
     <p class="lb-hint" id="lbSay" aria-live="polite"></p>
   </div>
@@ -2577,7 +2592,7 @@ function ppWho(x, y) {
 /* the pointer on the poster, read off the plane that lies over it (the browser maps it through the card's turn) */
 const ppXY = e => { const h = PPX.hit; return h && e.target === h && h.clientWidth ? [e.offsetX / h.clientWidth * 1080, e.offsetY / h.clientHeight * 1875] : null; };
 function ppShow(id) {
-  clearTimeout(ppT);
+  clearTimeout(ppT); lb.classList.add('ppseen');
   if (id === ppOn || !PPX.hit) return;
   const prev = PPX.hl[PPX.buf];
   if (prev && prev.classList.contains('in')) { prev.classList.remove('in'); prev.classList.add('out'); }
