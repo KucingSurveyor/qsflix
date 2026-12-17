@@ -80,6 +80,27 @@ body{overflow-x:clip;font:16px/1.5 Georgia,'Times New Roman',serif;color:var(--i
   opacity:calc(var(--in,0) * (1 - var(--out,0)))}
 .pol img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;pointer-events:none}
 .pol em{display:block;padding:calc(var(--w) * .035px) 0 calc(var(--w) * .05px);white-space:nowrap;font:italic calc(var(--w) * .075px)/1 Georgia,serif;color:#8a6a24;text-align:center}
+/* on a tall phone the title leaves the lower half bare, so three photos wait there, fanned and drifting,
+   and lift away as soon as the page is scrolled */
+.peek{display:none}
+@media (max-aspect-ratio:4/5){
+  .peek{display:block;position:absolute;left:50%;bottom:calc(76px + 4vh);width:0;height:0;z-index:3;pointer-events:none}
+  .peek b{position:absolute;left:calc(var(--pw) * -.5);bottom:0;width:var(--pw);--pw:min(40vw,190px);padding:calc(var(--pw) * .055) calc(var(--pw) * .055) calc(var(--pw) * .16);
+    background:#fbf6e6;border-radius:3px;box-shadow:0 0 0 1.5px rgba(225,176,74,.75),0 18px 34px rgba(0,0,0,.5);
+    transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0;
+    animation:pkin .9s calc(.35s + var(--i) * .14s) cubic-bezier(.2,.8,.2,1) forwards,pkfl 5.5s calc(1.3s + var(--i) * .7s) ease-in-out infinite alternate;
+}
+  .peek b img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+  .peek b:nth-child(1){--i:0;--x:-58%;--y:-6%;--r:-13deg}
+  .peek b:nth-child(2){--i:2;--x:0%;--y:-16%;--r:1.5deg;z-index:2}
+  .peek b:nth-child(3){--i:1;--x:58%;--y:-4%;--r:12deg}
+  .peek{transition:transform .6s cubic-bezier(.5,0,.75,0),opacity .45s}
+  .stage.gone .peek{opacity:0;transform:translateY(-70px) scale(.92)}
+  .title{top:calc(var(--tt,0px) + 4vh)}
+}
+@keyframes pkin{from{opacity:0;transform:translate(var(--x),calc(var(--y) + 40%)) rotate(calc(var(--r) * 2))}to{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+@keyframes pkfl{from{transform:translate(var(--x),var(--y)) rotate(var(--r))}to{transform:translate(var(--x),calc(var(--y) - 5%)) rotate(calc(var(--r) * .7))}}
+@media (prefers-reduced-motion:reduce){.peek b{animation:none;opacity:1}}
 .hint{position:absolute;left:50%;bottom:22px;z-index:6;transform:translateX(-50%);display:flex;align-items:center;gap:8px;font:600 12.5px system-ui,sans-serif;color:#2a1a08;background:rgba(246,227,166,.92);padding:8px 14px;border-radius:99px;transition:opacity .5s}
 .hint svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
 .stage.used .hint,.stage.gone .hint{opacity:0}
@@ -180,6 +201,7 @@ window.pageReady = new Promise(res => { const go = () => { const l = document.ge
   <svg class="trail" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path d=""/></svg>
   <div class="fly" aria-hidden="true"><img src="el/fly.webp" alt=""></div>
   <div class="world"><div class="ring"></div></div>
+  <div class="peek" aria-hidden="true"></div>
   <div class="hint"><svg viewBox="0 0 24 24"><path d="M8 12h8M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>Leret untuk memutar, sentuh untuk buka</div>
 </section></div>
 <section class="say" aria-label="Ucapan"><div class="in"><p><span>Tahniah</span> <span>kepada</span> <span>semua</span> <span>penerima</span> <span>Anugerah</span> <span>Dekan</span> <span>Semester</span> <span>September</span> <span>2025</span> <span>hingga</span> <span>Februari</span> <span>2026.</span> <span>Usaha</span> <span>anda</span> <span>hari</span> <span>ini</span> <span>membina</span> <span>juruukur</span> <span>bahan</span> <span>hari</span> <span>esok.</span></p><div class="big" aria-hidden="true">Anugerah Dekan</div></div></section>
@@ -199,6 +221,7 @@ const stage = document.querySelector('.stage'), ring = document.querySelector('.
 const RI = N > 10 ? Array.from({ length: 10 }, (_, i) => Math.round(i * N / 10)) : pics.map((_, i) => i), RN = RI.length;
 const STEP = 360 / Math.max(RN, 9); ring.style.setProperty('--step', STEP + 'deg');
 ring.innerHTML = RI.map(i => pics[i]).map((p, k) => `<button class="pol" type="button" style="--k:${k};--tz:${((k * 37) % 7 - 3) * .8}deg" data-i="${RI[k]}" aria-label="Gambar ${RI[k] + 1}"><img src="${p}" alt="" decoding="async" width="900" height="900"><em>${CAP}</em></button>`).join('');
+document.querySelector('.peek').innerHTML = [0, Math.floor(N / 2), N - 1].map(i => `<b><img src="${pics[i]}" alt="" decoding="async"></b>`).join('');
 const size = () => { const w = Math.min(280, Math.max(160, innerWidth * (innerWidth < 700 ? .44 : .24))); ring.style.setProperty('--w', w); ring.style.setProperty('--r', Math.round(w * (RN > 8 ? 2.1 : 2.2))); };
 size(); addEventListener('resize', size);
 const home = -(RN - 1) * STEP / 2, few = RN < 9;
