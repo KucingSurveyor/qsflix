@@ -720,16 +720,36 @@ dialog.lb.org{width:min(980px,100%)}
 .lb.wide .lyrs{--wp:1150;--wl:calc(var(--wu,5) * (.38 + .62 * var(--gd,0)))}
 .wp{position:absolute;display:block;background-image:var(--img);background-repeat:no-repeat;backface-visibility:hidden;
   transform:translateZ(calc(var(--z) * var(--wl) * 1px)) scale(calc(1 - var(--z) * var(--wl) / var(--wp)))}
-/* touching the thank-you posters in the viewer */
+/* touching the thank-you posters in the viewer, and the spotlight a tapped piece rises into */
 .lb.wide .wl{pointer-events:auto}
-.lb.wide .wl .wp{pointer-events:auto;cursor:pointer;transition:translate .5s cubic-bezier(.2,.8,.2,1),scale .5s cubic-bezier(.2,.8,.2,1),filter .4s,opacity .4s}
-.lb.wide .wl .wp.hov:not(.on){translate:0 -4px 14px;scale:1.05;filter:brightness(1.12) drop-shadow(0 10px 14px rgba(0,0,0,.55))}
-.lb.wide .wl.focus .wp:not(.on){filter:brightness(.55);opacity:.85}
-.lb.wide .wl .wp.on{animation:none;transform-origin:50% 50% !important;translate:var(--fx) var(--fy) 90px;scale:var(--fs);filter:drop-shadow(0 22px 30px rgba(0,0,0,.7));z-index:9}
+.lb.wide .wl .wp{pointer-events:auto;cursor:zoom-in;transition:translate .5s cubic-bezier(.2,.8,.2,1),scale .5s cubic-bezier(.2,.8,.2,1),filter .4s,opacity .3s}
+.lb.wide .wl .wp.hov{translate:0 -4px 14px;scale:1.05;filter:brightness(1.12) drop-shadow(0 10px 14px rgba(0,0,0,.55))}
 .lb.wide .wl .wd{pointer-events:none}
-.wtag{position:absolute;left:50%;bottom:3%;transform:translate(-50%,10px) translateZ(120px);padding:7px 16px;border-radius:999px;background:rgba(20,6,10,.82);border:1px solid rgba(214,180,110,.55);color:#f2dfb4;font-weight:600;font-size:clamp(13px,1.6vw,17px);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
-.wtag.in{opacity:1;transform:translate(-50%,0) translateZ(120px)}
-@media (prefers-reduced-motion:reduce){.lb.wide .wl .wp{transition:none}}
+.lb.wide .wl .wp.src{opacity:0}
+.wspot{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.4vh,24px);
+  padding:24px 18px;cursor:zoom-out;background:radial-gradient(ellipse 70% 55% at 50% 45%,rgba(70,16,26,.55),rgba(8,2,4,.9) 70%);
+  -webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);opacity:0;transition:opacity .45s ease,backdrop-filter .45s ease,-webkit-backdrop-filter .45s ease}
+.wspot.in{opacity:1;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.wspot.out{opacity:0;transition-duration:.5s}
+.ws-it{perspective:1100px;transition:transform .62s cubic-bezier(.18,.9,.22,1.04);will-change:transform}
+.wspot.out .ws-it{transition:transform .5s cubic-bezier(.5,0,.75,0)}
+.ws-in{position:relative;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.8,.2,1);
+  border-radius:10px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.7),0 0 0 1px rgba(214,180,110,.4),0 0 60px rgba(214,150,90,.16)}
+.wspot.card .ws-in{width:min(78vw,calc(64dvh * .8),440px);aspect-ratio:4/5}
+.wspot.pola .ws-in{width:min(88vw,calc(60dvh * 1.35),720px);background:#f6f1e7;padding:clamp(8px,2.2%,16px) clamp(8px,2.2%,16px) clamp(34px,9%,66px);border-radius:4px;
+  box-shadow:0 30px 70px rgba(0,0,0,.7),0 0 50px rgba(255,236,200,.12)}
+.ws-in img{display:block;width:100%;height:100%;object-fit:cover}
+.wspot.pola .ws-in img{height:auto;border-radius:1px}
+.ws-gl{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,238,205,.38) 48%,transparent 62%) var(--gx,50%) 0/250% 100% no-repeat}
+.wspot.in .ws-gl{animation:wsgl 1.1s .35s cubic-bezier(.3,.6,.2,1) both}
+@keyframes wsgl{from{opacity:1;background-position:140% 0}to{opacity:0;background-position:-40% 0}}
+.ws-cap{text-align:center;opacity:0;transform:translateY(10px);transition:opacity .4s .25s,transform .5s .25s cubic-bezier(.2,.8,.2,1)}
+.wspot.in .ws-cap{opacity:1;transform:none}
+.wspot.out .ws-cap{transition-delay:0s}
+.ws-cap b{display:block;font:700 clamp(22px,3.4vw,34px)/1.1 var(--serif);color:#f6ead2;letter-spacing:.01em}
+.ws-cap span{display:block;margin-top:6px;font-weight:600;font-size:clamp(13px,1.5vw,16px);color:#d9b56e}
+@media (prefers-reduced-motion:reduce){.lb.wide .wl .wp,.ws-it,.ws-in,.wspot{transition-duration:.01s}.wspot.in .ws-gl{animation:none}}
 /* the polaroids are never quite still */
 .card.wide.vis .wp.pl,.lyrs .wp.pl{animation:wbob 5.6s var(--bd) ease-in-out infinite}
 @keyframes wbob{50%{translate:0 -3px}}
@@ -775,17 +795,17 @@ dialog.lb.pp{width:min(760px,100%)}
 .ppb>img{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;display:block;pointer-events:none}
 /* each picture is a layer of its own, only as big as itself, so a phone keeps them all in memory; a lifted layer is shrunk about the
    card's centre by exactly as much as the perspective enlarges it, so at rest the poster prints as one */
-.ppl{backface-visibility:hidden;transform:translateZ(calc((var(--d) * var(--gd,0) + var(--o) * .04) * 1px)) scale(calc(1 - (var(--d) * var(--gd,0) + var(--o) * .04) / 1000))}
+.ppl{backface-visibility:hidden;transform:translateZ(calc((var(--d) * var(--gd,0) + var(--o) * .04) * 1px)) scale(calc(1 - (var(--d) * var(--gd,0) + var(--o) * .04) / 2400))}
 .ppl,.pp-hc img,.pp-sw{position:absolute;display:block;max-width:none;pointer-events:none;-webkit-user-drag:none;-webkit-user-select:none;user-select:none}
-.lb.pp .glare{transform:translateZ(calc(60px * var(--gd,0) + 3px)) scale(calc(1 - (60 * var(--gd,0) + 3) / 1000))}
+.lb.pp .glare{transform:translateZ(calc(60px * var(--gd,0) + 3px)) scale(calc(1 - (60 * var(--gd,0) + 3) / 2400))}
 .lb.pfocus .glare{opacity:.12}
 @property --sx{syntax:'<percentage>';inherits:false;initial-value:50%}
 @property --sy{syntax:'<percentage>';inherits:false;initial-value:40%}
-.pp-dim{position:absolute;inset:0;border-radius:12px;pointer-events:none;opacity:0;backface-visibility:hidden;transform:translateZ(66px) scale(.934);
+.pp-dim{position:absolute;inset:0;border-radius:12px;pointer-events:none;opacity:0;backface-visibility:hidden;transform:translateZ(66px) scale(.9725);
   background:radial-gradient(ellipse 27% 15% at var(--sx) var(--sy),rgba(12,3,5,.04),rgba(12,3,5,.58) 62%,rgba(10,2,4,.84) 100%);
   transition:opacity .4s ease,--sx .55s cubic-bezier(.2,.8,.2,1),--sy .55s cubic-bezier(.2,.8,.2,1)}
 .lb.pfocus .pp-dim{opacity:1}
-.pp-hl{position:absolute;overflow:hidden;pointer-events:none;backface-visibility:hidden;transform:translateZ(72px) scale(.928)}
+.pp-hl{position:absolute;overflow:hidden;pointer-events:none;backface-visibility:hidden;transform:translateZ(72px) scale(.97)}
 .pp-hi{position:absolute;inset:0;opacity:0;transform-origin:var(--ox) var(--oy);filter:drop-shadow(0 0 8px rgba(255,214,150,.45))}
 .pp-hl.in .pp-hi{opacity:1;transform:scale(1.03);animation:ppin .45s cubic-bezier(.2,.8,.2,1)}
 .pp-hl.out .pp-hi{opacity:0;transform:translateY(1%) scale(1.015);animation:ppout .28s ease}
@@ -978,15 +998,53 @@ const pad2 = n => String(n).padStart(2, '0');
 /* the two thank-you posters, measured: the outline of every polaroid (p, lowest first) and small card (c), in thousandths
    of the poster's width (which makes it 868.2 tall). They are cut from the poster itself and lifted off it */
 const WIDE = {"36":{"p":[[521,590,770,694,698,867,658,867,443,777],[648,444,950,503,907,729,604,671],[968,206,999,434,698,479,664,251]],"c":[[134,162,170,314,49,342,13,190],[280,124,316,276,195,304,160,154],[426,90,462,242,341,270,306,118],[573,56,609,208,488,236,452,85],[443,431,479,582,358,611,322,459],[582,225,618,377,497,405,461,253],[147,328,183,479,61,508,26,356],[292,293,328,445,207,473,171,322],[298,465,334,617,213,645,178,493],[304,634,339,786,218,814,183,662],[158,668,194,820,73,848,37,697],[437,259,473,411,352,439,316,288],[153,499,189,651,68,679,32,528],[588,396,624,548,503,576,467,425],[449,599,485,751,364,780,328,628]]},"37":{"p":[[772,242,772,651,227,651,227,242]],"c":[[631,68,631,221,509,221,509,68],[491,68,491,221,368,221,368,68],[349,68,350,220,227,221,226,69],[772,68,772,221,649,221,649,68],[422,672,422,825,299,825,299,672],[561,672,561,825,438,825,438,672],[700,672,700,825,577,825,577,672],[838,672,839,825,716,825,716,672],[283,672,283,825,160,825,160,672],[985,568,985,721,864,721,864,568],[136,568,136,721,13,721,13,569],[985,401,985,555,864,555,864,401],[136,401,136,555,14,555,13,401],[136,234,136,389,14,389,13,235],[985,234,985,389,864,389,864,234]]}}, WH = 868.2;
-/* in the viewer every card and polaroid of a thank-you poster can be touched: it rises under the pointer, and a tap brings it
-   forward to the middle with the member's name; a second tap, or a tap on the poster, sets it back */
-const WNAMES = {"36":["Harith Iskandar","Nadhirah","Nadia","Zulfaqar","Nur Zulaika","Hannah Safiah","Danish","Nur Hidayah","Hanim Karmila","Nabil Ashraf","Ikhwan","Ahmad Mohsin","Faiqah Zahirah","Wahda","Aini Najiha","Kenangan bersama","Kenangan bersama","Kenangan bersama"],"37":["Harith Iskandar","Nadhirah","Nadia","Zulfaqar","Nur Zulaika","Hannah Safiah","Danish","Nur Hidayah","Hanim Karmila","Nabil Ashraf","Ikhwan","Ahmad Mohsin","Faiqah Zahirah","Wahda","Aini Najiha","Kenangan bersama"]};
+/* in the viewer every card and polaroid of a thank-you poster can be touched: it rises under the pointer, and a tap lifts it
+   out of the poster into a spotlight: a member's card opens as their own full poster, a polaroid as its photo, straightened.
+   The piece flies from where it sits on the poster, leans with the pointer, and flies back when the spotlight is tapped */
+const WNAMES = {"36":["Harith Iskandar","Nadhirah","Nadia","Zulfaqar","Nur Zulaika","Hannah Safiah","Danish","Nur Hidayah","Hanim Karmila","Nabil Ashraf","Ikhwan","Ahmad Mohsin","Faiqah Zahirah","Wahda","Aini Najiha","","",""],"37":["Harith Iskandar","Nadhirah","Nadia","Zulfaqar","Nur Zulaika","Hannah Safiah","Danish","Nur Hidayah","Hanim Karmila","Nabil Ashraf","Ikhwan","Ahmad Mohsin","Faiqah Zahirah","Wahda","Aini Najiha",""]};
+const WCARD = {'Harith Iskandar':['01','Presiden'],'Nadhirah':['02','Timbalan Presiden'],'Nadia':['03','Setiausaha'],'Zulfaqar':['04','Bendahari'],
+  'Hanim Karmila':['05','Exco Alumni'],'Nur Zulaika':['07','Exco Kerjaya & Hubungan Majikan'],'Hannah Safiah':['10','Exco Komunikasi & Imej Korporat'],
+  'Danish':['13','Exco Akademik'],'Nur Hidayah':['15','Exco Kebajikan & Kerohanian'],'Nabil Ashraf':['16','Exco Kebajikan & Kerohanian'],
+  'Ikhwan':['19','Exco Kepimpinan'],'Ahmad Mohsin':['20','Exco Sukan & Kebudayaan'],'Faiqah Zahirah':['21','Exco Sukan & Kebudayaan'],
+  'Wahda':['24','Exco Keusahawanan'],'Aini Najiha':['28','Exco Multimedia']};
+const WPOLA = { '36': ['k1', 'k2', 'k3'], '37': ['k1'] };
+let wspotClose = null;
+function wideSpot(el, src, isCard, name, role) {
+  const lb = document.getElementById('lb'), sp = document.createElement('div');
+  sp.className = 'wspot' + (isCard ? ' card' : ' pola');
+  sp.innerHTML = `<div class="ws-it"><div class="ws-in"><img alt="" decoding="async"><i class="ws-gl"></i></div></div>
+    <div class="ws-cap"><b></b><span></span></div>`;
+  const it = sp.querySelector('.ws-it'), inn = sp.querySelector('.ws-in'), im = sp.querySelector('img');
+  im.src = src; im.alt = name || 'Kenangan bersama';
+  sp.querySelector('b').textContent = name || 'Kenangan bersama';
+  sp.querySelector('span').textContent = role || 'Sesi 2024/2025';
+  lb.appendChild(sp);
+  const from = () => { const r = el.getBoundingClientRect(), t = it.getBoundingClientRect();
+    return `translate(${r.left + r.width / 2 - t.left - t.width / 2}px,${r.top + r.height / 2 - t.top - t.height / 2}px) scale(${Math.max(r.width / t.width, .05)})`; };
+  const go = () => { it.style.transition = 'none'; it.style.transform = from(); el.classList.add('src');
+    it.offsetWidth; it.style.transition = ''; sp.classList.add('in'); it.style.transform = ''; };
+  im.decode ? im.decode().then(go, go) : go();
+  let raf = 0;
+  const lean = e => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const r = it.getBoundingClientRect();
+    const x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / r.width)), y = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / r.height));
+    inn.style.setProperty('--rx', (-y * 9).toFixed(2) + 'deg'); inn.style.setProperty('--ry', (x * 11).toFixed(2) + 'deg');
+    inn.style.setProperty('--gx', (50 + x * 40) + '%'); }); };
+  sp.addEventListener('pointermove', lean);
+  const close = () => { if (!sp.isConnected || sp.classList.contains('out')) return; wspotClose = null;
+    sp.classList.add('out'); sp.classList.remove('in'); inn.style.setProperty('--rx', '0deg'); inn.style.setProperty('--ry', '0deg');
+    it.style.transform = from();
+    setTimeout(() => { el.classList.remove('src'); sp.remove(); }, 520); };
+  sp.addEventListener('pointerdown', e => e.stopPropagation());
+  sp.addEventListener('click', e => { e.stopPropagation(); close(); });
+  wspotClose = close;
+}
+document.getElementById('lb')?.addEventListener('close', () => document.querySelectorAll('.wspot').forEach(x => x.remove()));
+addEventListener('keydown', e => { if (e.key === 'Escape' && wspotClose) { e.preventDefault(); e.stopImmediatePropagation(); wspotClose(); } }, true);
 function widePlay(w, n) {
-  const ps = [...w.querySelectorAll('.wp')], tag = document.createElement('span'); let on = null;
-  tag.className = 'wtag'; w.appendChild(tag);
-  const drop = () => { if (!on) return; on.classList.remove('on'); on = null; w.classList.remove('focus'); tag.classList.remove('in'); };
+  const ps = [...w.querySelectorAll('.wp')]; let pk = 0;
   ps.forEach((el, k) => {
-    el.dataset.nm = WNAMES[n][k] || '';
+    const nm = WNAMES[n][k] || '', isCard = !el.classList.contains('pl') && WCARD[nm];
+    const src = isCard ? `img/2425-${WCARD[nm][0]}.webp` : `img/2425-${n}-${WPOLA[n][pk++] || 'k1'}.webp`;
     el.addEventListener('pointerenter', () => el.classList.add('hov'));
     el.addEventListener('pointerleave', () => el.classList.remove('hov'));
     let down = null;
@@ -995,18 +1053,8 @@ function widePlay(w, n) {
     /* the stage captures the pointer for its own drag, so a tap is read from where the finger lifts */
     addEventListener('pointerup', e => { if (!down || !w.isConnected) return; const [x, y, t] = down; down = null;
       if (Math.hypot(e.clientX - x, e.clientY - y) > 8 || performance.now() - t > 450) return;
-      e.stopPropagation(); pick();
+      e.stopPropagation(); el.classList.remove('hov'); wideSpot(el, src, !!isCard, isCard ? nm : '', isCard ? WCARD[nm][1] : '');
       addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true }); }, true);
-    const pick = () => {
-      if (on === el) return drop();
-      drop();
-      const big = el.classList.contains('pl') ? 1.25 : Math.min(2.1, .62 * w.offsetHeight / el.offsetHeight);
-      el.style.setProperty('--fx', (w.offsetWidth / 2 - el.offsetLeft - el.offsetWidth / 2).toFixed(1) + 'px');
-      el.style.setProperty('--fy', (w.offsetHeight / 2 - el.offsetTop - el.offsetHeight / 2).toFixed(1) + 'px');
-      el.style.setProperty('--fs', big);
-      on = el; el.classList.add('on'); w.classList.add('focus');
-      tag.textContent = el.dataset.nm; tag.classList.add('in');
-    };
   });
 }
 const wideNo = src => { const m = /2425-(3[67])\.webp$/.exec(src); return m ? m[1] : ''; };
