@@ -321,6 +321,11 @@ button{font:inherit;color:inherit}
 @media (hover:hover){.qsd-in:hover{color:#f6e19a}}
 .qsd-in.kf{border-bottom:1px dashed rgba(212,168,63,.55)}.qsd-in.kf svg{width:15px;height:15px;align-self:center;fill:none;stroke:var(--gold);stroke-width:1.6;opacity:.85}
 .fl-sem li.qsd>u{text-decoration:none;border-bottom:1px dashed rgba(212,168,63,.55)}
+.fl-sem li.soon{flex-wrap:wrap;color:rgba(247,238,224,.62)}
+.fl-sem li.soon small{font-size:10.5px;font-weight:600;letter-spacing:.04em;color:#ffb3b3;border:1px solid rgba(230,60,70,.6);background:rgba(120,10,20,.35);border-radius:99px;padding:2px 8px;white-space:nowrap;box-shadow:0 0 10px rgba(230,40,55,.45),inset 0 0 6px rgba(230,40,55,.25);text-shadow:0 0 6px rgba(255,70,80,.7);animation:soonGlow 2.8s ease-in-out infinite}
+@keyframes soonGlow{50%{box-shadow:0 0 16px rgba(240,50,65,.7),inset 0 0 8px rgba(240,50,65,.35)}}
+.fl-sem .qsd-in,.fl-sem li.qsd>u{color:#f7e2a6;text-shadow:0 0 10px rgba(246,214,140,.55),0 0 22px rgba(212,168,63,.3)}
+@media (prefers-reduced-motion:reduce){.fl-sem li.soon small{animation:none}}
 .fl-sem li.qsd>svg{flex:none;width:15px;height:15px;align-self:center;fill:none;stroke:var(--gold);stroke-width:1.6;opacity:.85}
 .qsd-c{position:absolute;z-index:6;left:20px;bottom:calc(100% + 12px);width:min(300px,78vw);aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:#1a0609;
   box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px rgba(212,168,63,.55);opacity:0;visibility:hidden;transform:translate3d(0,10px,0) scale(.96);transform-origin:20% 100%;transition:opacity .28s ease,transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;pointer-events:none}
@@ -1181,7 +1186,7 @@ const onStage = new IntersectionObserver(es => es.forEach(e => e.target.classLis
 const watch = new IntersectionObserver(es => es.forEach(e => { e.isIntersecting ? visible.add(e.target) : visible.delete(e.target); e.target.classList.toggle('vis', e.isIntersecting); if (e.target.classList.contains('idc')) idSync(e.target); }));
 
 let cur = '2526', list = [];
-const COL = 'Koleksi Exco 2025/2026', COL24 = 'Koleksi Exco 2024/2025', P1 = 'Ahli Jawatankuasa Penggal 1 2024/2025';
+const DEG = 'Exco Degree', COL = 'Koleksi Exco 2025/2026', COL24 = 'Koleksi Exco 2024/2025', P1 = 'Ahli Jawatankuasa Penggal 1 2024/2025';
 /* the 2024/2025 member ID cards (img/id-NN.webp, mounted on velvet): the card number and the name printed on it, for each
    2024/2025 poster; and the ten first-term (Penggal 1) members who have an ID card but no poster */
 const IDC = {'01':[13,'Harith Iskandar'],'02':[14,'Nurul Nadhirah'],'03':[16,'Nadia Airien'],'04':[15,'Zulfaqar'],'05':[10,'Hanim Karmila'],'06':[41,'Evelyn'],'07':[11,'Nur Zulaika'],'08':[38,'Amirul Hakim'],
@@ -1467,7 +1472,7 @@ const GI = {poster:'M4.5 3.5h15a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5h-
 const GI_OF = { 'Poster Pentadbiran': 'poster', 'Penasihat': 'penasihat', 'Majlis Tertinggi': 'tertinggi', 'Ketua Exco & Kepimpinan': 'kepimpinan', 'Kepimpinan': 'kepimpinan',
   'Alumni': 'alumni', 'Komunikasi & Imej Korporat': 'komunikasi', 'Sukan & Kebudayaan': 'wau', 'Akademik': 'akademik', 'Publisiti': 'publisiti', 'Multimedia': 'multimedia',
   'Kerjaya & Hubungan Majikan': 'kerjaya', 'Keusahawanan': 'keusahawanan', 'Kebajikan & Kerohanian': 'kebajikan', 'Kerohanian & Kebajikan': 'kebajikan',
-  'Koleksi Exco 2025/2026': 'koleksi', 'Koleksi Exco 2024/2025': 'koleksi', 'Ahli Jawatankuasa Penggal 1 2024/2025': 'kad', 'Imbas kembali': 'imbas', 'Exco': 'exco', 'Sekretariat': 'sekretariat', 'Penghargaan': 'hadiah' };
+  'Exco Degree': 'exco', 'Koleksi Exco 2025/2026': 'koleksi', 'Koleksi Exco 2024/2025': 'koleksi', 'Ahli Jawatankuasa Penggal 1 2024/2025': 'kad', 'Imbas kembali': 'imbas', 'Exco': 'exco', 'Sekretariat': 'sekretariat', 'Penghargaan': 'hadiah' };
 const gi = name => { const k = GI_OF[name] || name, d = GI[k]; return d ? `<svg class="gi" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d.split('|').map(p => `<path pathLength="1" d="${p}"/>`).join('')}</svg>` : ''; };
 /* the 2025/2026 activity report (Annual General Meeting): the two semesters' programmes and each biro's photos;
    'p' marks a portrait photo, shown whole on the screen over a blurred copy of itself */
@@ -1500,6 +1505,8 @@ function render(key) {
   const poster = (ss, id) => ({ img: `img/${ss}-${id}.webp`, ed: `Poster ${ss === '2526' ? '2025/2026' : '2024/2025'}`, col: true });
   const idcard = id => ({ img: `img/id-${pad2(IDC[id][0])}.webp`, ed: 'Kad Ahli 2024/2025', col: true });
   const deckGroup = (dept, ds) => ({ dept, decks: ds.map(([p, cards]) => cards.map((c, k) => ({ ...p, ...c, deck: { k, n: cards.length } }))) });
+  /* the degree Exco also have a section of their own, just above the collection; they stay in their biro's section too */
+  if (cur === '2526') { const dg = people.filter(p => p.deg); if (dg.length) groups.push({ dept: DEG, items: dg.map(p => ({ ...p })) }); }
   if (cur === '2526') groups.push(deckGroup(COL, people.filter(p => p.prev && IDC[p.prev]).map(p => [p, [poster('2526', p.id), poster('2425', p.prev), idcard(p.prev)]])));
   else {
     const kept = new Set(S['2526'].people.map(x => x[5]).filter(Boolean));
@@ -1613,7 +1620,7 @@ function flashHTML() {
       <div class="fl-cap" aria-live="polite"><b></b><span></span></div>
     </div>
     <div class="fl-eps">${FLASH.biro.map(([id, name, k], b) => `<button class="fl-ep" type="button" data-b="${b}" aria-label="${esc(name)}, ${k.length} gambar"><img src="${flSrc(id, 0)}" alt="" loading="lazy" decoding="async"><span>${esc(name)}</span><i></i></button>`).join('')}</div>
-    <div class="fl-sem">${FLASH.sem.map(([h, xs]) => `<div><h4>${esc(h)}</h4><ol>${xs.map((x, i) => x === 'QS Festival' ? `<li class="qsd" style="--i:${i}" tabindex="0" aria-label="QS Festival, lihat gambar"><u>${esc(x)}</u><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></li>` : QSD_SUB[x] ? `<li style="--i:${i}"><a class="qsd-in" href="qsfestival/#${QSD_SUB[x]}">${esc(x)}<small>QS Festival</small></a></li>` : x === 'QS Majlis Anugerah Dekan' ? `<li style="--i:${i}"><a class="qsd-in kf" href="${/Mac/.test(h) ? 'anugerah-mac/' : 'anugerah-sep/'}">${esc(x)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></a></li>` : x === 'QS Kembara Fakulti' ? `<li style="--i:${i}"><a class="qsd-in kf" href="kembara/">${esc(x)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></a></li>` : `<li style="--i:${i}">${esc(x)}</li>`).join('')}</ol></div>`).join('')}</div>
+    <div class="fl-sem">${FLASH.sem.map(([h, xs]) => `<div><h4>${esc(h)}</h4><ol>${xs.map((x, i) => x === 'QS Festival' ? `<li class="qsd" style="--i:${i}" tabindex="0" aria-label="QS Festival, lihat gambar"><u>${esc(x)}</u><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></li>` : QSD_SUB[x] ? `<li style="--i:${i}"><a class="qsd-in" href="qsfestival/#${QSD_SUB[x]}">${esc(x)}<small>QS Festival</small></a></li>` : x === 'QS Majlis Anugerah Dekan' ? `<li style="--i:${i}"><a class="qsd-in kf" href="${/Mac/.test(h) ? 'anugerah-mac/' : 'anugerah-sep/'}">${esc(x)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></a></li>` : x === 'QS Kembara Fakulti' ? `<li style="--i:${i}"><a class="qsd-in kf" href="kembara/">${esc(x)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></a></li>` : `<li class="soon" style="--i:${i}">${esc(x)}<small>Coming soon</small></li>`).join('')}</ol></div>`).join('')}</div>
   </section>`;
 }
 /* QS Festival's photo card: the pictures load only when it is first opened, then cross-fade one by one while it is open */
