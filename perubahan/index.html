@@ -397,6 +397,7 @@ button{font:inherit;color:inherit}
 .vbo .ul{stroke-dashoffset:1}
 .vbo .uh{stroke-dashoffset:1.012;opacity:0;filter:drop-shadow(0 0 3px rgba(255,226,150,.9))}
 .vbo .uf{opacity:0}
+.lite .vbo .ul,.lite .vbo .uh{display:none}
 .vipg.on .vfx .vbo,.lb.vip .vbo{animation:boLife 8.5s linear both,vbx 8.5s cubic-bezier(.2,.6,.3,1) both}
 .vipg.on .vfx .vbo .uh,.lb.vip .vbo .uh{animation:boHead 4.4s .2s cubic-bezier(.45,.05,.3,1) both}
 .vipg.on .vfx .vbo .ul,.lb.vip .vbo .ul{animation:boDraw 4.4s .2s cubic-bezier(.45,.05,.3,1) both}
@@ -941,6 +942,9 @@ dialog.lb.org{width:min(980px,100%)}
   -webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 30px 70px rgba(0,0,0,.7),0 0 0 1px rgba(214,180,110,.4),0 0 60px rgba(214,150,90,.16)}
 .wspot.two .ws-pg+.ws-pg{transform:rotateY(180deg)}
 .wspot.two .ws-gl{border-radius:12px;-webkit-backface-visibility:hidden;backface-visibility:hidden;transform:translateZ(1px)}
+.ws-tools{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:3;display:flex;flex-direction:column;gap:10px;opacity:0;transition:opacity .4s .3s}
+.ws-tools .pbtn{width:42px;height:42px}
+.wspot.in .ws-tools{opacity:1}.wspot.out .ws-tools{transition-delay:0s;opacity:0}
 .ws-pager{display:flex;align-items:center;gap:14px;opacity:0;transition:opacity .4s .35s;cursor:default}
 .wspot.in .ws-pager{opacity:1}
 .wspot.out .ws-pager{transition-delay:0s;opacity:0}
@@ -1236,6 +1240,7 @@ function wideSpot(el, src, isCard, name, role, poster) {
     <div class="ws-pg${two ? '' : ' on'}"><img alt="" decoding="async" class="ws-im">${idc ? `<span class="ws-id">${idLive(src) + ID_LINE}</span>` : ''}</div>
     <i class="ws-gl"></i></div></div>
     <div class="ws-cap"><b></b><span></span></div>
+    <div class="ws-tools"><button class="ws-x pbtn" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>${two ? '<button class="ws-fl pbtn" type="button" aria-label="Pusing kad" title="Pusing kad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/><path d="M4 20v-4.5h4.5"/></svg></button>' : ''}</div>
     ${two ? `<div class="ws-pager"><button type="button" class="ws-pv" aria-label="Sebelum">&#8249;</button><span><b>1</b> / 2</span><button type="button" class="ws-nx" aria-label="Seterusnya">&#8250;</button></div>` : ''}`;
   const it = sp.querySelector('.ws-it'), inn = sp.querySelector('.ws-in'), im = sp.querySelector('.ws-im'), po = sp.querySelector('.ws-po');
   im.alt = name || 'Kenangan bersama'; if (po) po.alt = name;
@@ -1281,6 +1286,8 @@ function wideSpot(el, src, isCard, name, role, poster) {
   sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);
   sp.addEventListener('click', e => { e.stopPropagation();
     if (sp.dataset.swiped) { delete sp.dataset.swiped; return; }
+    if (e.target.closest('.ws-x')) return close();
+    if (e.target.closest('.ws-fl')) return turn(1);
     if (e.target.closest('.ws-pv')) return turn(-1);
     if (e.target.closest('.ws-nx') || (two && (onCard || e.target.closest('.ws-in')))) return turn(1);
     close(); });
@@ -1323,7 +1330,11 @@ const wideDust = (n, cnt, seed) => { let r = seed * 7919 + 49297; const rnd = ()
 /* the advisors' backdrop: the wall's batik in gold. Each backdrop is six small canvases drawn once from the pattern: one in
    gold that leans from shade to highlight, and five bright strips of it, side by side with soft edges, for the light that
    crosses it; all fade out towards their edges */
-const VFX = '<span class="vfx" aria-hidden="true"><svg class="vbo" viewBox="0 0 720 720" aria-hidden="true"><use class="ul" href="#bkL" x="0" y="0"/><use class="uh" href="#bkH" x="0" y="0"/><use class="uf" href="#bkF" x="0" y="0"/><use class="ul" href="#bkL" x="0" y="240"/><use class="uh" href="#bkH" x="0" y="240"/><use class="uf" href="#bkF" x="0" y="240"/><use class="ul" href="#bkL" x="0" y="480"/><use class="uh" href="#bkH" x="0" y="480"/><use class="uf" href="#bkF" x="0" y="480"/><use class="ul" href="#bkL" x="240" y="0"/><use class="uh" href="#bkH" x="240" y="0"/><use class="uf" href="#bkF" x="240" y="0"/><use class="ul" href="#bkL" x="240" y="240"/><use class="uh" href="#bkH" x="240" y="240"/><use class="uf" href="#bkF" x="240" y="240"/><use class="ul" href="#bkL" x="240" y="480"/><use class="uh" href="#bkH" x="240" y="480"/><use class="uf" href="#bkF" x="240" y="480"/><use class="ul" href="#bkL" x="480" y="0"/><use class="uh" href="#bkH" x="480" y="0"/><use class="uf" href="#bkF" x="480" y="0"/><use class="ul" href="#bkL" x="480" y="240"/><use class="uh" href="#bkH" x="480" y="240"/><use class="uf" href="#bkF" x="480" y="240"/><use class="ul" href="#bkL" x="480" y="480"/><use class="uh" href="#bkH" x="480" y="480"/><use class="uf" href="#bkF" x="480" y="480"/></svg><span class="vbx"><canvas class="vba"></canvas><canvas class="vbs" style="--k:0"></canvas><canvas class="vbs" style="--k:1"></canvas><canvas class="vbs" style="--k:2"></canvas><canvas class="vbs" style="--k:3"></canvas><canvas class="vbs" style="--k:4"></canvas></span></span>';
+/* iPhone and iPad Safari run out of memory animating the big batik path many times over and close the page,
+   so there the batik only fades in, filled, in the viewer, and the grid has none */
+const LITE = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (LITE) document.documentElement.classList.add('lite');
+const VFX = LITE ? '' : '<span class="vfx" aria-hidden="true"><svg class="vbo" viewBox="0 0 720 720" aria-hidden="true"><use class="ul" href="#bkL" x="0" y="0"/><use class="uh" href="#bkH" x="0" y="0"/><use class="uf" href="#bkF" x="0" y="0"/><use class="ul" href="#bkL" x="0" y="240"/><use class="uh" href="#bkH" x="0" y="240"/><use class="uf" href="#bkF" x="0" y="240"/><use class="ul" href="#bkL" x="0" y="480"/><use class="uh" href="#bkH" x="0" y="480"/><use class="uf" href="#bkF" x="0" y="480"/><use class="ul" href="#bkL" x="240" y="0"/><use class="uh" href="#bkH" x="240" y="0"/><use class="uf" href="#bkF" x="240" y="0"/><use class="ul" href="#bkL" x="240" y="240"/><use class="uh" href="#bkH" x="240" y="240"/><use class="uf" href="#bkF" x="240" y="240"/><use class="ul" href="#bkL" x="240" y="480"/><use class="uh" href="#bkH" x="240" y="480"/><use class="uf" href="#bkF" x="240" y="480"/><use class="ul" href="#bkL" x="480" y="0"/><use class="uh" href="#bkH" x="480" y="0"/><use class="uf" href="#bkF" x="480" y="0"/><use class="ul" href="#bkL" x="480" y="240"/><use class="uh" href="#bkH" x="480" y="240"/><use class="uf" href="#bkF" x="480" y="240"/><use class="ul" href="#bkL" x="480" y="480"/><use class="uh" href="#bkH" x="480" y="480"/><use class="uf" href="#bkF" x="480" y="480"/></svg><span class="vbx"><canvas class="vba"></canvas><canvas class="vbs" style="--k:0"></canvas><canvas class="vbs" style="--k:1"></canvas><canvas class="vbs" style="--k:2"></canvas><canvas class="vbs" style="--k:3"></canvas><canvas class="vbs" style="--k:4"></canvas></span></span>';
 let batikTile = null;
 async function batikDress(box) {
   if (!box || box.dataset.ok) return; box.dataset.ok = 1;
