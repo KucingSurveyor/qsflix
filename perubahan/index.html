@@ -8,7 +8,7 @@
 <meta name="description" content="Galeri ahli jawatankuasa Persatuan Ukur Bahan (PERUBAHAN), UiTM Perak Kampus Seri Iskandar, sesi 2024/2025 dan 2025/2026.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,400..800&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..700&display=swap" rel="stylesheet">
 <style>
 /* VOICE   proud and warm: a club's honour roll on opening night
    IDEA    a theatre programme; every committee member takes a bow as a card on a velvet stage
@@ -326,6 +326,74 @@ button{font:inherit;color:inherit}
 @keyframes soonGlow{50%{box-shadow:0 0 16px rgba(240,50,65,.7),inset 0 0 8px rgba(240,50,65,.35)}}
 .fl-sem .qsd-in,.fl-sem li.qsd>u{color:#f7e2a6;text-shadow:0 0 10px rgba(246,214,140,.55),0 0 22px rgba(212,168,63,.3)}
 @media (prefers-reduced-motion:reduce){.fl-sem li.soon small{animation:none}}
+.fic .m{transform-box:view-box;transform-origin:120px 120px;animation:var(--d,3s) ease-in-out calc(var(--w,0s) + var(--x,0s)) infinite}
+.fic .swing{transform-origin:120px 0;animation-name:fi-swing}@keyframes fi-swing{0%,70%,100%{transform:none}10%{transform:rotate(13deg)}25%{transform:rotate(-10deg)}40%{transform:rotate(6deg)}55%{transform:rotate(-3deg)}}
+.fic .rock{animation-name:fi-rock}@keyframes fi-rock{0%,55%,100%{transform:none}12%{transform:rotate(-8deg)}28%{transform:rotate(7deg)}42%{transform:rotate(-3deg)}}
+.fic .bub{animation-name:fi-bub}@keyframes fi-bub{0%,60%,100%{transform:none}14%{transform:translateX(20px)}32%{transform:translateX(-18px)}46%{transform:translateX(8px)}}
+.fic .write{animation-name:fi-write}@keyframes fi-write{0%,60%,100%{transform:none}10%{transform:translate(-12px,6px) rotate(-5deg)}20%{transform:translate(0,-4px) rotate(4deg)}30%{transform:translate(8px,6px) rotate(-5deg)}42%{transform:translate(20px,-4px) rotate(4deg)}}
+.fic .up12{animation-name:fi-up12}@keyframes fi-up12{0%,60%,100%{transform:none}14%,44%{transform:translateY(-12px)}}
+.fic .dn12{animation-name:fi-dn12}@keyframes fi-dn12{0%,60%,100%{transform:none}14%,44%{transform:translateY(12px)}}
+.fic .up22{animation-name:fi-up22}@keyframes fi-up22{0%,64%,100%{transform:none}16%,46%{transform:translateY(-22px)}}
+.fic .page{animation-name:fi-page;opacity:0}@keyframes fi-page{0%{opacity:1;transform:none}40%{opacity:1;transform:scaleX(-1)}48%,100%{opacity:0;transform:scaleX(-1)}}
+.fic .wave{transform-origin:52px 76px;animation-name:fi-wave}@keyframes fi-wave{0%,100%{transform:none}20%{transform:skewY(7deg) scaleX(.94)}45%{transform:skewY(-6deg)}70%{transform:skewY(4deg) scaleX(.96)}}
+.fic .beat{animation-name:fi-beat}@keyframes fi-beat{0%,42%,100%{transform:none}8%{transform:scale(1.14)}16%{transform:scale(.97)}25%{transform:scale(1.1)}}
+.fic .hop{transform-origin:120px 226px;animation-name:fi-hop}@keyframes fi-hop{0%,50%,100%{transform:none}8%{transform:scale(1.06,.92)}22%{transform:translateY(-26px) rotate(-6deg)}34%{transform:scale(1.05,.94)}42%{transform:translateY(-6px)}}
+.fic .spin{animation-name:fi-spin}@keyframes fi-spin{0%{transform:none}60%,100%{transform:rotate(360deg)}}
+.fic .ping{animation-name:fi-ping}@keyframes fi-ping{0%,60%,100%{transform:none;opacity:1}8%{transform:translateX(-22px);opacity:0}30%{transform:translateX(10px);opacity:1}}
+.fic .turn{animation-name:fi-turn}@keyframes fi-turn{0%,62%,100%{transform:none}18%,38%{transform:rotate(46deg)}}
+.fic .tail{transform-origin:120px 130px;animation-name:fi-tail}@keyframes fi-tail{0%,60%,100%{transform:none}14%{transform:skewX(9deg)}30%{transform:skewX(-8deg)}45%{transform:skewX(4deg)}}
+.fic .lift{animation-name:fi-lift}@keyframes fi-lift{0%,55%,100%{transform:none}16%{transform:translateY(-20px)}32%{transform:translateY(5px)}42%{transform:translateY(-5px)}}
+.fic .toss{animation-name:fi-toss}@keyframes fi-toss{0%,55%,100%{transform:none}20%{transform:translateY(-30px) rotate(-14deg)}40%{transform:translateY(5px) rotate(3deg)}}
+.fic .tas{transform-origin:210px 104px;animation-name:fi-tas}@keyframes fi-tas{0%,75%,100%{transform:none}15%{transform:rotate(26deg)}35%{transform:rotate(-20deg)}55%{transform:rotate(10deg)}}
+.fic .dot{animation-name:fi-dot}@keyframes fi-dot{0%,40%,100%{transform:none}16%{transform:translateY(-16px)}}
+.fic .pop{transform-origin:160px 130px;animation-name:fi-pop}@keyframes fi-pop{0%{transform:scale(0)}18%{transform:scale(1.12)}28%,100%{transform:none}}
+.fic .beam{transform-origin:120px 46px;animation-name:fi-beam}@keyframes fi-beam{0%,70%,100%{transform:none}15%{transform:rotate(-8deg)}38%{transform:rotate(7deg)}55%{transform:rotate(-3deg)}}
+.fic .pl{animation-name:fi-pl}@keyframes fi-pl{0%,70%,100%{transform:none}15%{transform:translateY(12px)}38%{transform:translateY(-10px)}55%{transform:translateY(4px)}}
+.fic .pr{animation-name:fi-pr}@keyframes fi-pr{0%,70%,100%{transform:none}15%{transform:translateY(-12px)}38%{transform:translateY(10px)}55%{transform:translateY(-4px)}}
+.fic .btn{transform-box:fill-box;transform-origin:center;animation-name:fi-btn}@keyframes fi-btn{0%,30%,100%{transform:none}12%{transform:scale(.45)}}
+/* the programme list, after the PERUBAHAN committee guide: an icon, the name in tall capitals, a chevron; a tap opens its page */
+.fic .f1{fill:var(--f1)}.fic .f2{fill:var(--f2)}.fic .f3{fill:var(--f3)}.fic .f4{fill:var(--f4)}
+.fic{--f1:#ffeeb0;--f2:#e8bd52;--f3:#b27f1f;--f4:#6d4a0f}.fic svg{display:block;overflow:visible;width:100%;height:100%}
+.fl-sem h4{font:600 15px/1.35 var(--sans,inherit);font-style:normal;color:var(--gold);margin:22px 0 2px}
+.fl-sem>div>h4:first-child{margin-top:0}
+.fl-sem ol{gap:0}
+.fl-sem li.flr{display:block;padding:0;opacity:0;transform:translateX(-12px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i)*45ms)}
+.fl-sem li.flr::before{display:none}
+.fl-sem.in li.flr{opacity:1;transform:none}
+.flr button{display:grid;grid-template-columns:38px 1fr 14px;gap:16px;align-items:center;width:100%;min-height:66px;padding:10px 0;border:0;border-bottom:1px solid rgba(255,255,255,.14);background:none;color:#fff;text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+.flr.sub button{padding-left:28px}
+.flr .ic{width:38px;height:38px;--d:4.6s}
+.flr b{display:block;font:400 21px/1.18 Anton,Impact,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.flr.has b{color:#f7e2a6;text-shadow:0 0 10px rgba(246,214,140,.45)}
+.flr button::after{content:"";width:9px;height:9px;border:solid var(--gold);border-width:2.5px 2.5px 0 0;rotate:45deg}
+.flr button>span{transition:transform .25s cubic-bezier(.22,1,.36,1)}.flr button:active>span{transform:translateX(6px)}
+.flr button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+@media (hover:hover){.flr button:hover b{color:var(--gold)}}
+/* the programme's own page slides in over the gallery */
+.fld{position:fixed;inset:0;z-index:70;background:#12060a;color:#fff;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;transform:translateX(100%);visibility:hidden;transition:transform .5s cubic-bezier(.22,1,.36,1),visibility 0s .5s}
+.fld.on{transform:none;visibility:visible;transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.fld-band{background:#fff;color:#0a0a0a;padding:max(8px,env(safe-area-inset-top)) 20px 44px;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),0 100%);--f1:#f3cf6e;--f2:#d9a532;--f3:#a87518;--f4:#5d3f0c}
+.fld-back{width:48px;height:48px;margin-left:-12px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer}
+.fld-hd{display:grid;grid-template-columns:1fr 92px;gap:14px;align-items:center}
+.fld-hd p{margin:0 0 4px;font:600 15px/1.3 var(--sans,inherit);color:#8a5f0f}
+.fld-hd h2{margin:0;font:400 clamp(30px,9.6vw,40px)/1.1 Anton,Impact,"Arial Narrow",sans-serif;text-transform:uppercase;text-wrap:balance;overflow-wrap:break-word;outline:none}
+.fld-pic{width:92px;height:92px;--d:2.8s;--w:.75s}
+.fld-body{padding:6px 20px max(36px,env(safe-area-inset-bottom));max-width:760px}
+.fld-body h3{margin:22px 0 4px;font:400 22px/1.2 Anton,Impact,"Arial Narrow",sans-serif;text-transform:uppercase;color:var(--gold)}
+.fld-body ul{list-style:none;margin:0;padding:0}
+.fld-body li{border-bottom:1px solid rgba(255,255,255,.14);padding:13px 0}
+.fld-body li b{display:block;font:700 18px/1.3 var(--sans,inherit)}
+.fld-body li i{display:block;font:500 15px/1.3 var(--sans,inherit);font-style:normal;color:var(--gold)}
+.fld-body li span{display:block;color:#ddd9cf;font-size:16px;line-height:1.45}
+.fld-when{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0 0}.fld-when div{padding:12px 14px;border:1px solid rgba(212,168,63,.35);background:rgba(212,168,63,.06)}
+.fld-when dt{font:600 12px/1.2 var(--sans,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}.fld-when dd{margin:4px 0 0;font-size:16px;line-height:1.35;color:#fff}
+.fld-note{margin:18px 0 0;font-size:15px;color:#c9c4b8}
+.fld-go{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:60px;margin-top:26px;padding:8px 26px;border:0;background:var(--gold);color:#0a0a0a;font:400 20px/1.15 Anton,Impact,"Arial Narrow",sans-serif;text-transform:uppercase;text-decoration:none;cursor:pointer;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%)}
+.fld-go.alt{background:none;color:#fff;border:1px solid rgba(255,255,255,.35);clip-path:none;margin-top:12px}
+.fld-soon{margin:26px 0 0;padding:14px 16px;border:1px dashed rgba(212,168,63,.45);color:#c9c4b8;font-size:15px}
+@media (min-width:900px){.fld{left:auto;width:min(620px,100%);box-shadow:-30px 0 80px rgba(0,0,0,.6)}.fld-band{padding:20px 40px 60px}.fld-hd{grid-template-columns:1fr 140px}.fld-pic{width:140px;height:140px}.fld-hd h2{font-size:48px}.fld-body{padding:10px 40px 48px}}
+@media (prefers-reduced-motion:reduce){.fld,.fld.on{transition:none}.fic .m{animation:none}}
+
 .fl-sem li.qsd>svg{flex:none;width:15px;height:15px;align-self:center;fill:none;stroke:var(--gold);stroke-width:1.6;opacity:.85}
 .qsd-c{position:absolute;z-index:6;left:20px;bottom:calc(100% + 12px);width:min(300px,78vw);aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:#1a0609;
   box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px rgba(212,168,63,.55);opacity:0;visibility:hidden;transform:translate3d(0,10px,0) scale(.96);transform-origin:20% 100%;transition:opacity .28s ease,transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;pointer-events:none}
@@ -397,7 +465,7 @@ button{font:inherit;color:inherit}
 .vbo .ul{stroke-dashoffset:1}
 .vbo .uh{stroke-dashoffset:1.012;opacity:0;filter:drop-shadow(0 0 3px rgba(255,226,150,.9))}
 .vbo .uf{opacity:0}
-.lite .vbo .ul,.lite .vbo .uh{display:none}
+.lite .vbo .uh{display:none}
 .vipg.on .vfx .vbo,.lb.vip .vbo{animation:boLife 8.5s linear both,vbx 8.5s cubic-bezier(.2,.6,.3,1) both}
 .vipg.on .vfx .vbo .uh,.lb.vip .vbo .uh{animation:boHead 4.4s .2s cubic-bezier(.45,.05,.3,1) both}
 .vipg.on .vfx .vbo .ul,.lb.vip .vbo .ul{animation:boDraw 4.4s .2s cubic-bezier(.45,.05,.3,1) both}
@@ -858,6 +926,8 @@ dialog.lb::backdrop{background:radial-gradient(70% 60% at 50% 38%,rgba(70,12,22,
 /* a button to turn the card over, under the close button */
 .lb-flip{position:absolute;top:62px;right:10px;z-index:5;width:42px;height:42px}
 .lb-flip svg{width:20px;height:20px}
+/* Safari draws a 3D-turned card above anything beside it whatever its z-index, so the buttons are lifted out of its way */
+.lb .lb-x,.lb .lb-flip{transform:translateZ(400px)}.lb .lb-x:hover,.lb .lb-flip:hover{transform:translateZ(400px) translateY(-1px)}.lb .lb-x:active,.lb .lb-flip:active{transform:translateZ(400px) scale(.95)}
 /* a card from a collection shows its editions down the left of the screen: Kad 1, Kad 2, Kad 3, each with its name */
 .lb-ed{position:fixed;left:clamp(10px,2.4vw,34px);top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:10px}
 .lb-ed[hidden]{display:none}
@@ -1330,11 +1400,11 @@ const wideDust = (n, cnt, seed) => { let r = seed * 7919 + 49297; const rnd = ()
 /* the advisors' backdrop: the wall's batik in gold. Each backdrop is six small canvases drawn once from the pattern: one in
    gold that leans from shade to highlight, and five bright strips of it, side by side with soft edges, for the light that
    crosses it; all fade out towards their edges */
-/* iPhone and iPad Safari run out of memory animating the big batik path many times over and close the page,
-   so there the batik only fades in, filled, in the viewer, and the grid has none */
+/* iPhone and iPad Safari run out of memory when many cards are redrawn at once, or when the batik's glowing nib
+   (a blurred copy of the big path) is animated many times over: there the cards stay as photos and the batik is drawn without the nib */
 const LITE = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (LITE) document.documentElement.classList.add('lite');
-const VFX = LITE ? '' : '<span class="vfx" aria-hidden="true"><svg class="vbo" viewBox="0 0 720 720" aria-hidden="true"><use class="ul" href="#bkL" x="0" y="0"/><use class="uh" href="#bkH" x="0" y="0"/><use class="uf" href="#bkF" x="0" y="0"/><use class="ul" href="#bkL" x="0" y="240"/><use class="uh" href="#bkH" x="0" y="240"/><use class="uf" href="#bkF" x="0" y="240"/><use class="ul" href="#bkL" x="0" y="480"/><use class="uh" href="#bkH" x="0" y="480"/><use class="uf" href="#bkF" x="0" y="480"/><use class="ul" href="#bkL" x="240" y="0"/><use class="uh" href="#bkH" x="240" y="0"/><use class="uf" href="#bkF" x="240" y="0"/><use class="ul" href="#bkL" x="240" y="240"/><use class="uh" href="#bkH" x="240" y="240"/><use class="uf" href="#bkF" x="240" y="240"/><use class="ul" href="#bkL" x="240" y="480"/><use class="uh" href="#bkH" x="240" y="480"/><use class="uf" href="#bkF" x="240" y="480"/><use class="ul" href="#bkL" x="480" y="0"/><use class="uh" href="#bkH" x="480" y="0"/><use class="uf" href="#bkF" x="480" y="0"/><use class="ul" href="#bkL" x="480" y="240"/><use class="uh" href="#bkH" x="480" y="240"/><use class="uf" href="#bkF" x="480" y="240"/><use class="ul" href="#bkL" x="480" y="480"/><use class="uh" href="#bkH" x="480" y="480"/><use class="uf" href="#bkF" x="480" y="480"/></svg><span class="vbx"><canvas class="vba"></canvas><canvas class="vbs" style="--k:0"></canvas><canvas class="vbs" style="--k:1"></canvas><canvas class="vbs" style="--k:2"></canvas><canvas class="vbs" style="--k:3"></canvas><canvas class="vbs" style="--k:4"></canvas></span></span>';
+const VFX = '<span class="vfx" aria-hidden="true"><svg class="vbo" viewBox="0 0 720 720" aria-hidden="true"><use class="ul" href="#bkL" x="0" y="0"/><use class="uh" href="#bkH" x="0" y="0"/><use class="uf" href="#bkF" x="0" y="0"/><use class="ul" href="#bkL" x="0" y="240"/><use class="uh" href="#bkH" x="0" y="240"/><use class="uf" href="#bkF" x="0" y="240"/><use class="ul" href="#bkL" x="0" y="480"/><use class="uh" href="#bkH" x="0" y="480"/><use class="uf" href="#bkF" x="0" y="480"/><use class="ul" href="#bkL" x="240" y="0"/><use class="uh" href="#bkH" x="240" y="0"/><use class="uf" href="#bkF" x="240" y="0"/><use class="ul" href="#bkL" x="240" y="240"/><use class="uh" href="#bkH" x="240" y="240"/><use class="uf" href="#bkF" x="240" y="240"/><use class="ul" href="#bkL" x="240" y="480"/><use class="uh" href="#bkH" x="240" y="480"/><use class="uf" href="#bkF" x="240" y="480"/><use class="ul" href="#bkL" x="480" y="0"/><use class="uh" href="#bkH" x="480" y="0"/><use class="uf" href="#bkF" x="480" y="0"/><use class="ul" href="#bkL" x="480" y="240"/><use class="uh" href="#bkH" x="480" y="240"/><use class="uf" href="#bkF" x="480" y="240"/><use class="ul" href="#bkL" x="480" y="480"/><use class="uh" href="#bkH" x="480" y="480"/><use class="uf" href="#bkF" x="480" y="480"/></svg><span class="vbx"><canvas class="vba"></canvas><canvas class="vbs" style="--k:0"></canvas><canvas class="vbs" style="--k:1"></canvas><canvas class="vbs" style="--k:2"></canvas><canvas class="vbs" style="--k:3"></canvas><canvas class="vbs" style="--k:4"></canvas></span></span>';
 let batikTile = null;
 async function batikDress(box) {
   if (!box || box.dataset.ok) return; box.dataset.ok = 1;
@@ -1565,7 +1635,7 @@ function render(key) {
   $$('#groups .grp h3').forEach(el => { const n = el.querySelector('small').outerHTML; const t = el.firstChild.textContent; el.setAttribute('aria-label', t); el.innerHTML = (gi(t) ? `<span class="hgi">${gi(t)}</span>` : '') + split(t) + ' ' + n; seen.observe(el); });
   visible.clear();
   idNear.disconnect();
-  $$('#groups .card').forEach(c => { if (!c.classList.contains('pcard')) seen.observe(c); watch.observe(c); if (fine) tiltOn(c); if (c.classList.contains('idc') || GILT.has(c.querySelector('.face img').getAttribute('src'))) idNear.observe(c); });
+  $$('#groups .card').forEach(c => { if (!c.classList.contains('pcard')) seen.observe(c); watch.observe(c); if (fine) tiltOn(c); if (!LITE && (c.classList.contains('idc') || GILT.has(c.querySelector('.face img').getAttribute('src')))) idNear.observe(c); });
   $$('#groups .pack').forEach(d => { seen.observe(d); deckOn(d); });
   if (still) $$('.split, .card, .pack').forEach(el => el.classList.add('in'));
   flashInit();
@@ -1637,6 +1707,135 @@ let castUpd = () => {};
 /* ---------- imbas kembali: one screen plays the session's photos biro by biro; the biros wait below like episodes ---------- */
 const FL = { list: [], at: -1, buf: 0, t0: 0, raf: 0, hold: false, vis: false, io: null, DUR: 4600 };
 const flSrc = (id, j) => `img/kenangan/${id}-${String(j + 1).padStart(2, '0')}.webp`;
+const PRG = (() => {
+const EX=[
+ {id:'kep',name:'Ketua Exco & Kepimpinan',icon:'flag',say:'Menggerakkan semua exco.',job:['Mengetuai dan menyelaras semua exco','Membahagikan exco mengikut program','Melatih ahli memimpin program','Melaporkan kemajuan exco kepada Majlis Tertinggi']},
+ {id:'alu',name:'Alumni',icon:'cap',say:'Hubungan yang tidak putus.',job:['Menghubungkan persatuan dengan alumni','Mengemas kini maklumat alumni','Menjemput alumni berkongsi pengalaman','Mendapatkan sokongan alumni untuk program']},
+ {id:'kom',name:'Komunikasi & Imej Korporat',icon:'chat',say:'Wajah persatuan.',job:['Menjaga nama baik dan imej persatuan','Menghubungi tetamu, fakulti dan penaja','Menyemak kenyataan rasmi persatuan','Menyeragamkan logo, pakaian dan identiti']},
+ {id:'suk',name:'Sukan & Kebudayaan',icon:'cup',say:'Bergerak sebagai satu pasukan.',job:['Menganjurkan aktiviti sukan dan kebudayaan','Mengurus penyertaan pertandingan','Menempah gelanggang dan peralatan','Memastikan keselamatan peserta']},
+ {id:'aka',name:'Akademik',icon:'book',say:'Ilmu dikongsi bersama.',job:['Menganjurkan kelas ulang kaji dan bengkel','Mengumpul dan berkongsi bahan rujukan','Menghubungkan ahli dengan pensyarah','Mengurus pengiktirafan akademik pelajar']},
+ {id:'pub',name:'Publisiti',icon:'horn',say:'Semua orang tahu.',job:['Merancang hebahan setiap program','Mengurus media sosial persatuan','Menulis kapsyen dan pengumuman','Menggalakkan penyertaan ahli']},
+ {id:'mul',name:'Multimedia',icon:'lens',say:'Setiap detik dirakam.',job:['Mereka bentuk poster dan bahan visual','Merakam foto dan video program','Menyunting video dan montaj','Menyimpan arkib visual persatuan'],
+  ajk:[['Teknikal','Mengendalikan audio, paparan dan slaid semasa program'],['Protokol','Menyambut tetamu dan memastikan aturan majlis']]},
+ {id:'ker',name:'Kerjaya & Hubungan Majikan',icon:'case',say:'Dari kampus ke industri.',job:['Menghubungkan pelajar dengan majikan','Menganjurkan ceramah dan lawatan industri','Berkongsi peluang latihan industri dan kerja','Menjemput penceramah daripada industri']},
+ {id:'keu',name:'Keusahawanan',icon:'tent',say:'Idea menjadi hasil.',job:['Menjana dana melalui jualan','Mengurus gerai dan barangan persatuan','Membimbing ahli yang mahu berniaga','Merekod jualan bersama Bendahari']},
+ {id:'keb',name:'Kebajikan & Kerohanian',icon:'heart',say:'Tiada ahli yang sendirian.',job:['Menjaga kebajikan ahli persatuan','Menganjurkan program kerohanian','Menyalurkan bantuan kepada yang memerlukan','Mengurus makanan semasa program']}
+];
+/* AJK: 'Nama|tugas'. lead = exco yang menjadi Pengarah Program. */
+const S1='Semester September 2025 hingga Februari 2026',S2='Semester Mac hingga Ogos 2026';
+const PR=[
+ {s:S1,name:'QS Kembara Fakulti',icon:'flag',lead:'kep',ajk:['Pendaftaran|Merekod kehadiran dan mengagihkan peserta kepada kumpulan','Fasilitator|Membawa kumpulan dan menerangkan setiap lokasi','Aktiviti|Menyediakan tugasan di setiap hentian','Teknikal|Menyediakan pembesar suara dan slaid taklimat','Makanan|Menyediakan minuman untuk peserta']},
+ {s:S1,name:'Pencarian Sekretariat PERUBAHAN',icon:'key',lead:'kep',ajk:['Permohonan|Membuka borang dan menyemak calon','Temu duga|Menyusun jadual dan soalan temu duga','Publisiti|Menghebahkan kekosongan jawatan','Protokol|Mengurus giliran dan bilik menunggu']},
+ {s:S1,name:'Ice breaking PERUBAHAN',icon:'chat',lead:'kep',ajk:['Aktiviti|Merancang permainan suai kenal','Fasilitator|Memastikan setiap ahli terlibat','Teknikal|Menyediakan muzik dan pembesar suara','Makanan|Mengurus jamuan ringan']},
+ {s:S1,name:'QS Majlis Anugerah Dekan',icon:'rosette',lead:'aka',ajk:'dekan'},
+ {s:S1,name:'QS Bowling Championship',icon:'cup',lead:'suk',ajk:['Pendaftaran|Mengumpul nama pasukan dan yuran','Pertandingan|Menyusun lorong, giliran dan markah','Hadiah|Menyediakan pingat dan hadiah','Publisiti|Menghebahkan pertandingan dan keputusan','Keselamatan|Bersedia dengan peti kecemasan']},
+ {s:S1,name:'ESKEP25’',icon:'gear',lead:null,ajk:['Pendaftaran|Merekod kehadiran peserta','Protokol|Menyambut tetamu dan menjaga aturan majlis','Teknikal|Mengendalikan audio dan paparan','Publisiti|Menyediakan hebahan sebelum dan selepas program']},
+ {s:S1,name:'Ohana Splash Market (IDEAS)',icon:'tent',lead:'keu',ajk:['Gerai|Menyusun tapak dan senarai peniaga','Kewangan|Merekod sewa tapak dan jualan','Persiapan|Memasang meja, khemah dan papan tanda','Publisiti|Mempromosikan gerai kepada pelajar','Kebersihan|Memastikan tapak bersih selepas program']},
+ {s:S1,name:'QS Bacaan Yasin Perdana',icon:'book',lead:'keb',ajk:'yasin'},
+ {s:S2,name:'QS Festival',icon:'horn',lead:'kep',ajk:['Pendaftaran|Mengurus kaunter pendaftaran semua acara','Merchandise|Menjual barangan festival dan merekod jualan','Penyelaras acara|Memastikan setiap acara ikut jadual','Protokol|Mengurus perasmian dan tetamu jemputan','Teknikal|Menyelaras audio dan paparan di semua lokasi','Publisiti|Menghebahkan jadual dan keputusan']},
+ {s:S2,sub:1,name:'QS Talk',icon:'chat',lead:'ker',ajk:['Penceramah|Menjemput dan mengiringi penceramah','Protokol|Menyediakan atur cara dan pengacara','Teknikal|Menguji mikrofon, slaid dan rakaman','Pendaftaran|Merekod kehadiran peserta']},
+ {s:S2,sub:1,name:'QS Cultural Run',icon:'flag',lead:'suk',ajk:['Laluan|Menanda laluan dan menempatkan marshal','Pendaftaran|Mengagihkan nombor dan baju peserta','Keselamatan|Menyediakan pertolongan cemas','Kebudayaan|Menyelaras tema dan pakaian','Makanan|Mengurus hentian air']},
+ {s:S2,sub:1,name:'QS Amazing Race',icon:'bob',lead:'suk',ajk:['Checkpoint|Menjaga setiap hentian dan memberi markah','Tugasan|Mereka cabaran dan petunjuk','Pendaftaran|Mendaftar kumpulan peserta','Keselamatan|Memantau peserta sepanjang laluan']},
+ {s:S2,sub:1,name:'QS Moot Arbitration',icon:'scale',lead:'aka',ajk:['Kes|Menyediakan kes dan peraturan pertandingan','Hakim|Menjemput dan mengiringi panel hakim','Protokol|Menjaga masa dan aturan sesi','Teknikal|Menyediakan mikrofon dan rakaman']},
+ {s:S2,sub:1,name:'QS Got Talent',icon:'rosette',lead:'suk',ajk:['Persembahan|Mengurus uji bakat dan giliran peserta','Teknikal|Mengendalikan muzik, mikrofon dan lampu','Protokol|Mengurus juri dan pengacara','Hadiah|Menyediakan hadiah dan sijil']},
+ {s:S2,sub:1,name:'QS eSports Tournament',icon:'pad',lead:'suk',ajk:['Pertandingan|Menyusun jadual perlawanan PUBG dan ML','Teknikal|Menyediakan internet, skrin dan siaran','Pengadil|Mengesahkan keputusan dan peraturan','Pendaftaran|Mengumpul pasukan dan ID pemain']},
+ {s:S2,name:'QS Fun Fair',icon:'tent',lead:'keu',ajk:['Gerai|Menyusun gerai makanan dan permainan','Kewangan|Mengurus kupon dan merekod jualan','Persiapan|Memasang khemah, meja dan hiasan','Publisiti|Menarik pengunjung melalui hebahan']},
+ {s:S2,name:'QS TikTok Challenge',icon:'lens',lead:'pub',ajk:['Kandungan|Menetapkan tema, hashtag dan peraturan','Penjurian|Menilai video dan mengira markah','Multimedia|Menyediakan video contoh dan poster','Hadiah|Menyediakan hadiah pemenang']},
+ {s:S2,name:'QS Majlis Anugerah Dekan',icon:'rosette',lead:'aka',ajk:'dekan'},
+ {s:S2,name:'Annual General Meeting',icon:'pencil',lead:'mt',ajk:['Dokumen|Menyediakan agenda, minit dan laporan tahunan','Kewangan|Membentangkan penyata kewangan','Pendaftaran|Merekod kehadiran dan mengesahkan kuorum','Teknikal|Mengendalikan slaid dan mikrofon']},
+ {s:S2,name:'QS Watikah Pelantikan CR/ACR',icon:'key',lead:'kep',ajk:['Watikah|Menyediakan sijil dan senarai pelantikan','Protokol|Menyusun giliran naik pentas','Teknikal|Mengendalikan audio dan paparan nama','Multimedia|Merakam gambar setiap pelantikan']},
+ {s:S2,name:'QS Bacaan Yasin Perdana',icon:'book',lead:'keb',ajk:'yasin'}
+];
+const SAME={
+ dekan:['Protokol|Menyambut tetamu dan menyusun giliran naik pentas','Teknikal|Mengendalikan audio, slaid nama dan pencahayaan','Sijil dan hadiah|Menyemak senarai penerima dan menyusun sijil','Pendaftaran|Merekod kehadiran penerima dan tetamu','Persiapan|Menghias dewan dan menyusun kerusi','Makanan|Mengurus jamuan tetamu dan penerima'],
+ yasin:['Kerohanian|Menjemput imam dan menyusun bacaan','Persiapan|Menyediakan ruang, sejadah dan naskhah Yasin','Makanan|Mengurus jamuan selepas bacaan','Teknikal|Menyediakan pembesar suara','Publisiti|Menghebahkan masa dan tempat']
+};
+/* siapa boleh pegang AJK ini; yang tiada dalam senarai = sesiapa sahaja */
+const X='Boleh daripada Exco ',FROM={Protokol:X+'Multimedia',Teknikal:X+'Multimedia',Multimedia:X+'Multimedia',Publisiti:X+'Publisiti',Makanan:X+'Kebajikan & Kerohanian',Kerohanian:X+'Kebajikan & Kerohanian',Gerai:X+'Keusahawanan',Merchandise:X+'Keusahawanan',Pertandingan:X+'Sukan & Kebudayaan',Keselamatan:X+'Sukan & Kebudayaan',Kebudayaan:X+'Sukan & Kebudayaan',Penceramah:X+'Kerjaya & Hubungan Majikan',Kewangan:'Bersama Bendahari',Dokumen:'Bersama Setiausaha'};
+/* flat faceted icons: 1 = lit face ... 4 = shade */
+const p=(t,d)=>`<polygon class="f${t}" points="${d}"/>`,r=(t,x,y,w,h)=>`<rect class="f${t}" x="${x}" y="${y}" width="${w}" height="${h}"/>`,c=(t,x,y,q)=>`<circle class="f${t}" cx="${x}" cy="${y}" r="${q}"/>`;
+const hex=(x,y)=>p(1,`${x-17},${y} ${x-8},${y-11} ${x+8},${y-11} ${x+17},${y}`)+p(3,`${x-17},${y} ${x-8},${y+11} ${x+8},${y+11} ${x+17},${y}`);
+const ICON={
+ bob:r(2,118,-6,4,62)+p(1,'102,56 120,56 120,78 102,78')+p(3,'138,56 120,56 120,78 138,78')+p(2,'120,84 82,100 70,134 120,134')+p(3,'120,84 158,100 170,134 120,134')+p(1,'70,142 120,142 120,240')+p(4,'170,142 120,142 120,240'),
+ level:`<g transform="rotate(-20 120 120)">`+p(1,'0,84 240,84 232,98 8,98')+r(2,0,98,240,46)+p(4,'8,144 232,144 240,156 0,156')+p(3,'0,98 0,156 8,144 8,98')+r(4,82,102,76,36)+p(1,'108,120 116,108 132,108 140,120 132,132 116,132')+r(2,98,102,4,36)+r(2,146,102,4,36)+p(4,'42,102 60,120 42,138 24,120')+p(1,'42,112 50,120 42,128 34,120')+p(4,'198,102 216,120 198,138 180,120')+p(1,'198,112 206,120 198,128 190,120')+'</g>',
+ pencil:`<g transform="rotate(40 120 120)">`+p(3,'94,-14 146,-14 146,12 94,12')+r(1,94,16,26,18)+r(4,120,16,26,18)+r(1,94,38,16,134)+r(2,110,38,20,134)+r(4,130,38,16,134)+p(1,'94,176 120,176 120,222 112,222')+p(3,'146,176 120,176 120,222 128,222')+p(2,'113,226 127,226 120,250')+'</g>',
+ tape:p(2,'94,30 200,30 228,58 228,160 200,188 94,188 66,160 66,58')+p(1,'94,30 200,30 228,58 66,58')+p(4,'228,58 228,160 200,188 94,188')+c(3,147,109,54)+c(1,147,109,42)+c(4,147,109,30)+c(1,147,109,9)+r(1,4,188,118,24)+[16,30,44,58,72,86,100].map((x,i)=>r(4,x,i%2?200:195,4,i%2?12:17)).join('')+p(3,'0,180 10,180 10,224 0,224'),
+ abacus:p(1,'12,30 228,30 212,46 28,46')+p(2,'12,30 28,46 28,194 12,210')+p(3,'228,30 212,46 212,194 228,210')+p(4,'12,210 228,210 212,194 28,194')+[56,99,141,184].map((x,i)=>r(3,x-1.5,46,3,148)+hex(x,i%2?72:60)+[0,1,2,3].slice(0,3).map(j=>hex(x,(j<[2,1,3,0][i]?112:134)+j*24)).join('')).join('')+r(1,28,88,184,7),
+ book:p(1,'116,66 116,206 12,180 12,40')+p(3,'124,66 124,206 228,180 228,40')+p(2,'12,186 116,212 116,224 12,198')+p(4,'228,186 124,212 124,224 228,198')+[0,1,2].map(i=>p(4,`34,${74+i*28} 94,${89+i*28} 94,${96+i*28} 34,${81+i*28}`)+p(1,`206,${74+i*28} 146,${89+i*28} 146,${96+i*28} 206,${81+i*28}`)).join(''),
+ flag:r(1,38,6,6,234)+r(3,44,6,6,234)+p(1,'54,20 128,38 128,132 54,114')+p(4,'128,38 158,26 158,120 128,132')+p(2,'158,26 232,44 200,86 232,138 158,120'),
+ heart:p(1,'120,78 80,34 32,50')+p(2,'120,78 32,50 12,104')+p(3,'120,78 12,104 120,222')+p(2,'120,78 160,34 208,50')+p(3,'120,78 208,50 228,104')+p(4,'120,78 228,104 120,222'),
+ cup:p(1,'60,18 120,18 120,148 84,124')+p(3,'180,18 120,18 120,148 156,124')+p(2,'56,34 20,34 28,86 74,108 70,92 42,76 36,50 58,50')+p(4,'184,34 220,34 212,86 166,108 170,92 198,76 204,50 182,50')+p(2,'108,150 120,156 120,190 108,190')+p(4,'132,150 120,156 120,190 132,190')+p(1,'74,194 120,194 120,226 62,226')+p(3,'166,194 120,194 120,226 178,226'),
+ lens:(()=>{const P=(a,q)=>[120+Math.cos(a*Math.PI/3)*q,120+Math.sin(a*Math.PI/3)*q];return[1,3,4,3,2,1].map((t,i)=>{const a=P(i,114),b=P(i+1,114),d=P(i+1.55,46),e=P(i+.55,46);return p(t,[a,b,d,e].map(v=>v.map(n=>n.toFixed(1)).join()).join(' '))}).join('')})(),
+ box:p(1,'120,10 222,66 120,122 18,66')+p(2,'18,74 116,128 116,234 18,180')+p(4,'222,74 124,128 124,234 222,180')+p(3,'69,38 87,28 189,84 171,94')+p(1,'171,102 189,92 189,130 171,140')
+};
+const wedge=(n,a,b,off,span,tones)=>[...Array(n)].map((_,i)=>{const A=(i+off)/n*Math.PI*2,B=(i+off+span)/n*Math.PI*2,P=(t,q)=>(120+Math.cos(t)*q).toFixed(1)+','+(120+Math.sin(t)*q).toFixed(1);return p(tones[i%tones.length],[P(A,a),P(A,b),P(B,b),P(B,a)].join(' '))}).join('');
+Object.assign(ICON,{
+ horn:p(1,'44,88 146,40 146,118 44,116')+p(3,'44,116 146,118 146,196 44,144')+p(4,'146,40 166,28 166,208 146,196')+p(2,'16,92 38,88 38,144 16,140')+p(2,'56,152 90,170 102,222 72,222')+p(1,'182,62 218,40 224,50 188,72')+p(2,'184,112 230,112 230,124 184,124')+p(3,'188,164 224,186 218,196 182,174'),
+ key:`<g transform="rotate(-38 120 120)">`+p(1,'8,120 34,70 76,70 76,92 47,92 32,120')+p(2,'76,70 104,120 80,120 64,92 76,92')+p(3,'8,120 34,170 76,170 76,148 47,148 32,120')+p(4,'76,170 104,120 80,120 64,148 76,148')+r(1,104,108,132,12)+r(3,104,120,132,12)+p(2,'176,132 192,132 192,164 176,164')+p(4,'208,132 236,132 236,172 208,172')+'</g>',
+ gear:wedge(8,80,112,.22,.56,[1,3,4,3,2,2,1,1])+wedge(8,42,88,0,1.01,[3,4,4,3,2,1,1,2])+wedge(8,14,34,0,1.01,[2,3,3,2,1,1,1,1]),
+ rosette:p(2,'78,136 120,160 104,236 82,214 54,222')+p(4,'162,136 120,160 136,236 158,214 186,222')+`<g transform="translate(0 -28)">`+wedge(12,48,94,0,1.01,[3,4,3,4,3,2,1,2,1,2,1,3])+c(4,120,120,52)+c(2,120,120,43)+p(1,'120,84 130,110 156,120 130,130 120,156 110,130 84,120 110,110')+'</g>',
+ tent:p(1,'120,22 12,96 66,96')+p(2,'120,22 66,96 120,96')+p(3,'120,22 120,96 174,96')+p(4,'120,22 174,96 228,96')+[1,2,3,4].map((t,i)=>p([2,1,4,3][i],`${12+i*54},100 ${66+i*54},100 ${66+i*54},116 ${39+i*54},128 ${12+i*54},116`)).join('')+r(1,20,130,9,92)+r(4,211,130,9,92)+p(2,'52,170 188,170 180,182 60,182')+r(3,66,182,8,40)+r(3,166,182,8,40)
+});
+Object.assign(ICON,{
+ cap:p(1,'120,42 232,94 120,146 8,94')+p(3,'56,128 120,158 120,206 56,176')+p(4,'184,128 120,158 120,206 184,176')+r(2,206,104,8,72)+p(2,'210,176 222,214 198,214')+p(3,'120,88 210,104 210,112 120,96'),
+ chat:p(2,'14,34 166,34 166,134 70,134 38,168 38,134 14,134')+p(1,'14,34 166,34 14,134')+p(4,'182,84 228,84 228,176 206,176 206,208 174,176 96,176 96,150 182,150')+[52,86,120].map(x=>r(4,x,78,14,14)).join(''),
+ case:p(3,'84,64 84,36 156,36 156,64 142,64 142,50 98,50 98,64')+p(1,'14,68 226,68 226,122 120,146 14,122')+p(3,'14,132 120,156 120,212 14,212')+p(4,'226,132 120,156 120,212 226,212')+p(4,'104,118 136,118 136,146 120,156 104,146')+p(2,'110,124 130,124 130,142 120,148 110,142'),
+ scale:r(1,114,26,6,176)+r(3,120,26,6,176)+p(1,'24,52 120,40 120,52 24,64')+p(3,'216,52 120,40 120,52 216,64')+p(2,'34,62 38,62 66,138 60,138 36,74 12,138 6,138')+p(2,'206,62 202,62 174,138 180,138 204,74 228,138 234,138')+p(1,'0,140 72,140 54,168 18,168')+p(4,'168,140 240,140 222,168 186,168')+p(1,'72,202 120,202 120,222 60,222')+p(4,'168,202 120,202 120,222 180,222'),
+ pad:p(1,'62,66 120,66 120,162 84,162 48,206 14,190 26,102')+p(3,'178,66 120,66 120,162 156,162 192,206 226,190 214,102')+r(4,60,98,12,40)+r(4,46,112,40,12)+c(1,176,102,9)+c(1,176,134,9)+c(2,160,118,9)+c(2,192,118,9)+r(4,106,84,28,10)
+});
+/* name the moving parts: shapes are counted in drawing order */
+const part=(i,a,b,k,x=0)=>{let n=-1;ICON[i]=ICON[i].replace(/<(polygon|rect|circle)[^>]*\/>/g,m=>{n++;return(n===a?`<g class="m ${k}"${x?` style="--x:${x}s"`:''}>`:'')+m+(n===b?'</g>':'')})},whole=(i,k)=>{ICON[i]=`<g class="m ${k}">${ICON[i]}</g>`};
+part('level',5,5,'bub');part('flag',2,4,'wave');[5,6,7].forEach((n,j)=>part('horn',n,n,'ping',j*.12));part('horn',0,4,'rock');
+[0,1,2,3].forEach(i=>part('abacus',5+9*i,6+9*i,i%2?'dn12':'up12',i*.16));[[0,2],[1,1],[3,0]].forEach(([i,j])=>part('abacus',7+9*i+2*j,8+9*i+2*j,'up22',.3+i*.14));
+ICON.book+=`<g class="m page">${p(2,'124,66 124,206 228,180 228,40')}</g>`;
+part('rosette',0,1,'tail');part('rosette',2,16,'spin');part('tent',0,7,'lift');part('cap',3,4,'tas');[3,4,5].forEach((n,j)=>part('chat',n,n,'dot',.5+j*.13));part('chat',2,2,'pop');
+part('case',0,1,'lift');part('case',4,5,'lift',.06);part('scale',2,3,'beam');part('scale',4,4,'pl');part('scale',5,5,'pr');part('scale',6,6,'pl');part('scale',7,7,'pr');[4,5,6,7].forEach((n,j)=>part('pad',n,n,'btn',.4+j*.16));
+for(const[i,k]of Object.entries({bob:'swing',level:'rock',pencil:'write',heart:'beat',cup:'hop',lens:'spin',key:'turn',gear:'spin',cap:'toss',pad:'rock'}))whole(i,k);
+const svg=(i,k='')=>`<svg class="${k}" viewBox="0 0 240 240" aria-hidden="true">${ICON[i]}</svg>`;
+return { EX, PR, SAME, FROM, svg };
+})();
+/* what each programme actually had, from its committee list (AJK) and its announcement in the PERUBAHAN group:
+   only MT and Exco are named; everyone else in a unit is counted. The first name in each unit is its PIC */
+const PRG_REAL = {"ESKEP25’|Semester September 2025 hingga Februari 2026": {"d": "2 November 2025 (Ahad)", "t": "9:00 pagi – 5:00 petang", "l": "Dewan Seri Iskandar (DSI)", "pg": "Nursyuhada", "tp": "Tuan Muhammad Hazeeq", "u": [["Setiausaha", ["Tuan Muhammad Hazeeq", null]], ["Timbalan Setiausaha", ["Nursyuhada", null]], ["Bendahari", [null, null]], ["Multimedia & Publisiti", ["Fahim", "Alzam Wafiey", null, null, null, "Siti Najihah", null, null, null]], ["Hiasan", ["Noor Asma’ Al-Husna", "Sharifah Aliah Hasna", null, null, null, null, null]], ["Tugas-tugas Khas & Kebersihan", ["Izzah Sofiyah", null, null, null, null, null]], ["Aktiviti", ["Amirul Hakim", "Irina Qaisara", null, null, null, null, null]], ["Moderator", ["Evelyn Nur Qistina", null]], ["Keusahawanan", ["Fatin Adriana", "Amirul Adib", null, null, null]]]}, "QS Majlis Anugerah Dekan|Semester September 2025 hingga Februari 2026": {"d": "14 November 2025", "pg": "Irina Qaisara", "tp": "Alzam Wafiey", "u": [["Setiausaha", ["Tuan Muhammad Hazeeq", "Nursyuhada", null]], ["Bendahari", [null, null]], ["Logistik", ["Amirul Adib", "Aiman Haziq", null]], ["Protokol", ["Amirul Hakim", "Nurain Insyirah", null, null, null, null, null, null, null]], ["Teknikal", ["Izzah Sofiyah", null, null, null]], ["Multimedia", ["Fahim", "Noor Asma’ Al-Husna", null, null, null]], ["Hadiah & Sijil", ["Fatin Adriana", null, null, null, null]], ["Kebersihan & TTK", ["Dayang Azwa Safrina", null, null]], ["Pendaftaran", ["Siti Najihah", "Sharifah Aliah Hasna", null, null, null]], ["Moderator", ["Evelyn Nur Qistina", null, null, null]]]}, "QS Majlis Anugerah Dekan|Semester Mac hingga Ogos 2026": {"pg": null, "tp": "Irina Qaisara", "u": [["Setiausaha", ["Nursyuhada", null]], ["Bendahari", ["Tuan Muhammad Hazeeq", null]], ["Logistik", ["Amirul Adib", "Aiman Haziq", null]], ["Protokol", ["Amirul Hakim", "Nurain Insyirah", null, null, null, null, null, null]], ["Teknikal", ["Izzah Sofiyah", "Alzam Wafiey", null, null]], ["Multimedia", ["Fahim", "Siti Najihah", null, null, null]], ["Hadiah & Sijil", ["Sharifah Aliah Hasna", "Dayang Azwa Safrina", null, null, null]], ["Kebersihan & TTK", [null, null]], ["Pendaftaran", ["Fatin Adriana", "Noor Asma’ Al-Husna", null, null, null]], ["Moderator", ["Evelyn Nur Qistina", null, null, null]]]}, "QS Bowling Championship|Semester September 2025 hingga Februari 2026": {"d": "12 Disember 2025 (Jumaat)", "t": "2:30 petang – 8:00 malam", "l": "Ampang Superbowl, D’Mall Seri Iskandar", "pg": "Noor Asma’ Al-Husna", "tp": "Alya Faeqah", "u": [["Setiausaha", ["Tuan Muhammad Hazeeq", null]], ["Timbalan Setiausaha", ["Nursyuhada"]], ["Bendahari", [null, null]], ["TTK & Kebersihan", ["Amirul Adib", null, null, null]], ["Publisiti & Multimedia", ["Siti Najihah", "Izzah Sofiyah", "Alzam Wafiey", "Fahim", null, null, null, null]], ["Kerohanian", ["Aiman Haziq"]], ["Moderator", ["Evelyn Nur Qistina", null]], ["Hadiah", ["Fatin Adriana", "Nurain Insyirah", null, null, null, null, null]], ["Pendaftaran", ["Sharifah Aliah Hasna", "Irina Qaisara", null, null, null, null]], ["Aktiviti", ["Dayang Azwa Safrina", null, null, null, null, null, null, null, null]], ["Protokol", ["Amirul Hakim", null, null, null]]]}, "Ohana Splash Market (IDEAS)|Semester September 2025 hingga Februari 2026": {"d": "3 Januari 2026 (Sabtu)", "l": "Fakulti Senibina, Perancangan dan Ukur", "pg": "Siti Najihah", "tp": "Evelyn Nur Qistina", "u": [["Setiausaha", ["Tuan Muhammad Hazeeq"]], ["Timbalan Setiausaha", ["Nursyuhada"]], ["Bendahari", [null]], ["TTK & Kebersihan", ["Amirul Adib", null, null, null, null, null]], ["Hiasan", ["Sharifah Aliah Hasna", "Noor Asma’ Al-Husna", "Irina Qaisara", null, null, null, null, null, null, null, null]], ["Booth", ["Aiman Haziq", "Fatin Adriana", null, null, null, null, null, null, null, null]], ["Publisiti & Multimedia", ["Fahim", "Alzam Wafiey", "Izzah Sofiyah", null, null, null, null, null]]]}, "QS Bacaan Yasin Perdana|Semester September 2025 hingga Februari 2026": {"d": "15 Januari 2026 (Khamis)", "l": "Pusat Islam, UiTM Seri Iskandar", "pg": "Sharifah Aliah Hasna", "tp": "Tuan Muhammad Hazeeq", "u": [["Setiausaha", ["Nursyuhada"]], ["Bendahari", [null]], ["Multimedia & Publisiti", ["Fahim", "Siti Najihah", "Izzah Sofiyah", "Alzam Wafiey", null, null, null, null, null, null]], ["Pendaftaran", ["Nurain Insyirah", "Evelyn Nur Qistina", null, null, null, null, null]], ["Tugas-tugas Khas", ["Amirul Hakim", "Irina Qaisara", "Aiman Haziq", null, null, null, null, null, null, null, null]], ["Makanan & Minuman", ["Amirul Adib", "Noor Asma’ Al-Husna", null, "Dayang Azwa Safrina", null, null, null, null, null, null, null]]]}, "QS Bacaan Yasin Perdana|Semester Mac hingga Ogos 2026": {"d": "3 Julai 2026 (Jumaat)", "l": "Pusat Islam, UiTM Seri Iskandar", "pg": null, "tp": "Sharifah Aliah Hasna", "u": [["Setiausaha", ["Tuan Muhammad Hazeeq"]], ["Bendahari", ["Tuan Muhammad Hazeeq"]], ["Multimedia & Publisiti", ["Fahim", "Siti Najihah", "Izzah Sofiyah", "Alzam Wafiey", null, null, null, null, null]], ["Pendaftaran", ["Amirul Adib", "Irina Qaisara", "Aiman Haziq", null, null, null, null]], ["Tugas-tugas Khas", ["Evelyn Nur Qistina", null, "Noor Asma’ Al-Husna", null, null, null, null, null, "Dayang Azwa Safrina"]], ["Makanan & Minuman", ["Nurain Insyirah", null, null, null, null, null, null, null]]]}, "QS Cultural Run|Semester Mac hingga Ogos 2026": {"d": "20 Mei 2026 (Rabu)", "t": "5:00 petang", "l": "Foyer Bangunan Ukur Bahan, UiTM Seri Iskandar", "pic": "Noor Asma’ Al-Husna", "u": [["Setiausaha", ["Nursyuhada"]], ["Bendahari", ["Tuan Muhammad Hazeeq"]], ["Aktiviti", ["Alya Faeqah", "Dayang Azwa Safrina", "Sharifah Aliah Hasna", "Amirul Hakim"]], ["Teknikal", ["Aiman Haziq", null]], ["Hadiah", ["Nurain Insyirah", null, null]], ["Kebajikan", ["Amirul Adib"]], ["Pendaftaran", ["Irina Qaisara", "Fatin Adriana"]], ["Checkpoint (10 hentian)", [null, null, null, "Alya Faeqah", "Dayang Azwa Safrina", "Nurain Insyirah", "Sharifah Aliah Hasna", "Evelyn Nur Qistina", null, null, null, null, null, null, null, null, null, null, null, null, null, null, "Amirul Hakim", null, null, null, null, null, null, null, null]]]}, "QS Fun Fair|Semester Mac hingga Ogos 2026": {"d": "19 – 21 Mei 2026", "l": "Bangunan QS, BK 059 – 063"}, "QS Got Talent|Semester Mac hingga Ogos 2026": {"d": "20 Mei 2026 (Rabu)", "t": "8:30 – 11:00 malam", "l": "Dewan Kuliah Al-Khawarizmi (DKU)"}};
+/* where a programme's own photos are, if it has any */
+const prgLink = v => v.name === 'QS Festival' ? 'qsfestival/' : QSD_SUB[v.name] ? 'qsfestival/#' + QSD_SUB[v.name] : v.name === 'QS Majlis Anugerah Dekan' ? (/Mac/.test(v.s) ? 'anugerah-mac/' : 'anugerah-sep/') : v.name === 'QS Kembara Fakulti' ? 'kembara/' : '';
+function prgList() {
+  let last = '', k = 0;
+  return PRG.PR.map((v, i) => { let h = ''; if (v.s !== last) { h = (last ? '</ol></div>' : '') + `<div><h4>${esc(v.s)}</h4><ol>`; last = v.s; k = 0; }
+    return h + `<li class="flr${v.sub ? ' sub' : ''}${prgLink(v) ? ' has' : ''}" style="--i:${k++}"><button type="button" data-p="${i}"><span class="ic fic" style="--w:${(.5 + i % 9 * .24).toFixed(2)}s">${PRG.svg(v.icon)}</span><span><b>${esc(v.name)}</b></span></button></li>`; }).join('') + '</ol></div>';
+}
+const prgLead = v => v.lead === 'mt' ? 'Presiden' : v.lead ? (n => n.startsWith('Ketua') ? n : 'Exco ' + n)(PRG.EX.find(e => e.id === v.lead).name) : 'Belum ditetapkan';
+let fld = null, fldFrom = null;
+function prgOpen(i) {
+  const v = PRG.PR[i], R = PRG_REAL[v.name + '|' + v.s] || null, n = (i + 1) % PRG.PR.length, link = prgLink(v), a = typeof v.ajk === 'string' ? PRG.SAME[v.ajk] : v.ajk;
+  if (!fld) { fld = document.createElement('section'); fld.className = 'fld'; fld.setAttribute('role', 'dialog'); fld.setAttribute('aria-modal', 'true'); document.body.appendChild(fld);
+    fld.addEventListener('click', e => { if (e.target.closest('.fld-back')) prgClose(); const nx = e.target.closest('[data-pn]'); if (nx) prgOpen(+nx.dataset.pn); });
+    let from = null; fld.addEventListener('touchstart', e => { const t = e.touches[0]; from = e.touches.length === 1 ? [t.clientX, t.clientY] : null; }, { passive: true });
+    fld.addEventListener('touchend', e => { if (!from) return; const t = e.changedTouches[0], x = t.clientX - from[0], y = t.clientY - from[1]; from = null; if (x > 80 && Math.abs(y) < 50) prgClose(); }, { passive: true });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && fld.classList.contains('on')) prgClose(); }); }
+  fld.setAttribute('aria-label', v.name);
+  fld.innerHTML = `<div class="fld-band"><button class="fld-back" type="button" aria-label="Kembali"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M23 13H4M12 4l-9 9 9 9"/></svg></button>
+    <div class="fld-hd"><div><p>${esc(v.sub ? 'Sebahagian daripada QS Festival' : v.s)}</p><h2 tabindex="-1">${esc(v.name)}</h2></div><div class="fld-pic fic" aria-hidden="true">${PRG.svg(v.icon)}</div></div></div>
+    <div class="fld-body">
+      ${link ? `<a class="fld-go" href="${link}"><span>Lihat galeri gambar</span><svg width="22" height="22" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M3 13h19M14 4l9 9-9 9"/></svg></a>` : `<p class="fld-soon">Galeri gambar program ini akan datang.</p>`}
+      ${R && R.d ? `<dl class="fld-when"><div><dt>Tarikh</dt><dd>${esc(R.d)}</dd></div>${R.t ? `<div><dt>Masa</dt><dd>${esc(R.t)}</dd></div>` : ''}${R.l ? `<div><dt>Lokasi</dt><dd>${esc(R.l)}</dd></div>` : ''}</dl>` : ''}
+${R && R.u ? `
+      ${R.u ? `<h3>Ketua program</h3><ul>${R.pic !== undefined ? `<li><b>PIC Program<i>${esc(R.pic || 'Ahli sekretariat')}</i></b></li>` : `<li><b>Pengarah Program<i>${esc(R.pg || 'Ahli sekretariat')}</i></b></li><li><b>Timbalan Pengarah Program<i>${esc(R.tp || 'Ahli sekretariat')}</i></b></li>`}</ul>
+      <h3>Unit AJK</h3><ul class="fld-units">${R.u.map(([t, ns]) => { const cp = /^Checkpoint/.test(t), pic = cp ? null : ns[0], o = cp ? ns : ns.slice(1), nm = o.filter(Boolean), un = o.length - nm.length;
+        return `<li><b>AJK ${esc(t)}${/^Checkpoint/.test(t) ? '' : `<i>PIC: ${esc(pic || 'ahli sekretariat')}</i>`}</b>${o.length ? `<span>${[nm.length ? esc(nm.join(', ')) : '', un ? `${un} ahli sekretariat` : ''].filter(Boolean).join(' dan ')}</span>` : ''}</li>`; }).join('')}</ul>
+      <p class="fld-note">Daripada senarai AJK rasmi program. Hanya MT dan Exco dinamakan.</p>` : ''}
+` : `
+      <h3>Ketua program</h3><ul><li><b>Pengarah Program<i>${esc(prgLead(v))}</i></b><span>Mengetuai program dan membentuk jawatankuasa</span></li><li><b>Naib Pengarah Program<i>Sesiapa sahaja</i></b><span>Dilantik oleh Pengarah Program untuk membantu dan memangku tugasnya</span></li></ul>
+      <h3>Tugas AJK</h3><ul>${a.map(x => { const [u, t] = x.split('|'); return `<li><b>AJK ${esc(u)}<i>${esc(PRG.FROM[u] || 'Sesiapa sahaja')}</i></b><span>${esc(t)}</span></li>`; }).join('')}</ul>
+      <p class="fld-note">Pembahagian ini cadangan. Pengarah Program boleh menukarnya.</p>
+`}
+      <button class="fld-go alt" type="button" data-pn="${n}"><span>${esc(PRG.PR[n].name)}</span><svg width="22" height="22" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M3 13h19M14 4l9 9-9 9"/></svg></button>
+    </div>`;
+  if (!fld.classList.contains('on')) { fldFrom = document.activeElement; document.documentElement.style.overflow = 'hidden'; fld.classList.add('on'); }
+  fld.scrollTop = 0; fld.querySelector('h2').focus({ preventScroll: true });
+}
+function prgClose() { if (!fld) return; fld.classList.remove('on'); document.documentElement.style.overflow = ''; if (fldFrom && fldFrom.focus) fldFrom.focus({ preventScroll: true }); }
+document.addEventListener('click', e => { const b = e.target.closest('.flr button'); if (b) prgOpen(+b.dataset.p); });
 function flashHTML() {
   const total = FLASH.biro.reduce((n, b) => n + b[2].length, 0);
   return `<section class="grp flash" id="imbas-kembali" aria-label="Imbas kembali">
@@ -1646,7 +1845,7 @@ function flashHTML() {
       <div class="fl-cap" aria-live="polite"><b></b><span></span></div>
     </div>
     <div class="fl-eps">${FLASH.biro.map(([id, name, k], b) => `<button class="fl-ep" type="button" data-b="${b}" aria-label="${esc(name)}, ${k.length} gambar"><img src="${flSrc(id, 0)}" alt="" loading="lazy" decoding="async"><span>${esc(name)}</span><i></i></button>`).join('')}</div>
-    <div class="fl-sem">${FLASH.sem.map(([h, xs]) => `<div><h4>${esc(h)}</h4><ol>${xs.map((x, i) => x === 'QS Festival' ? `<li class="qsd" style="--i:${i}" tabindex="0" aria-label="QS Festival, lihat gambar"><u>${esc(x)}</u><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></li>` : QSD_SUB[x] ? `<li style="--i:${i}"><a class="qsd-in" href="qsfestival/#${QSD_SUB[x]}">${esc(x)}<small>QS Festival</small></a></li>` : x === 'QS Majlis Anugerah Dekan' ? `<li style="--i:${i}"><a class="qsd-in kf" href="${/Mac/.test(h) ? 'anugerah-mac/' : 'anugerah-sep/'}">${esc(x)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></a></li>` : x === 'QS Kembara Fakulti' ? `<li style="--i:${i}"><a class="qsd-in kf" href="kembara/">${esc(x)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></a></li>` : `<li class="soon" style="--i:${i}">${esc(x)}<small>Coming soon</small></li>`).join('')}</ol></div>`).join('')}</div>
+    <div class="fl-sem">${prgList()}</div>
   </section>`;
 }
 /* QS Festival's photo card: the pictures load only when it is first opened, then cross-fade one by one while it is open */
@@ -1681,7 +1880,6 @@ function flashInit() {
   FL.root = root; FL.screen = root.querySelector('.fl-screen'); FL.sl = root.querySelectorAll('.fl-sl'); FL.eps = root.querySelectorAll('.fl-ep'); FL.at = -1;
   FL.cap = root.querySelector('.fl-cap b'); FL.num = root.querySelector('.fl-cap span');
   seen.observe(root.querySelector('.fl-sem'));
-  qsdInit(root.querySelector('.qsd'));
   FL.io = new IntersectionObserver(es => { FL.vis = es[0].isIntersecting; flRun(); }, { threshold: .3 });
   FL.io.observe(FL.screen);
   /* the first photo is up straight away; the screen only starts playing once it is in view */
