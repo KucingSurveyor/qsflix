@@ -98,6 +98,18 @@ html.film{overflow:hidden}html.film .title .ch{animation-play-state:paused}
   const wake = () => { if (!busy || !hear || !window.TZ_CTX || TZ_CTX.state === 'running') return; woke = performance.now(); TZ_CTX.resume().then(() => { if (busy && hear && window.Intro) Intro.sound(true); show(); }, () => {}); };
   ['pointerup', 'touchend', 'keydown'].forEach(n => addEventListener(n, wake, true));
   f.onclick = e => { if (e.target.closest('.skip') || performance.now() - woke < 700) return; if (e.target.closest('.snd')) { mute = hear; listen(!hear); } };
+  /* the last second never goes dark: the page's own stage comes up behind the picture as the film's red goes down,
+     and each letter of the title travels to its place on the page */
+  const land = () => {
+    const h = document.getElementById('atas'), r = h.getBoundingClientRect(), g = document.createElement('div'), c = document.createElement('div');
+    g.className = 'stg'; c.className = 'hero'; c.style.cssText = h.style.cssText + `;position:absolute;left:0;top:${r.top}px;width:${r.width}px;height:${r.height}px;padding:0;box-sizing:border-box`;
+    c.append(h.querySelector('.lak').cloneNode(true)); g.append(c); f.prepend(g); g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 920, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'both' });
+    root.classList.add('landed'); const to = [...document.querySelectorAll('#title .ch')], go = [...f.querySelectorAll('.tz-ttl i')], T = { duration: 820, easing: 'cubic-bezier(.5,0,.15,1)', fill: 'forwards' };
+    if (to.length !== go.length) return;
+    const A = go.map(e => e.getBoundingClientRect()), B = to.map(e => e.getBoundingClientRect());
+    go.forEach((e, i) => { const a = A[i], b = B[i]; e.style.transformOrigin = '0 0'; e.animate([{ transform: 'none' }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width},${b.height / a.height})` }], { ...T, delay: Math.abs(i - 4) * 12 }); });
+    const l = f.querySelector('.tz-ttl hr'), p = l.getBoundingClientRect(), q = document.getElementById('title').getBoundingClientRect(); l.animate([{ transform: 'none' }, { transform: `translateY(${q.bottom - p.bottom}px)` }], T);
+  };
   const play = back => {
     if (busy) return; busy = true; let over = false, up = false;
     f.classList.remove('on', 'end', 'out'); f.hidden = false; listen(!mute); root.classList.add('film'); if (back) f.querySelector('.skip').focus({ preventScroll: true });
