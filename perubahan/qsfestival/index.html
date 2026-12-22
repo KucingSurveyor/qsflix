@@ -169,7 +169,7 @@ window.pageReady = new Promise(res => { const go = () => { const l = document.ge
   if (document.readyState === 'complete') go(); else { addEventListener('load', go, { once: true }); setTimeout(go, 9000); } });
 </script>
 
-<div id="film" hidden><div class="pa t"></div><div class="pa b"></div><div class="ln"></div><p class="cnt" aria-hidden="true">0</p><button class="skip" type="button">Langkau</button></div>
+<div id="film" hidden><div class="pa t"></div><div class="pa b"></div><div class="ln"></div><p class="cnt" aria-hidden="true">0</p><button class="skip" type="button">Skip</button></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pensel"><feTurbulence baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter><filter id="pensel2"><feTurbulence baseFrequency=".03" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="8"/></filter></svg>
 <header class="bar">
   <a class="back" href="../#imbas-kembali" aria-label="Kembali ke Galeri PERUBAHAN"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
