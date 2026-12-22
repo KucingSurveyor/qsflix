@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QS Bowling Championship · Galeri PERUBAHAN</title>
+<meta name="theme-color" content="#6e0d16">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--maroon:#6e0d16;--maroon2:#3e050b;--gold:#e1b04a;--navy:#011e2e;--deep:#01131d;--fire:#f0553a;--pin:#f4e7e2}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{overflow-x:clip;font:16px/1.5 Archivo,system-ui,sans-serif;color:var(--pin);background:var(--navy)}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,4vw,40px);background:linear-gradient(var(--maroon),var(--maroon2));box-shadow:0 2px 0 var(--gold),0 8px 24px rgba(40,4,8,.25)}
+.bar .back{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#fff;text-decoration:none;border:1px solid rgba(225,176,74,.6)}
+.bar .back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.bar img{height:34px;width:auto}
+.bar{justify-content:center;padding-left:64px;padding-right:64px}.bar .back{position:absolute;left:clamp(12px,3vw,40px);top:50%;transform:translateY(-50%)}.bar img{max-width:100%;height:auto;max-height:34px}
+main{max-width:1180px;margin:0 auto;padding:0 clamp(14px,4vw,40px) 72px}
+/* the poster taken apart: every piece sits at its own depth and the whole thing leans with the pointer, the finger and the scroll */
+.hero{position:relative;height:clamp(400px,min(76svh,92vw),760px);margin:0 calc(50% - 50vw);perspective:1100px;overflow:hidden;background:radial-gradient(60% 60% at 50% 48%,#07405c,transparent 75%)}
+.hero .w{position:absolute;left:50%;top:50%;width:min(860px,84vw,100svh);aspect-ratio:2009/1744;margin:0;transform-style:preserve-3d;transform:translate(-50%,-50%) rotateX(calc(var(--ry,0)*-13deg)) rotateY(calc(var(--rx,0)*17deg));will-change:transform}
+.hero img{position:absolute;display:block;height:auto;backface-visibility:hidden}
+.hero .bg{inset:auto;left:50%;top:50%;width:230%;transform:translate(-50%,-50%) translateZ(-420px);opacity:.5}
+.hero .pn{width:9%;left:var(--x);top:var(--y);transform:translate(-50%,-50%) translateZ(var(--z)) rotate(var(--r));filter:brightness(var(--b,1)) blur(var(--bl,0));animation:drift 6s ease-in-out var(--d,0s) infinite alternate}
+.hero .api{left:16.53%;top:11.87%;width:63.61%;transform:translateZ(-30px)}
+.hero .api.two{transform:translateZ(-80px) scale(1.2) rotate(11deg);filter:brightness(.55) saturate(1.2);animation:lick 1.7s ease-in-out infinite alternate}
+.hero .bola{position:absolute;left:20.36%;top:20.81%;width:56.2%;transform:translateZ(20px)}
+.hero .bola img{position:static;width:100%}
+.hero .bola::after{content:"";position:absolute;left:0;right:0;top:0;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 26%,rgba(255,214,170,.5),transparent 34%),radial-gradient(circle at 42% 38%,transparent 48%,rgba(60,2,8,.62) 100%)}
+.hero .tj{left:7.02%;top:25.11%;width:84.32%;transform:translateZ(calc(118px + var(--n,0)*-7px)) translateY(calc(var(--n,0)*1.9px))}
+.hero .tj.sd{filter:brightness(calc(1.1 - var(--n)*.075))}
+.hero.go .w{animation:none}
+@keyframes drift{from{margin-top:-7px}to{margin-top:9px;rotate:4deg}}
+@keyframes lick{from{scale:1}to{scale:1.07}}
+/* the ball comes down the lane once, as the page opens */
+.hero.go .bola,.hero.go .api{animation:come 1s cubic-bezier(.16,.9,.3,1) both}
+.hero.go .api.two{animation:come 1s cubic-bezier(.16,.9,.3,1) both,lick 1.7s ease-in-out 1s infinite alternate}
+.hero.go .tj{animation:slam .55s cubic-bezier(.2,1.5,.4,1) .62s both}
+@keyframes come{from{opacity:0;translate:0 0 -2600px;rotate:-200deg}}
+@keyframes slam{from{opacity:0;translate:0 0 460px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* date, time and place, written up as three frames of a score sheet */
+.info{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.45fr);max-width:860px;margin:-18px auto clamp(34px,5vw,60px);padding:0;list-style:none;background:#fbf3ec;color:#4a0810}
+.info li{position:relative;padding:16px 18px 14px;border-left:2px solid #4a0810}
+.info li:first-child{border-left:0}
+.info b{display:block;font:400 clamp(31px,4vw,48px)/.95 'Bebas Neue',sans-serif;white-space:nowrap}
+.info span{display:block;margin-top:4px;font-weight:600;font-size:clamp(14px,1.6vw,17px);color:#17394a}
+.info svg{position:absolute;right:0;top:0;width:26px;height:26px;border-left:2px solid #4a0810;border-bottom:2px solid #4a0810;padding:6px;fill:none;stroke:#e23f2c;stroke-width:4;stroke-linecap:round}
+@media (max-width:640px){.info{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.info li:last-child{grid-column:1/-1;border-left:0;border-top:2px solid #4a0810}.info li{padding:14px 14px 12px}}
+/* the way into the game: a picture of the alley with one big label */
+.go-play{position:relative;display:block;overflow:hidden;color:#fff;text-decoration:none;background:#010e17}
+.go-play img{display:block;width:100%;height:clamp(230px,40vw,430px);object-fit:cover;object-position:50% 60%;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.go-play span{position:absolute;left:0;bottom:0;display:flex;align-items:center;gap:.4em;background:#c4202a;padding:.32em .6em .22em;font:400 clamp(34px,6.4vw,68px)/1 'Bebas Neue',sans-serif}
+.go-play svg{width:.62em;height:.62em;margin-top:-.1em;fill:currentColor}
+@media (hover:hover){.go-play:hover img{transform:scale(1.04)}}
+.set{margin-top:clamp(36px,6vw,72px)}
+h2{margin:0 0 14px;font:400 clamp(30px,5vw,52px)/1 'Bebas Neue',sans-serif;color:var(--fire)}
+.set>div{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.set button{display:block;padding:0;border:0;background:#06283b;cursor:pointer;overflow:hidden;aspect-ratio:3/2}
+.set img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.set button:first-child{grid-column:1/-1}
+.set button:nth-child(even):last-child{grid-column:1/-1}
+@media (hover:hover){.set button:hover img{transform:scale(1.03)}}
+@media (min-width:760px){
+  .set>div{gap:14px;grid-template-columns:repeat(3,1fr)}
+  .set button:nth-child(even):last-child{grid-column:auto}
+  .set button:first-child{grid-column:1/3;grid-row:1/3;aspect-ratio:auto}
+  .t button:first-child,.h button:first-child{grid-column:1/-1;grid-row:auto;aspect-ratio:2/1}
+}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+footer{background:var(--maroon2);color:#f3d9a0;text-align:center;font:400 15px/1.3 'Bebas Neue',sans-serif;padding:16px}
+dialog{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh;height:100dvh}
+dialog::backdrop{background:rgba(1,12,19,.95)}
+.lb{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.lb figure{margin:0}
+.lb img{display:block;width:auto;height:auto;max-width:min(96vw,1400px);max-height:78vh}
+.lb figcaption{padding:12px 0 0;text-align:center;color:#f4e7e2;font-weight:600}
+.lb button{position:absolute;width:48px;height:48px;border-radius:50%;border:1px solid rgba(225,176,74,.7);background:var(--maroon);color:#fff;display:grid;place-items:center;cursor:pointer}
+.lb button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.lb .x{top:max(14px,env(safe-area-inset-top));right:14px}.lb .pv{left:12px;top:50%;margin-top:-24px}.lb .nx{right:12px;top:50%;margin-top:-24px}
+@media (max-width:759px){.lb .pv,.lb .nx{top:auto;bottom:36px;margin:0}}
+
+@media (prefers-reduced-motion:reduce){.set img{transition:none}.hero *,.hero.go *{animation:none!important}}
+</style>
+<script>
+/* pictures that have not arrived yet show a faint grey PERUBAHAN crest, gently breathing, until they load */
+(() => {
+  const st = document.createElement('style');
+  st.textContent = 'img.pb-wait{background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2746%27 fill=%27none%27 stroke=%27rgba(255,255,255,.08)%27 stroke-width=%271.5%27/%3E%3Cg%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2746%27 fill=%27none%27 stroke=%27rgba(255,255,255,.38)%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-dasharray=%2760 229%27/%3E%3Ccircle cx=%2761.9%27 cy=%2794.4%27 r=%272.4%27 fill=%27rgba(255,255,255,.55)%27/%3E%3CanimateTransform attributeName=%27transform%27 type=%27rotate%27 from=%270 50 50%27 to=%27360 50 50%27 dur=%271.2s%27 repeatCount=%27indefinite%27/%3E%3C/g%3E%3C/svg%3E") center/min(60%,170px) no-repeat,rgba(255,255,255,.035) url(data:image/webp;base64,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) center/min(42%,120px) no-repeat;}@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;animation-timing-function:cubic-bezier(.4,0,.2,1)}img.pb-in{animation:pbIn .5s ease both}@keyframes pbIn{from{opacity:0}}html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){img.pb-in{animation:none}html{scroll-behavior:auto}}';
+  document.head.appendChild(st);
+  const mark = im => {
+    if (im._pbw || im.closest('#ld,#intro,.pb-mute,.qa-dlg')) return; im._pbw = 1;
+    const done = () => { im.classList.remove('pb-wait'); im.classList.add('pb-in'); };
+    if (im.complete && im.naturalWidth) return;
+    im.classList.add('pb-wait'); im.addEventListener('load', done, { once: true }); im.addEventListener('error', done, { once: true });
+  };
+  const scan = root => (root.querySelectorAll ? root.querySelectorAll('img') : []).forEach(mark);
+  scan(document);
+  new MutationObserver(ms => ms.forEach(m => { m.addedNodes.forEach(n => { if (n.tagName === 'IMG') mark(n); else if (n.nodeType === 1) scan(n); });
+    if (m.type === 'attributes' && m.target.tagName === 'IMG') { const im = m.target; im._pbw = 0; mark(im); } }))
+    .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+})();
+</script>
+</head>
+<body>
+<div id="ld" aria-hidden="true"><style>
+#ld{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(90% 70% at 50% 45%,#3a060d,#14030a 70%,#0a0104);transition:opacity .5s ease,visibility .5s}
+#ld.out{opacity:0;visibility:hidden}
+#ld .w{position:relative;width:min(34vmin,170px);aspect-ratio:1}
+#ld img{position:absolute;inset:16%;width:68%;height:68%;object-fit:contain;animation:ldP 1.6s ease-in-out infinite alternate;filter:drop-shadow(0 0 14px rgba(232,199,126,.25))}
+#ld i{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(232,199,126,.12);border-top-color:rgba(243,212,138,.85);animation:ldS 1.1s linear infinite}
+#ld i+i{inset:7%;border-top-color:transparent;border-bottom-color:rgba(243,212,138,.45);animation-duration:1.7s;animation-direction:reverse}
+@keyframes ldS{to{transform:rotate(360deg)}}@keyframes ldP{from{transform:scale(.94);opacity:.8}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){#ld *{animation:none!important}}
+</style><div class="w"><i></i><i></i><img src="../logo-pub.webp" alt=""></div></div>
+<script>
+/* loading screen: stays until every picture on the page has arrived, then fades and lets the page play */
+window.pageReady = new Promise(res => { const go = () => { const l = document.getElementById('ld'); if (l) { l.classList.add('out'); setTimeout(() => l.remove(), 600); } res(); };
+  if (document.readyState === 'complete') go(); else { addEventListener('load', go, { once: true }); setTimeout(go, 9000); } });
+</script>
+<header class="bar">
+  <a class="back" href="../#imbas-kembali" aria-label="Kembali ke Galeri PERUBAHAN"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <img src="../qsfestival/logos.webp" alt="Evolusi Dekad, UiTM dan PERUBAHAN" width="900" height="126">
+</header>
+<main>
+<h1 class="sr">QS Bowling Championship 2025</h1>
+<div class="hero" aria-hidden="true"><div class="w"><img class="bg" src="l-sinar.webp" alt=""><img class="api two" src="l-api.webp" alt=""><img class="api" src="l-api.webp" alt=""><div class="bola"><img src="l-bola.webp" alt=""></div><img class="pn" src="l-pin.webp" alt="" style="--x:25%;--y:13%;--r:-28deg;--z:-150px;--b:0.62;--bl:1.5px;--d:-0.0s"><img class="pn" src="l-pin.webp" alt="" style="--x:73.5%;--y:13.5%;--r:22deg;--z:-170px;--b:0.6;--bl:1.5px;--d:-1.3s"><img class="pn" src="l-pin.webp" alt="" style="--x:8%;--y:44%;--r:-38deg;--z:40px;--b:0.95;--bl:0;--d:-2.6s"><img class="pn" src="l-pin.webp" alt="" style="--x:92.5%;--y:47%;--r:26deg;--z:60px;--b:1;--bl:0;--d:-3.9s"><img class="pn" src="l-pin.webp" alt="" style="--x:13%;--y:82%;--r:-42deg;--z:170px;--b:1.05;--bl:0;--d:-5.2s"><img class="pn" src="l-pin.webp" alt="" style="--x:87%;--y:80%;--r:30deg;--z:190px;--b:1.05;--bl:0;--d:-6.5s"><img class="tj sd" src="l-tepi.webp" alt="" style="--n:9"><img class="tj sd" src="l-tepi.webp" alt="" style="--n:8"><img class="tj sd" src="l-tepi.webp" alt="" style="--n:7"><img class="tj sd" src="l-tepi.webp" alt="" style="--n:6"><img class="tj sd" src="l-tepi.webp" alt="" style="--n:5"><img class="tj sd" src="l-tepi.webp" alt="" style="--n:4"><img class="tj sd" src="l-tepi.webp" alt="" style="--n:3"><img class="tj sd" src="l-tepi.webp" alt="" style="--n:2"><img class="tj sd" src="l-tepi.webp" alt="" style="--n:1"><img class="tj" src="l-tajuk.webp" alt=""></div></div>
+<ul class="info">
+<li><b>12 Disember</b><span>Jumaat, 2025</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M21 3L3 21"/></svg></li>
+<li><b>2:30 – 6:30</b><span>petang</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M21 3L3 21"/></svg></li>
+<li><b>Ampang Superbowl</b><span>D’Mall Seri Iskandar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3L4 21"/></svg></li>
+</ul>
+<a class="go-play" href="main/"><img src="main.webp" alt="" width="1600" height="900"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2l16 10L5 22z"/></svg>Main Game Bowling</span></a>
+<section class="set p"><h2>Perlawanan</h2><div><button type="button" data-n="1" aria-label="Buka gambar: Membaling bola"><img src="bw-01-s.webp" srcset="bw-01-s.webp 760w, bw-01.webp 1600w" sizes="(min-width:760px) 760px, 100vw" alt="Membaling bola" loading="lazy" decoding="async" width="1600" height="1067"></button><button type="button" data-n="2" aria-label="Buka gambar: Membaling bola"><img src="bw-02-s.webp" srcset="bw-02-s.webp 760w, bw-02.webp 1600w" sizes="(min-width:760px) 380px, 50vw" alt="Membaling bola" loading="lazy" decoding="async" width="1600" height="1067"></button><button type="button" data-n="3" aria-label="Buka gambar: Membaling bola"><img src="bw-03-s.webp" srcset="bw-03-s.webp 760w, bw-03.webp 1600w" sizes="(min-width:760px) 380px, 50vw" alt="Membaling bola" loading="lazy" decoding="async" width="1600" height="1067"></button><button type="button" data-n="4" aria-label="Buka gambar: Membaling bola"><img src="bw-04-s.webp" srcset="bw-04-s.webp 760w, bw-04.webp 1600w" sizes="(min-width:760px) 380px, 50vw" alt="Membaling bola" loading="lazy" decoding="async" width="1600" height="1067"></button><button type="button" data-n="5" aria-label="Buka gambar: Bersedia membaling"><img src="bw-05-s.webp" srcset="bw-05-s.webp 760w, bw-05.webp 1600w" sizes="(min-width:760px) 380px, 50vw" alt="Bersedia membaling" loading="lazy" decoding="async" width="1600" height="1067"></button><button type="button" data-n="6" aria-label="Buka gambar: Bersedia membaling"><img src="bw-06-s.webp" srcset="bw-06-s.webp 760w, bw-06.webp 1600w" sizes="(min-width:760px) 380px, 50vw" alt="Bersedia membaling" loading="lazy" decoding="async" width="1600" height="1067"></button></div></section>
+<section class="set t"><h2>Pasukan</h2><div><button type="button" data-n="7" aria-label="Buka gambar: Bergambar bersama pasukan"><img src="bw-07-s.webp" srcset="bw-07-s.webp 760w, bw-07.webp 1600w" sizes="(min-width:760px) 760px, 100vw" alt="Bergambar bersama pasukan" loading="lazy" decoding="async" width="1600" height="1067"></button><button type="button" data-n="8" aria-label="Buka gambar: Pasukan peserta"><img src="bw-08-s.webp" srcset="bw-08-s.webp 760w, bw-08.webp 1600w" sizes="(min-width:760px) 380px, 50vw" alt="Pasukan peserta" loading="lazy" decoding="async" width="1600" height="1067"></button><button type="button" data-n="9" aria-label="Buka gambar: Pasukan peserta"><img src="bw-09-s.webp" srcset="bw-09-s.webp 760w, bw-09.webp 1600w" sizes="(min-width:760px) 380px, 50vw" alt="Pasukan peserta" loading="lazy" decoding="async" width="1600" height="1067"></button><button type="button" data-n="10" aria-label="Buka gambar: Pasukan peserta"><img src="bw-10-s.webp" srcset="bw-10-s.webp 760w, bw-10.webp 1600w" sizes="(min-width:760px) 380px, 50vw" alt="Pasukan peserta" loading="lazy" decoding="async" width="1600" height="1067"></button></div></section>
+<section class="set h"><h2>Ucapan dan hadiah</h2><div><button type="button" data-n="11" aria-label="Buka gambar: Penyampaian piala"><img src="bw-11-s.webp" srcset="bw-11-s.webp 760w, bw-11.webp 1600w" sizes="(min-width:760px) 760px, 100vw" alt="Penyampaian piala" loading="lazy" decoding="async" width="1600" height="1067"></button><button type="button" data-n="12" aria-label="Buka gambar: Ucapan"><img src="bw-12-s.webp" srcset="bw-12-s.webp 760w, bw-12.webp 1600w" sizes="(min-width:760px) 380px, 50vw" alt="Ucapan" loading="lazy" decoding="async" width="1600" height="1067"></button><button type="button" data-n="13" aria-label="Buka gambar: Penyampaian hadiah"><img src="bw-13-s.webp" srcset="bw-13-s.webp 760w, bw-13.webp 1600w" sizes="(min-width:760px) 380px, 50vw" alt="Penyampaian hadiah" loading="lazy" decoding="async" width="1600" height="1067"></button><button type="button" data-n="14" aria-label="Buka gambar: Penyampaian hadiah"><img src="bw-14-s.webp" srcset="bw-14-s.webp 760w, bw-14.webp 1600w" sizes="(min-width:760px) 380px, 50vw" alt="Penyampaian hadiah" loading="lazy" decoding="async" width="1600" height="1067"></button></div></section>
+</main>
+<footer>BERSAMA MENUJU REVOLUSI, MENCIPTA SUATU PERUBAHAN</footer>
+<dialog id="lb" aria-label="Paparan gambar"><div class="lb">
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="x" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="pv" type="button" aria-label="Sebelum"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="nx" type="button" aria-label="Seterusnya"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div></dialog>
+<script>
+/* the poster leans: pointer on a laptop, finger and scroll on a phone, a slow sway when left alone */
+(() => { const h = document.querySelector('.hero'), w = h.querySelector('.w'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let x = 0, y = 0, tx = 0, ty = 0, held = 0, on = true, raf = 0;
+  const loop = t => { raf = on && !document.hidden ? requestAnimationFrame(loop) : 0; const idle = t - held > 1600, gx = idle ? Math.sin(t / 1900) * .55 : tx, gy = idle ? Math.cos(t / 2500) * .3 - scrollY / 900 : ty; x += (gx - x) * .06; y += (gy - y) * .06; w.style.setProperty('--rx', x.toFixed(3)); w.style.setProperty('--ry', y.toFixed(3)); };
+  const wake = () => { if (!raf && on) raf = requestAnimationFrame(loop); };
+  h.addEventListener('pointermove', e => { const r = h.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - .5) * 2; ty = ((e.clientY - r.top) / r.height - .5) * 2; held = performance.now(); }, { passive: true });
+  new IntersectionObserver(es => { on = es[0].isIntersecting; wake(); }).observe(h); document.addEventListener('visibilitychange', wake); wake();
+  window.pageReady.then(() => h.classList.add('go')); })();
+/* the viewer */
+const CAP = {"1": "Membaling bola", "2": "Membaling bola", "3": "Membaling bola", "4": "Membaling bola", "5": "Bersedia membaling", "6": "Bersedia membaling", "7": "Bergambar bersama pasukan", "8": "Pasukan peserta", "9": "Pasukan peserta", "10": "Pasukan peserta", "11": "Penyampaian piala", "12": "Ucapan", "13": "Penyampaian hadiah", "14": "Penyampaian hadiah"}, ORD = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+const lb = document.getElementById('lb'), im = lb.querySelector('img'), fc = lb.querySelector('figcaption'); let cur = 0;
+const show = k => { cur = (k + ORD.length) % ORD.length; const n = ORD[cur]; im.src = `bw-${String(n).padStart(2, '0')}.webp`; im.alt = CAP[n]; fc.textContent = `${CAP[n]}, ${cur + 1} / ${ORD.length}`; };
+document.querySelectorAll('.set button').forEach(b => b.addEventListener('click', () => { show(ORD.indexOf(+b.dataset.n)); lb.showModal(); }));
+lb.querySelector('.x').onclick = () => lb.close(); lb.querySelector('.pv').onclick = () => show(cur - 1); lb.querySelector('.nx').onclick = () => show(cur + 1);
+lb.addEventListener('click', e => { if (e.target.classList.contains('lb')) lb.close(); });
+addEventListener('keydown', e => { if (!lb.open) return; if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+let sx = null; lb.addEventListener('pointerdown', e => { sx = e.clientX; }); lb.addEventListener('pointerup', e => { if (sx == null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 50) show(cur + (d < 0 ? 1 : -1)); });
+</script>
+</body>
+</html>

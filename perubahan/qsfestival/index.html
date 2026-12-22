@@ -5,61 +5,133 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>QS Festival 2026 · Galeri PERUBAHAN</title>
 <meta name="theme-color" content="#6e0d16">
+<meta name="description" content="Galeri QS Festival 2026 oleh Persatuan Ukur Bahan, UiTM Perak Kampus Seri Iskandar: tujuh acara dari 19 hingga 21 Mei 2026.">
+<link rel="canonical" href="https://qsflix.dpdns.org/perubahan/qsfestival/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://qsflix.dpdns.org/perubahan/qsfestival/"><meta property="og:title" content="QS Festival 2026"><meta property="og:description" content="Galeri QS Festival 2026 oleh Persatuan Ukur Bahan, UiTM Perak Kampus Seri Iskandar: tujuh acara dari 19 hingga 21 Mei 2026."><meta property="og:image" content="https://qsflix.dpdns.org/perubahan/qsfestival/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="sky.webp">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Festival", "name": "QS Festival 2026", "description": "Galeri QS Festival 2026 oleh Persatuan Ukur Bahan, UiTM Perak Kampus Seri Iskandar: tujuh acara dari 19 hingga 21 Mei 2026.", "startDate": "2026-05-19", "endDate": "2026-05-21", "eventStatus": "https://schema.org/EventScheduled", "url": "https://qsflix.dpdns.org/perubahan/qsfestival/", "image": "https://qsflix.dpdns.org/perubahan/qsfestival/og.jpg", "location": {"@type": "Place", "name": "Bangunan Ukur Bahan, UiTM Perak Kampus Seri Iskandar", "address": "Seri Iskandar, Perak, Malaysia"}, "organizer": {"@type": "Organization", "name": "Persatuan Ukur Bahan (PERUBAHAN), UiTM Perak Kampus Seri Iskandar"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{--maroon:#6e0d16;--maroon2:#3e050b;--gold:#e1b04a;--blue:#1446b8;--ink:#0d1f45;--sky:#dff1fb}
+:root{--maroon:#6e0d16;--maroon2:#3e050b;--gold:#e1b04a;--blue:#1446b8;--ink:#0d1f45;--soft:#51648c;--paper:#f4f9fd}
 *{box-sizing:border-box}
-html,body{margin:0;overflow-x:hidden}
-body{font:16px/1.5 Archivo,system-ui,sans-serif;color:var(--ink);background:#eaf6fc url(sky.webp) center top/cover fixed;min-height:100vh}
-@media (hover:none){body{background-attachment:scroll}}
-a{color:inherit}
+html{scroll-padding-top:124px}
+html,body{margin:0}
+body{font:16px/1.5 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--paper);overflow-x:clip}
 /* the poster's maroon band, with its thin gold edge */
-.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,4vw,40px);background:linear-gradient(var(--maroon),var(--maroon2));box-shadow:0 2px 0 var(--gold),0 8px 24px rgba(40,4,8,.25)}
-.bar .back{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#fff;text-decoration:none;border:1px solid rgba(225,176,74,.6)}
-.bar .back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
-.bar img{height:34px;width:auto}
-.bar .tag{margin-left:auto;color:#fff;font:600 13px/1 Orbitron,sans-serif;letter-spacing:.08em}
-/* hero: the title over the sky, the faculty sketched below it */
-.hero{position:relative;display:flex;flex-direction:column;align-items:center;padding:clamp(40px,9vh,90px) 16px 0;overflow:hidden;text-align:center}
-.hero h1,.hero p{position:relative;z-index:2}
-.hero h1{margin:0;font:800 clamp(40px,10.5vw,130px)/.95 Orbitron,sans-serif;color:var(--blue);letter-spacing:.02em;text-shadow:0 2px 0 rgba(255,255,255,.6)}
-.hero h1 span{display:block;opacity:0;transform:translateY(24px);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
-.hero h1 span:nth-child(2){animation-delay:.15s}.hero h1 span:nth-child(3){animation-delay:.3s}
-.hero p{margin:18px 0 0;max-width:34ch;font-size:15px;color:#2b3d63;opacity:0;animation:fade 1s .6s forwards}
-.hero .bld{position:relative;display:block;margin:28px 0 -2px;width:min(980px,135vw);height:auto;opacity:0;animation:fade 1.4s .4s forwards;pointer-events:none}
-.hero .cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--maroon);color:#fff;box-shadow:0 0 0 3px rgba(225,176,74,.7);text-decoration:none}
-.hero .cue svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;animation:bob 2s ease-in-out infinite}
-@keyframes rise{to{opacity:1;transform:none}}@keyframes fade{to{opacity:1}}@keyframes bob{50%{transform:translateY(4px)}}
-/* events: a white sheet like a site drawing; one row of event chips, then the photos */
-main{position:relative;background:#fbfdff;border-top:3px solid var(--gold);padding:clamp(26px,5vw,54px) clamp(14px,4vw,48px) 70px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:0 0 6px;margin:0 auto 26px;max-width:1180px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;border:1px solid #c9d7ea;background:#fff;color:var(--ink);font:600 13.5px/1 Archivo,sans-serif;padding:10px 15px;border-radius:99px;cursor:pointer}
-.chips button[aria-pressed="true"]{background:var(--maroon);border-color:var(--maroon);color:#fff}
-.ev{max-width:1180px;margin:0 auto 46px}
-.ev h2{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;font:800 clamp(20px,3vw,28px)/1.1 Orbitron,sans-serif;color:var(--blue)}
-.ev h2 small{font:600 13px Archivo,sans-serif;color:#7b8aa6}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
-.grid button{position:relative;display:block;padding:0;border:0;border-radius:10px;overflow:hidden;aspect-ratio:3/2;background:#dbe7f3;cursor:zoom-in;box-shadow:0 6px 16px rgba(13,31,69,.12)}
-.grid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-@media (hover:hover){.grid button:hover img{transform:scale(1.05)}}
-.grid button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-footer{background:var(--maroon2);color:#f3d9a0;text-align:center;font:600 11px/1 Orbitron,sans-serif;letter-spacing:.14em;padding:16px}
-/* the viewer */
-dialog{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh}
-dialog::backdrop{background:rgba(8,14,30,.92)}
-.lb{position:relative;width:100%;height:100%;display:grid;place-items:center}
-.lb img{max-width:94vw;max-height:80vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.lb .cap{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font:600 14px Archivo,sans-serif}
-.lb .cap b{color:var(--gold);font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:.08em;margin-right:8px}
-.lb button{position:absolute;width:46px;height:46px;border-radius:50%;border:1px solid rgba(225,176,74,.7);background:rgba(110,13,22,.85);color:#fff;display:grid;place-items:center;cursor:pointer}
-.lb button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
-.lb .x{top:max(14px,env(safe-area-inset-top));right:14px}.lb .pv{left:12px;top:50%;margin-top:-23px}.lb .nx{right:12px;top:50%;margin-top:-23px}
-@media (max-width:600px){.lb .pv,.lb .nx{top:auto;bottom:56px;margin:0}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.hero h1 span,.hero p,.hero .bld{position:relative;display:block;margin:28px 0 -2px;width:min(980px,135vw);height:auto;opacity:0;animation:fade 1.4s .4s forwards;pointer-events:none}.hero .bld{position:relative;display:block;margin:28px 0 -2px;width:min(980px,135vw);height:auto;opacity:0;animation:fade 1.4s .4s forwards;pointer-events:none}}
+.bar{position:sticky;top:0;z-index:10;display:flex;justify-content:center;align-items:center;height:56px;padding:0 64px;background:linear-gradient(var(--maroon),var(--maroon2));box-shadow:0 2px 0 var(--gold)}
+.bar .back{position:absolute;left:clamp(8px,3vw,36px);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#fff;border:1px solid rgba(225,176,74,.6)}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.bar img{max-width:100%;height:auto;max-height:34px;width:auto}
+/* hero: a paper theatre. Sky, title and the sketched faculty stand at three depths and slide past each other */
+.hero{position:relative;height:calc(100svh - 58px);min-height:520px;max-height:1000px;overflow:hidden;text-align:center;border-bottom:3px solid var(--gold);background:#9fdcf2}
+.hero>*{will-change:transform}
+.hero .sky{position:absolute;inset:-6%;background:url(sky.webp) center 20%/cover}
+.hero h1{position:absolute;left:0;right:0;top:calc(clamp(18px,4.6%,46px) + 42px);margin:0;font:800 min(9.6vw,15.5vh)/1 Orbitron,sans-serif;color:var(--blue);letter-spacing:.01em}
+.hero h1 span{display:block;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}.hero h1 span+span{animation-delay:.14s}
+.hero .when{position:absolute;left:0;right:0;top:clamp(18px,4.6%,46px);margin:0;font:600 clamp(17px,1.7vw,23px)/1.3 Archivo,sans-serif;color:var(--ink);animation:rise .9s .28s cubic-bezier(.2,.8,.2,1) both}
+.hero .bld{position:absolute;left:50%;bottom:-5%;width:min(1050px,118vw,calc((100svh - 58px)*.86));aspect-ratio:1200/1045;margin-left:calc(min(1050px,118vw,(100svh - 58px)*.86)/-2);pointer-events:none}.hero .bld>*{position:absolute;inset:0;width:100%;height:100%}.hero .bld canvas{opacity:0}
+/* on a laptop the drawing runs from one edge of the screen to the other, and the page scrolls down through it */
+@media (min-width:701px){.hero{height:auto;min-height:0;max-height:none;--fs:clamp(44px,8.6vw,176px)}.hero h1{top:70px;font-size:var(--fs)}.hero .when{top:26px}.hero .bld{position:relative;left:0;bottom:auto;display:block;width:100%;margin:calc(80px + var(--fs)*2 - 11vw) 0 -8%}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@media (max-width:700px){.hero{height:min(calc(100svh - 58px),165vw)}.hero h1{font-size:min(12.8vw,11.5vh)}.hero h1 .l{display:block!important;animation:none}.hero .bld{width:126vw;margin-left:-63vw}}
+/* the programme strip: jumps to an event and shows where you are */
+.jump{position:sticky;top:58px;z-index:9;background:var(--paper);border-bottom:1px solid #cfe0ef}
+.jump div{display:flex;gap:4px;max-width:1240px;margin:auto;padding:0 clamp(10px,4vw,40px);overflow-x:auto;scrollbar-width:none}.jump div::-webkit-scrollbar{display:none}
+.jump a{position:relative;flex:none;display:grid;align-items:center;height:48px;padding:0 13px;font-weight:600;font-size:14.5px;color:var(--soft);text-decoration:none}
+.jump a::after{content:"";position:absolute;left:13px;right:13px;bottom:0;height:3px;background:var(--blue);transform:scaleX(0);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.jump a.on{color:var(--blue)}.jump a.on::after{transform:none}.jump a:hover{color:var(--blue)}
+/* the sheet: drafting paper that carries on from the sky's own graph lines */
+main{padding:clamp(34px,6vw,84px) 0 clamp(40px,7vw,96px);background:linear-gradient(#cfeaf6,transparent 420px),repeating-linear-gradient(0deg,#1446b80d 0 1px,transparent 1px 32px),repeating-linear-gradient(90deg,#1446b80d 0 1px,transparent 1px 32px),var(--paper)}
+.ev{display:grid;grid-template-columns:minmax(250px,4fr) 8fr;gap:clamp(24px,4vw,60px);max-width:1240px;margin:0 auto clamp(56px,8vw,116px);padding:0 clamp(16px,4vw,40px)}
+.ev:last-child{margin-bottom:0}
+.ev:nth-child(even){grid-template-columns:8fr minmax(250px,4fr)}.ev:nth-child(even) .inf{order:2}
+.inf>div{position:sticky;top:132px}
+.inf h2{margin:0;font:800 clamp(24px,2.5vw,34px)/1.12 Orbitron,sans-serif;color:var(--blue);text-wrap:balance}
+.inf dl{margin:14px 0 0;display:grid;gap:3px}.inf dd{margin:0;color:var(--ink)}.inf dd+dd{margin-top:8px}
+.inf dd b{display:block;font-weight:600;color:var(--ink)}
+.sk{display:block;width:min(100%,300px);height:auto;margin:22px 0 0;overflow:visible;fill:none;stroke:var(--blue);stroke-linecap:round;stroke-linejoin:round}
+.sk .a{stroke-width:2.1}.sk .b{stroke-width:1.2;opacity:.5;transform:translate(2.4px,-1.8px) rotate(.7deg)}
+@media (hover:hover){.sk .a{filter:url(#pensel)}.sk .b{filter:url(#pensel2)}}.sk .d{stroke-width:1;opacity:.6}
+.sk path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.7s cubic-bezier(.5,0,.2,1)}.sk .b path{transition-delay:.35s}.sk .d path{transition-delay:.8s}
+.ev.in .sk path{stroke-dashoffset:0}
+/* the photographs fill their block edge to edge, whatever their number */
+.ph{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;align-content:start;perspective:1400px}
+.ph button{position:relative;grid-column:span 2;aspect-ratio:3/2;padding:0;border:0;border-radius:6px;overflow:hidden;background:#d5e4f1;cursor:zoom-in;box-shadow:0 1px 2px rgba(13,31,69,.18),0 10px 24px rgba(13,31,69,.13);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(var(--z,0px))}
+.ph button.big{grid-column:span 4;grid-row:span 2;aspect-ratio:auto}.ph button.half{grid-column:span 3}.ph button.full{grid-column:1/-1;aspect-ratio:2/1}
+.ph button.tilt{--z:34px;z-index:1;box-shadow:0 22px 46px rgba(13,31,69,.3);transition-duration:.12s,.35s}
+.ph img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.ph button:focus-visible,.jump a:focus-visible,.back:focus-visible,.lb button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (max-width:820px){
+  .ev,.ev:nth-child(even){display:block;padding:0;margin-bottom:60px}.inf>div{position:relative;top:0;padding:0 18px;min-height:118px}
+  .inf h2,.inf dl{max-width:calc(100% - 128px)}.inf h2{font-size:23px}.inf dl{margin-top:8px;font-size:15px}
+  .sk{position:absolute;right:14px;top:0;width:124px;margin:0}.sk .d{display:none}.sk .a{stroke-width:2.6}
+  /* on a phone each event is one strip to swipe, so all seven are a short scroll apart */
+  .ph{display:flex;gap:10px;margin-top:16px;padding:0 18px 14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:18px;scrollbar-width:none;perspective:none}.ph::-webkit-scrollbar{display:none}
+  .ph button,.ph button.big,.ph button.half,.ph button.full{flex:none;width:min(80vw,520px);aspect-ratio:3/2;scroll-snap-align:start;box-shadow:0 6px 14px rgba(13,31,69,.16)}
+}
+footer{background:var(--maroon2);border-top:3px solid var(--gold);color:#f3d9a0;text-align:center;font:600 13px/1.6 Archivo,sans-serif;padding:16px}
+/* the viewer: the chosen photo grows out of its place on the sheet */
+dialog{border:0;padding:0;background:rgba(6,14,34,.95);color:#fff;max-width:none;max-height:none;width:100%;height:100%;height:100dvh}
+.lb{position:relative;width:100%;height:100%;display:grid;grid-template-rows:1fr auto;touch-action:pan-y pinch-zoom}
+.lb figure{margin:0;min-height:0;display:grid;place-items:center;padding:64px clamp(8px,7vw,92px) 10px}
+.lb img{display:block;max-width:100%;max-height:calc(100dvh - 170px);width:auto;height:auto;border-radius:4px;min-width:0}
+.lb .cap{padding:4px 76px max(20px,env(safe-area-inset-bottom));min-height:76px;text-align:center;font-size:15px;color:#c4d3ea}
+.lb .cap b{display:block;font:600 16px/1.4 Orbitron,sans-serif;color:#fff}
+.lb button{position:absolute;width:48px;height:48px;border-radius:50%;border:1px solid rgba(225,176,74,.7);background:rgba(110,13,22,.9);color:#fff;display:grid;place-items:center;cursor:pointer}
+.lb .x{top:max(10px,env(safe-area-inset-top));right:12px}.lb .pv{left:14px;top:50%;margin-top:-24px}.lb .nx{right:14px;top:50%;margin-top:-24px}
+@media (max-width:700px){.lb figure{padding-inline:8px}.lb .pv,.lb .nx{top:auto;bottom:max(20px,env(safe-area-inset-bottom));margin:0}}
+/* the opening: a dark sheet with the title set in its place and one line that fills as the page's pictures arrive;
+   then the sheet parts on that line and the page is simply there */
+#film{position:fixed;inset:0;z-index:9999;overflow:hidden}
+#film[hidden]{display:none}
+#film .pa{position:absolute;left:0;right:0;height:50.2%;background:repeating-linear-gradient(90deg,rgba(160,200,255,.04) 0 1px,transparent 1px 64px),#040d24;will-change:transform}
+#film .pa.t{top:0}#film .pa.b{bottom:0}
+#film .ln{position:absolute;left:0;right:0;top:50%;height:1px;background:var(--cy);transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+#film .cnt{position:absolute;right:clamp(16px,4vw,48px);top:50%;margin:16px 0 0;font:500 13px/1 var(--mono);color:#93a8cc;font-variant-numeric:tabular-nums}
+#film .skip{position:absolute;left:clamp(16px,4vw,48px);top:50%;height:44px;padding:0;border:0;background:none;color:#93a8cc;font:500 13px/1 var(--mono);cursor:pointer}#film .skip:hover{color:#fff}
+html.film{overflow:hidden}html.film .hero .tt{z-index:10000}
+.filmed .hero h1 span,.filmed .hero .when{animation:none!important}.hero h1 .lt{display:inline-block}
+.bar .again{position:absolute;right:clamp(8px,3vw,36px);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;padding:0;background:none;color:#fff;border:1px solid rgba(225,176,74,.6);cursor:pointer}.bar .again svg{width:17px;height:17px;fill:currentColor}
+.bar .again:focus-visible,#film .skip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+::view-transition-group(foto){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}::view-transition-old(foto),::view-transition-new(foto){height:100%;object-fit:cover}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.sk path{stroke-dashoffset:0}}
+/* the look: a machine reading the festival. Deep navy, white type, one cyan light used sparingly; the poster's maroon band kept above it */
+:root{--cy:#5fe3ff;--paper:#040d24;--line:rgba(160,200,255,.16);--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--paper);color:#c9d8f0}
+::selection{background:var(--cy);color:#04142e}
+/* the drawing sinks into the dark below it instead of ending on a line */
+.hero{border-bottom:0}
+.hero::after{content:"";position:absolute;z-index:2;left:0;right:0;bottom:0;height:22%;background:linear-gradient(transparent,rgba(4,13,36,.72) 62%,var(--paper));pointer-events:none}
+.hero .tt{z-index:3;pointer-events:none}
+.hero h1{color:#eafcff;filter:drop-shadow(0 0 1.5px #0a2f8f) drop-shadow(0 0 1.5px #0a2f8f) drop-shadow(0 8px 22px rgba(3,22,90,.55))}
+.hero h1 .lt{background:linear-gradient(180deg,#fff 18%,#aef1ff 55%,#4fd8ff 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .when{padding:0 16px;color:#fff;font:500 clamp(12px,1vw,15px)/1.4 var(--mono);letter-spacing:.04em;text-wrap:balance;text-shadow:0 0 3px #0a2f8f,0 0 3px #0a2f8f,0 2px 12px rgba(3,22,90,.7)}
+main{position:relative;overflow:clip;background:radial-gradient(90% 520px at 50% -80px,rgba(24,92,210,.38),transparent),repeating-linear-gradient(0deg,rgba(160,200,255,.035) 0 1px,transparent 1px 64px),repeating-linear-gradient(90deg,rgba(160,200,255,.035) 0 1px,transparent 1px 64px),var(--paper)}
+/* a soft light follows the pointer across the dark sheet */
+.spot{position:absolute;left:0;top:0;width:760px;height:760px;margin:-380px;border-radius:50%;background:radial-gradient(closest-side,rgba(95,227,255,.085),transparent);pointer-events:none;will-change:transform;transform:translate3d(50vw,-400px,0)}
+.jump{background:rgba(4,13,36,.82);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--line)}
+.jump a{color:#93a8cc;font-weight:500;transition:color .2s}.jump a.on,.jump a:hover{color:#fff}.jump a::after{height:2px;background:var(--cy)}
+/* each event: its place in the three days, its name, then when and where, set as a small table */
+.ev{position:relative;border-top:1px solid var(--line);padding-top:clamp(28px,4vw,56px)}.ev:first-child{border-top:0;padding-top:0}.ev:last-of-type{margin-bottom:0}
+.no{margin:0 0 14px;font:500 13px/1 var(--mono);color:var(--cy)}.no span{color:#6f86ad}
+.inf h2{font:700 clamp(26px,2.6vw,40px)/1.05 Archivo,sans-serif;font-stretch:125%;letter-spacing:-.01em;color:#fff;text-shadow:none}
+.inf dl{margin:18px 0 0;display:grid;grid-template-columns:auto 1fr;gap:7px 18px;font-size:15px}.inf dl+dl{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.inf dt{font:500 12.5px/1.75 var(--mono);color:#7f95bb}.inf dd,.inf dd+dd{margin:0;color:#e4edfb}
+.sk{width:min(100%,240px);margin-top:28px;stroke:var(--cy);opacity:.9}.sk .a{stroke-width:1.6;filter:none!important}.sk .b{display:none}.sk .d{opacity:.45}
+/* photographs: a hairline, a slow scan-in from the top when their event arrives, and corner marks that close in under the pointer */
+.ph button{background:#0a1c40;border-radius:4px;box-shadow:0 0 0 1px var(--line),0 14px 30px rgba(0,0,0,.45)}
+.ph button.tilt{box-shadow:0 0 0 1px var(--cy),0 24px 50px rgba(0,0,0,.6)}
+.ph button::after{content:"";position:absolute;inset:16px;opacity:0;pointer-events:none;transition:inset .3s cubic-bezier(.2,.8,.2,1),opacity .3s;--c:var(--cy);background:linear-gradient(var(--c) 0 0) 0 0/16px 2px,linear-gradient(var(--c) 0 0) 0 0/2px 16px,linear-gradient(var(--c) 0 0) 100% 0/16px 2px,linear-gradient(var(--c) 0 0) 100% 0/2px 16px,linear-gradient(var(--c) 0 0) 0 100%/16px 2px,linear-gradient(var(--c) 0 0) 0 100%/2px 16px,linear-gradient(var(--c) 0 0) 100% 100%/16px 2px,linear-gradient(var(--c) 0 0) 100% 100%/2px 16px;background-repeat:no-repeat}
+.ph button:hover::after,.ph button:focus-visible::after{inset:8px;opacity:1}
+.ph img{clip-path:inset(0 0 100% 0);transition:clip-path .8s cubic-bezier(.2,.8,.2,1) calc(var(--n,0)*90ms),transform .6s cubic-bezier(.2,.8,.2,1)}.ev.in .ph img{clip-path:inset(0)}
+@media (hover:hover){.ph button:hover img{transform:scale(1.035)}}
+.ph button:nth-child(2){--n:1}.ph button:nth-child(3){--n:2}.ph button:nth-child(4){--n:3}.ph button:nth-child(5){--n:4}.ph button:nth-child(6){--n:5}
+@media (max-width:820px){.inf h2{font-size:22px}.no{margin-bottom:10px}.inf dl{font-size:14px;margin-top:12px}.sk{width:112px;margin:0}}
+footer{background:#020817;border-top:1px solid var(--line);color:#93a8cc;font:500 13px/1.7 var(--mono);padding:34px 16px 40px}footer b{display:block;margin-bottom:4px;font:600 15px/1.5 Archivo,sans-serif;color:#fff}
+dialog{background:rgba(2,8,23,.96)}.lb .cap b{font:600 16px/1.4 Archivo,sans-serif;font-stretch:125%}.lb .cap span{font:500 13px/1.6 var(--mono)}
+@media (prefers-reduced-motion:reduce){.ph img{clip-path:none}.spot{display:none}}
 </style>
-<style>.bar{justify-content:center;padding-left:64px;padding-right:64px}.bar .back{position:absolute;left:clamp(12px,3vw,40px);top:50%;transform:translateY(-50%)}.bar img{max-width:100%;height:auto;max-height:34px}</style>
 <script>
 /* pictures that have not arrived yet show a faint grey PERUBAHAN crest, gently breathing, until they load */
 (() => {
@@ -97,49 +169,132 @@ window.pageReady = new Promise(res => { const go = () => { const l = document.ge
   if (document.readyState === 'complete') go(); else { addEventListener('load', go, { once: true }); setTimeout(go, 9000); } });
 </script>
 
+<div id="film" hidden><div class="pa t"></div><div class="pa b"></div><div class="ln"></div><p class="cnt" aria-hidden="true">0</p><button class="skip" type="button">Langkau</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pensel"><feTurbulence baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter><filter id="pensel2"><feTurbulence baseFrequency=".03" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="8"/></filter></svg>
 <header class="bar">
-  <a class="back" href="../#imbas-kembali" aria-label="Kembali ke Galeri PERUBAHAN"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <a class="back" href="../#imbas-kembali" aria-label="Kembali ke Galeri PERUBAHAN"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
   <img src="logos.webp" alt="Evolusi Dekad, UiTM dan PERUBAHAN" width="900" height="126">
+  <button class="again" type="button" aria-label="Main semula intro" title="Main semula intro"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></svg></button>
 </header>
 <section class="hero">
-  <h1><span>QS</span><span>FESTIVAL</span><span>2026</span></h1>
-  <p>Semua acara di bawah ini sebahagian daripada QS Festival 2026.</p>
-  <img class="bld" src="building.webp" alt="" width="1200" height="1045">
-  <a class="cue" href="#acara" onclick="event.preventDefault();document.getElementById('acara').scrollIntoView({behavior:'smooth'})" aria-label="Lihat gambar"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></a>
+  <div class="sky" data-d="-14"></div>
+  <div data-d="10" class="tt" style="position:absolute;inset:0"><h1><span><span class="l" style="display:inline">QS </span><span class="l" style="display:inline">FESTIVAL</span></span><span>2026</span></h1><p class="when">19 – 21 Mei 2026 · UiTM Perak Kampus Seri Iskandar</p></div>
+  <div class="bld" data-d="34"><img src="building.webp" alt="Lakaran Bangunan Ukur Bahan" width="1200" height="1045"><canvas aria-hidden="true"></canvas></div>
 </section>
-<main id="acara">
-  <nav class="chips" aria-label="Acara"></nav>
-  <div id="evs"></div>
-</main>
-<footer>BERSAMA MENUJU REVOLUSI, MENCIPTA SUATU PERUBAHAN</footer>
+<nav class="jump" aria-label="Acara"><div></div></nav>
+<main id="acara"></main>
+<footer><b>Persatuan Ukur Bahan, UiTM Perak Kampus Seri Iskandar</b>Bersama Menuju Revolusi, Mencipta Suatu Perubahan</footer>
 <dialog id="lb" aria-label="Paparan gambar"><div class="lb">
-  <img alt="">
-  <div class="cap"><b></b><span></span></div>
-  <button class="x" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <button class="pv" type="button" aria-label="Sebelum"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <button class="nx" type="button" aria-label="Seterusnya"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <figure><img alt=""></figure>
+  <div class="cap" aria-live="polite"><b></b><span></span></div>
+  <button class="x" type="button" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="pv" type="button" aria-label="Sebelum"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="nx" type="button" aria-label="Seterusnya"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 </div></dialog>
 <script>
-const EV = [['pendaftaran', 'Pendaftaran & Merchandise', 5], ['qstalk', 'QS Talk', 6], ['egames', 'E-Games PUBG & ML', 4], ['moot', 'Moot Arbitration', 6], ['culturalrun', 'QS Cultural Run', 4], ['amazingrace', 'QS Amazing Race', 4], ['gottalent', 'QS Got Talent', 5]];
-const src = (id, j) => `../img/qsday/${id}-${String(j + 1).padStart(2, '0')}.webp`;
-const all = []; EV.forEach(([id, name, n]) => { for (let j = 0; j < n; j++) all.push({ s: src(id, j), name, id }); });
-const chips = document.querySelector('.chips'), evs = document.getElementById('evs');
-chips.innerHTML = ['<button type="button" data-f="" aria-pressed="true">Semua</button>'].concat(EV.map(([id, name]) => `<button type="button" data-f="${id}" aria-pressed="false">${name}</button>`)).join('');
-evs.innerHTML = EV.map(([id, name, n]) => `<section class="ev" data-id="${id}"><h2>${name}<small>${n} gambar</small></h2><div class="grid">${Array.from({ length: n }, (_, j) => `<button type="button" data-k="${all.findIndex(p => p.s === src(id, j))}" aria-label="${name}, gambar ${j + 1}"><img src="${src(id, j)}" alt="" loading="lazy" decoding="async" width="900" height="600"></button>`).join('')}</div></section>`).join('');
-chips.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-  chips.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  evs.querySelectorAll('.ev').forEach(s => s.hidden = !!b.dataset.f && s.dataset.id !== b.dataset.f); });
-/* arriving from the gallery with an event named (#gottalent and so on) opens that event */
-const pick = () => { const b = chips.querySelector(`[data-f="${location.hash.slice(1)}"]`); if (b) { b.click(); document.getElementById('acara').scrollIntoView(); } };
-addEventListener('hashchange', pick); pick();
-const lb = document.getElementById('lb'), im = lb.querySelector('img'); let at = 0;
-const show = k => { at = (k + all.length) % all.length; const p = all[at]; im.src = p.s; lb.querySelector('.cap b').textContent = p.name; lb.querySelector('.cap span').textContent = `${at + 1} / ${all.length}`; };
-evs.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; show(+b.dataset.k); lb.showModal(); });
-lb.querySelector('.x').onclick = () => lb.close();
+/* the festival in the order it happened: id, name, short name for the strip, when and where (one or two sittings), photos (the first is the large one) */
+const EV = [
+  ['pendaftaran', 'Pendaftaran & Merchandise', 'Pendaftaran', [['19 – 21 Mei 2026', '', '']], [1, 3, 5, 4, 2]],
+  ['qstalk', 'QS Talk', 'QS Talk', [], [6, 3, 4, 1, 2, 5]],
+  ['amazingrace', 'QS Amazing Race', 'Amazing Race', [['19 Mei 2026 (Selasa)', '2:30 – 5:30 petang', 'Bangunan Ukur Bahan']], [1, 2, 3, 4]],
+  ['egames', 'E-Games PUBG & ML', 'E-Games', [['19 Mei 2026 (Selasa)', '2:30 – 5:30 petang', 'PTAR'], ['20 Mei 2026 (Rabu)', '8:00 – 11:00 malam', 'Bilik kuliah sekitar Bangunan Ukur Bahan']], [1, 2, 3, 4]],
+  ['moot', 'QS Moot Arbitration', 'Moot Arbitration', [['20 Mei 2026 (Rabu)', '2:30 – 4:30 petang', 'Dewan Kuliah Al-Khawarizmi (DKU)']], [6, 1, 2, 4, 3, 5]],
+  ['culturalrun', 'QS Cultural Run', 'Cultural Run', [['20 Mei 2026 (Rabu)', '5:00 petang', 'Foyer Bangunan Ukur Bahan']], [4, 1, 2, 3]],
+  ['gottalent', 'QS Got Talent', 'Got Talent', [['20 Mei 2026 (Rabu)', '8:30 – 11:00 malam', 'Dewan Kuliah Al-Khawarizmi (DKU)']], [5, 1, 4, 2, 3]]];
+const SK = {"pendaftaran": "<svg class=\"sk\" viewBox=\"0 0 240 190\" aria-hidden=\"true\"><g class=\"a\"><path pathLength=\"1\" d=\"M78 8L104 62M162 8L136 62\"/><path pathLength=\"1\" d=\"M104 62h32v12h-32z\"/><path pathLength=\"1\" d=\"M70 74h100a8 8 0 0 1 8 8v84a8 8 0 0 1-8 8H70a8 8 0 0 1-8-8V82a8 8 0 0 1 8-8z\"/><path pathLength=\"1\" d=\"M120 92a14 14 0 1 1 0 28a14 14 0 1 1 0-28z\"/><path pathLength=\"1\" d=\"M94 146c3-15 13-22 26-22s23 7 26 22\"/><path pathLength=\"1\" d=\"M84 158h72M96 166h48\"/></g><g class=\"b\"><path pathLength=\"1\" d=\"M78 8L104 62M162 8L136 62\"/><path pathLength=\"1\" d=\"M104 62h32v12h-32z\"/><path pathLength=\"1\" d=\"M70 74h100a8 8 0 0 1 8 8v84a8 8 0 0 1-8 8H70a8 8 0 0 1-8-8V82a8 8 0 0 1 8-8z\"/><path pathLength=\"1\" d=\"M120 92a14 14 0 1 1 0 28a14 14 0 1 1 0-28z\"/><path pathLength=\"1\" d=\"M94 146c3-15 13-22 26-22s23 7 26 22\"/><path pathLength=\"1\" d=\"M84 158h72M96 166h48\"/></g><g class=\"d\"><path pathLength=\"1\" d=\"M46 74v100M42 74h8M42 174h8\"/><path pathLength=\"1\" d=\"M62 184h116M62 180v8M178 180v8\"/></g></svg>", "qstalk": "<svg class=\"sk\" viewBox=\"0 0 240 190\" aria-hidden=\"true\"><g class=\"a\"><path pathLength=\"1\" d=\"M84 92h72l10 14H74z\"/><path pathLength=\"1\" d=\"M82 106l8 68h60l8-68\"/><path pathLength=\"1\" d=\"M120 92C120 74 112 66 104 56\"/><path pathLength=\"1\" d=\"M92 40l14 -8l12 20l-14 8a11.5 11.5 0 0 1-12-20z\"/><path pathLength=\"1\" d=\"M108 128h24v24h-24z\"/><path pathLength=\"1\" d=\"M158 40c8 6 8 18 0 24M170 30c15 12 15 32 0 44\"/><path pathLength=\"1\" d=\"M60 174h120\"/></g><g class=\"b\"><path pathLength=\"1\" d=\"M84 92h72l10 14H74z\"/><path pathLength=\"1\" d=\"M82 106l8 68h60l8-68\"/><path pathLength=\"1\" d=\"M120 92C120 74 112 66 104 56\"/><path pathLength=\"1\" d=\"M92 40l14 -8l12 20l-14 8a11.5 11.5 0 0 1-12-20z\"/><path pathLength=\"1\" d=\"M108 128h24v24h-24z\"/><path pathLength=\"1\" d=\"M158 40c8 6 8 18 0 24M170 30c15 12 15 32 0 44\"/><path pathLength=\"1\" d=\"M60 174h120\"/></g><g class=\"d\"><path pathLength=\"1\" d=\"M52 92v82M48 92h8M48 174h8\"/><path pathLength=\"1\" d=\"M74 186h92M74 182v8M166 182v8\"/></g></svg>", "amazingrace": "<svg class=\"sk\" viewBox=\"0 0 240 190\" aria-hidden=\"true\"><g class=\"a\"><path pathLength=\"1\" d=\"M30 52l56-18l66 18l58-18v110l-58 18l-66-18l-56 18z\"/><path pathLength=\"1\" d=\"M86 34v110M152 52v110\"/><path pathLength=\"1\" d=\"M50 128c18-30 34-4 50-26s34-8 44-28\"/><path pathLength=\"1\" d=\"M166 86V44M166 44l26 9l-26 10\"/><path pathLength=\"1\" d=\"M44 120l12 14M56 120l-12 14\"/><path pathLength=\"1\" d=\"M112 122a12 12 0 1 1 24 0a12 12 0 1 1-24 0\"/><path pathLength=\"1\" d=\"M124 114l4 8l-4 8l-4-8z\"/></g><g class=\"b\"><path pathLength=\"1\" d=\"M30 52l56-18l66 18l58-18v110l-58 18l-66-18l-56 18z\"/><path pathLength=\"1\" d=\"M86 34v110M152 52v110\"/><path pathLength=\"1\" d=\"M50 128c18-30 34-4 50-26s34-8 44-28\"/><path pathLength=\"1\" d=\"M166 86V44M166 44l26 9l-26 10\"/><path pathLength=\"1\" d=\"M44 120l12 14M56 120l-12 14\"/><path pathLength=\"1\" d=\"M112 122a12 12 0 1 1 24 0a12 12 0 1 1-24 0\"/><path pathLength=\"1\" d=\"M124 114l4 8l-4 8l-4-8z\"/></g><g class=\"d\"><path pathLength=\"1\" d=\"M30 176h180M30 172v8M210 172v8\"/></g></svg>", "egames": "<svg class=\"sk\" viewBox=\"0 0 240 190\" aria-hidden=\"true\"><g class=\"a\"><path pathLength=\"1\" d=\"M74 56h92c26 0 42 24 46 62c3 26-20 38-36 20l-18-20H82l-18 20c-16 18-39 6-36-20c4-38 20-62 46-62z\"/><path pathLength=\"1\" d=\"M76 78v28M62 92h28\"/><path pathLength=\"1\" d=\"M164 74a6 6 0 1 1 0 12a6 6 0 1 1 0-12zM164 98a6 6 0 1 1 0 12a6 6 0 1 1 0-12zM150 86a6 6 0 1 1 0 12a6 6 0 1 1 0-12zM178 86a6 6 0 1 1 0 12a6 6 0 1 1 0-12z\"/><path pathLength=\"1\" d=\"M106 88h10M124 88h10\"/><path pathLength=\"1\" d=\"M120 56c0-20 16-14 16-34\"/></g><g class=\"b\"><path pathLength=\"1\" d=\"M74 56h92c26 0 42 24 46 62c3 26-20 38-36 20l-18-20H82l-18 20c-16 18-39 6-36-20c4-38 20-62 46-62z\"/><path pathLength=\"1\" d=\"M76 78v28M62 92h28\"/><path pathLength=\"1\" d=\"M164 74a6 6 0 1 1 0 12a6 6 0 1 1 0-12zM164 98a6 6 0 1 1 0 12a6 6 0 1 1 0-12zM150 86a6 6 0 1 1 0 12a6 6 0 1 1 0-12zM178 86a6 6 0 1 1 0 12a6 6 0 1 1 0-12z\"/><path pathLength=\"1\" d=\"M106 88h10M124 88h10\"/><path pathLength=\"1\" d=\"M120 56c0-20 16-14 16-34\"/></g><g class=\"d\"><path pathLength=\"1\" d=\"M26 166h188M26 162v8M214 162v8\"/><path pathLength=\"1\" d=\"M226 56v92M222 56h8M222 148h8\"/></g></svg>", "moot": "<svg class=\"sk\" viewBox=\"0 0 240 190\" aria-hidden=\"true\"><g class=\"a\"><path pathLength=\"1\" d=\"M120 22v132M88 170h64M100 170c0-10 8-16 20-16s20 6 20 16\"/><path pathLength=\"1\" d=\"M52 44c24-10 44 6 68-6s44 6 68-4\"/><path pathLength=\"1\" d=\"M120 14a6 6 0 1 1 0 12a6 6 0 1 1 0-12z\"/><path pathLength=\"1\" d=\"M54 44L28 108M54 44l26 64M186 34l-26 64M186 34l26 64\"/><path pathLength=\"1\" d=\"M24 108h60c-4 16-15 24-30 24s-26-8-30-24z\"/><path pathLength=\"1\" d=\"M156 98h60c-4 16-15 24-30 24s-26-8-30-24z\"/></g><g class=\"b\"><path pathLength=\"1\" d=\"M120 22v132M88 170h64M100 170c0-10 8-16 20-16s20 6 20 16\"/><path pathLength=\"1\" d=\"M52 44c24-10 44 6 68-6s44 6 68-4\"/><path pathLength=\"1\" d=\"M120 14a6 6 0 1 1 0 12a6 6 0 1 1 0-12z\"/><path pathLength=\"1\" d=\"M54 44L28 108M54 44l26 64M186 34l-26 64M186 34l26 64\"/><path pathLength=\"1\" d=\"M24 108h60c-4 16-15 24-30 24s-26-8-30-24z\"/><path pathLength=\"1\" d=\"M156 98h60c-4 16-15 24-30 24s-26-8-30-24z\"/></g><g class=\"d\"><path pathLength=\"1\" d=\"M24 184h192M24 180v8M216 180v8\"/></g></svg>", "culturalrun": "<svg class=\"sk\" viewBox=\"0 0 240 190\" aria-hidden=\"true\"><g class=\"a\"><path pathLength=\"1\" d=\"M34 132c6-22 4-42 14-58c6 10 18 14 30 8c12-6 18-16 22-26c10 4 14 10 16 18c16 24 46 34 74 40c18 4 22 14 20 26H42c-6 0-9-3-8-8z\"/><path pathLength=\"1\" d=\"M34 140h176c0 12-6 18-16 18H52c-12 0-18-6-18-18z\"/><path pathLength=\"1\" d=\"M112 84l16-10M124 94l16-10M138 102l14-10\"/><path pathLength=\"1\" d=\"M66 122c22 6 44-4 58-18\"/><path pathLength=\"1\" d=\"M8 84h18M2 104h22M10 124h16\"/></g><g class=\"b\"><path pathLength=\"1\" d=\"M34 132c6-22 4-42 14-58c6 10 18 14 30 8c12-6 18-16 22-26c10 4 14 10 16 18c16 24 46 34 74 40c18 4 22 14 20 26H42c-6 0-9-3-8-8z\"/><path pathLength=\"1\" d=\"M34 140h176c0 12-6 18-16 18H52c-12 0-18-6-18-18z\"/><path pathLength=\"1\" d=\"M112 84l16-10M124 94l16-10M138 102l14-10\"/><path pathLength=\"1\" d=\"M66 122c22 6 44-4 58-18\"/><path pathLength=\"1\" d=\"M8 84h18M2 104h22M10 124h16\"/></g><g class=\"d\"><path pathLength=\"1\" d=\"M34 176h176M34 172v8M210 172v8\"/></g></svg>", "gottalent": "<svg class=\"sk\" viewBox=\"0 0 240 190\" aria-hidden=\"true\"><g class=\"a\"><path pathLength=\"1\" d=\"M100 60a22 22 0 1 1 44 0v10h-44z\"/><path pathLength=\"1\" d=\"M100 70h44v18a22 22 0 0 1-44 0z\"/><path pathLength=\"1\" d=\"M106 52h32M103 61h38M122 38v32\"/><path pathLength=\"1\" d=\"M86 78c0 24 14 38 36 38s36-14 36-38\"/><path pathLength=\"1\" d=\"M122 116v50M92 170c0-6 12-8 30-8s30 2 30 8z\"/><path pathLength=\"1\" d=\"M190 34l5 12l13 1l-10 8l3 13l-11-7l-11 7l3-13l-10-8l13-1z\"/><path pathLength=\"1\" d=\"M46 58l4 9l10 1l-8 6l3 10l-9-6l-8 6l2-10l-8-6l10-1z\"/><path pathLength=\"1\" d=\"M182 118c12-12 24 8 36-4M30 122c12-12 24 8 36-4\"/></g><g class=\"b\"><path pathLength=\"1\" d=\"M100 60a22 22 0 1 1 44 0v10h-44z\"/><path pathLength=\"1\" d=\"M100 70h44v18a22 22 0 0 1-44 0z\"/><path pathLength=\"1\" d=\"M106 52h32M103 61h38M122 38v32\"/><path pathLength=\"1\" d=\"M86 78c0 24 14 38 36 38s36-14 36-38\"/><path pathLength=\"1\" d=\"M122 116v50M92 170c0-6 12-8 30-8s30 2 30 8z\"/><path pathLength=\"1\" d=\"M190 34l5 12l13 1l-10 8l3 13l-11-7l-11 7l3-13l-10-8l13-1z\"/><path pathLength=\"1\" d=\"M46 58l4 9l10 1l-8 6l3 10l-9-6l-8 6l2-10l-8-6l10-1z\"/><path pathLength=\"1\" d=\"M182 118c12-12 24 8 36-4M30 122c12-12 24 8 36-4\"/></g><g class=\"d\"><path pathLength=\"1\" d=\"M68 38v132M64 38h8M64 170h8\"/></g></svg>"};
+const src = (id, n) => `../img/qsday/${id}-${String(n).padStart(2, '0')}.webp`;
+const all = EV.flatMap(([id, name, , w, ph]) => ph.map((n, j) => ({ s: src(id, n), name, id, c: `Gambar ${j + 1} daripada ${ph.length}` })));
+/* no block leaves a hole: four are one wide and three, five are a large with two beside and a pair below, six are a large with two and a row of three */
+const size = (n, j) => n === 4 ? (j ? '' : 'full') : j === 0 ? 'big' : n === 5 && j > 2 ? 'half' : '';
+const main = document.getElementById('acara'), strip = document.querySelector('.jump div'); let k = 0;
+strip.innerHTML = EV.map(([id, , t]) => `<a href="#${id}">${t}</a>`).join('');
+main.innerHTML = EV.map(([id, name, , w, ph], n) => `<section class="ev" id="${id}"><div class="inf"><div><p class="no">${String(n + 1).padStart(2, '0')}<span> / ${String(EV.length).padStart(2, '0')}</span></p><h2>${name.replace('&', '&amp;')}</h2>${w.map(x => `<dl>${[['Tarikh', x[0]], ['Masa', x[1]], ['Tempat', x[2]]].filter(q => q[1]).map(q => `<dt>${q[0]}</dt><dd>${q[1]}</dd>`).join('')}</dl>`).join('')}${SK[id]}</div></div><div class="ph">${ph.map((n, j) => `<button type="button" class="${size(ph.length, j)}" data-k="${k++}" aria-label="${name.replace('&', '&amp;')}, gambar ${j + 1}"><img src="${src(id, n)}" alt="" loading="lazy" decoding="async" width="900" height="600"></button>`).join('')}</div></section>`).join('');
+const evs = [...main.children], spot = main.appendChild(Object.assign(document.createElement('i'), { className: 'spot' })), tabs = [...strip.children], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* a sketch is drawn when its event comes on screen; the strip follows the event being read */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -22% 0px' }); evs.forEach(e => io.observe(e));
+let cur = -1; const mark = () => { let n = -1; evs.forEach((e, i) => { if (e.getBoundingClientRect().top < innerHeight * .42) n = i; }); if (scrollY + innerHeight > document.documentElement.scrollHeight - 4) n = evs.length - 1; if (n === cur) return; cur = n;
+  tabs.forEach((a, i) => { a.classList.toggle('on', i === n); i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }); if (tabs[n]) strip.scrollTo({ left: tabs[n].offsetLeft - strip.clientWidth / 2 + tabs[n].offsetWidth / 2, behavior: calm ? 'auto' : 'smooth' }); };
+strip.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); history.replaceState(null, '', a.hash); document.querySelector(a.hash).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); });
+/* arriving from the gallery with an event named (#gottalent and so on) goes straight to it */
+const pick = () => { const e = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (e) e.scrollIntoView(); }; addEventListener('hashchange', pick); pick(); window.pageReady && pageReady.then(pick);
+/* depth in the hero: the layers answer the pointer, and slide apart as the page scrolls */
+const hero = document.querySelector('.hero'), lay = [...hero.querySelectorAll('[data-d]')].map(e => [e, +e.dataset.d]); let mx = 0, my = 0, tx = 0, ty = 0, raf = 0;
+const put = () => { raf = 0; mark(); const h = hero.offsetHeight, y = Math.min(1, scrollY / h); if (calm || y >= 1 || document.documentElement.classList.contains('film')) return; mx += (tx - mx) * .09; my += (ty - my) * .09;
+  lay.forEach(([e, d]) => { e.style.transform = `translate3d(${(-mx * d).toFixed(2)}px,${(-my * d * .5 + y * h * (d < 0 ? .34 : d < 20 ? .24 : .05)).toFixed(2)}px,0) scale(${(1 + Math.max(0, d) * y * .0022).toFixed(4)})`; }); if (Math.abs(tx - mx) + Math.abs(ty - my) > .004) go(); Deep.go(); };
+const go = () => { if (!raf) raf = requestAnimationFrame(put); }; addEventListener('scroll', go, { passive: true }); addEventListener('resize', go); go();
+if (matchMedia('(hover: hover)').matches && !calm) {
+  hero.addEventListener('pointermove', e => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; go(); }, { passive: true }); hero.addEventListener('pointerleave', () => { tx = ty = 0; go(); });
+  main.addEventListener('pointermove', e => { const m = main.getBoundingClientRect(); spot.style.transform = `translate3d(${e.clientX - m.left}px,${e.clientY - m.top}px,0)`; }, { passive: true });
+  /* a photo lifts off the sheet and leans towards the pointer */
+  main.addEventListener('pointermove', e => { const b = e.target.closest('.ph button'); if (!b) return; const r = b.getBoundingClientRect(), f = Math.min(1, 300 / r.width); b.classList.add('tilt'); b.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 12 * f + 'deg'); b.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 10 * f + 'deg'); }, { passive: true });
+  main.addEventListener('pointerout', e => { const b = e.target.closest('.ph button'); if (b && !b.contains(e.relatedTarget)) { b.classList.remove('tilt'); b.style.removeProperty('--rx'); b.style.removeProperty('--ry'); } });
+}
+/* the sketch has depth: a map of how near each part stands (pot, planter, trees and canopy in front, the walls behind them, the
+   entrance furthest back). For every point the view is followed inwards until it meets the drawing, so near things slide
+   over far ones. If the graphics are not there, the flat drawing simply stays */
+const Deep = (() => {
+  const box = document.querySelector('.hero .bld'), im = box.querySelector('img'), cv = box.querySelector('canvas'), dp = innerWidth * (devicePixelRatio || 1), tier = dp > 2300 ? 3 : dp > 1000 ? 2 : 1, touch = !matchMedia('(hover: hover)').matches;
+  let g, U, raf = 0, ok = false, ox = 0, oy = 0, z = 0, seen = true, now = 0;
+  const V = '#version 300 es\nin vec2 p;out vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+  const F = '#version 300 es\nprecision highp float;in vec2 u;out vec4 c;uniform sampler2D a,d,l;uniform vec2 o,pv;uniform float z,m,rot,dl,sel,sc;void main(){vec2 dx=dFdx(u),dy=dFdy(u),v=o+(u-vec2(.5,.62))*z;if(m<.5){float s=1.,h=1.,e=0.,pe=0.,ps=1.;vec2 q=u;for(int i=0;i<26;i++){s=1.-float(i)/25.;q=u-v*(s-.45);h=textureLod(d,q,0.).r;e=h-s;if(e>=0.)break;pe=e;ps=s;}float w=pe<0.?clamp(e/(e-pe),0.,1.):0.;q=u-v*(mix(s,ps,w)-.45);c=(q.x<0.||q.x>1.||q.y<0.||q.y>1.)?vec4(0.):textureGrad(a,q,dx,dy);if(sc>-1.){float hh=textureLod(d,q,0.).r,bd=exp(-pow((u.y-sc)*7.,2.))*step(u.y,sc+.01),ln=1.-smoothstep(.02,.09,abs(fract(hh*22.)-.5));c.rgb=mix(c.rgb,vec3(.2,.85,1.)*c.a,bd*ln*.8);c.rgb+=vec3(.35,.92,1.)*c.a*exp(-pow((u.y-sc)*160.,2.))*.85;}}else{vec2 q=u-v*(dl-.45)-pv;q.x*=1.148;float cs=cos(rot),sn=sin(rot);q=vec2(q.x*cs-q.y*sn,q.x*sn+q.y*cs);q.x/=1.148;q+=pv;bool A=q.x<.72&&q.y<.15;c=(q.y<0.||q.y>.3||q.x<0.||q.x>1.||A!=(sel<.5))?vec4(0.):textureGrad(l,vec2(q.x,q.y/.3),dx,vec2(dy.x,dy.y/.3));}}';
+  const size = () => { const w = box.offsetWidth; if (!w) return; cv.width = Math.min([1500, 2400, 3200][tier - 1], Math.round(w * Math.min(1.5, devicePixelRatio || 1))); cv.height = Math.round(cv.width * 1045 / 1200); g.viewport(0, 0, cv.width, cv.height); };
+  /* the building first, then the two sheets of leaves over it: the hanging branch nearest, the crown of the right-hand tree behind it. Each turns a little about where it is held, as in a light wind */
+  const paint = () => { const film = document.documentElement.classList.contains('film') || calm, t = now / 1000; g.clear(g.COLOR_BUFFER_BIT); g.disable(g.BLEND); g.uniform2f(U.o, ox, oy); g.uniform1f(U.z, z); const cyc = (t % 9) / 3; g.uniform1f(U.sc, film || cyc > 1.1 ? -9 : cyc * 1.1 - .05); g.uniform1f(U.m, 0); g.drawArrays(g.TRIANGLES, 0, 3); g.enable(g.BLEND); g.uniform1f(U.m, 1);
+    [[0, .66, -.02, .95, .016 * Math.sin(t * .9) + .007 * Math.sin(t * 2.3)], [1, .91, .3, .78, .0045 * Math.sin(t * .7 + 1) + .002 * Math.sin(t * 1.9)]].forEach(([s, x, y, d, r]) => { g.uniform1f(U.sel, s); g.uniform2f(U.pv, x, y); g.uniform1f(U.dl, d); g.uniform1f(U.rot, film ? 0 : r); g.drawArrays(g.TRIANGLES, 0, 3); }); };
+  const start = P3 => { try { g = cv.getContext('webgl2', { premultipliedAlpha: true, antialias: false }); if (!g) return; const P = g.createProgram(); [[g.VERTEX_SHADER, V], [g.FRAGMENT_SHADER, F]].forEach(([t, c]) => { const s = g.createShader(t); g.shaderSource(s, c); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw g.getShaderInfoLog(s); g.attachShader(P, s); }); g.bindAttribLocation(P, 0, 'p'); g.linkProgram(P); g.useProgram(P);
+      g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+      P3.forEach((m, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, i !== 1); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, m); [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach(w => g.texParameteri(g.TEXTURE_2D, w, g.CLAMP_TO_EDGE)); if (i !== 1) { g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); } else g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.uniform1i(g.getUniformLocation(P, 'adl'[i]), i); });
+      U = {}; ['o', 'z', 'm', 'pv', 'rot', 'dl', 'sel', 'sc'].forEach(n => { U[n] = g.getUniformLocation(P, n); }); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.clearColor(0, 0, 0, 0); ok = true; size(); paint(); cv.style.opacity = 1; im.style.opacity = 0; go();
+      addEventListener('resize', () => { if (ok) { size(); paint(); } }); cv.addEventListener('webglcontextlost', () => { ok = false; cv.style.opacity = 0; im.style.opacity = 1; }); } catch (e) { cv.style.opacity = 0; im.style.opacity = 1; } };
+  /* every few seconds a beam reads down the drawing and shows the depth it has measured as lines of light. With a pointer the view follows it; on a phone it breathes slowly from side to side; scrolling brings the front nearer */
+  const run = n => { raf = 0; if (!ok) return; now = n; const film = document.documentElement.classList.contains('film'), y = Math.min(1, scrollY / Math.max(1, hero.offsetHeight)); let tx2 = film ? 0 : -mx * .04, ty2 = film ? 0 : -my * .02; if (touch && !film) { tx2 = .026 * Math.sin(n / 1900); ty2 = .008 * Math.sin(n / 2700); }
+        ox += (tx2 - ox) * .12; oy += (ty2 - oy) * .12; z += ((film ? 0 : y * .14) - z) * .25; paint(); go(); };
+  const go = () => { if (ok && !raf && seen && !calm) raf = requestAnimationFrame(run); };
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; go(); }).observe(box);
+  const loaded = Promise.all([`drawing-${tier}x.webp`, 'depth.webp', 'leaves.webp'].map(u => new Promise((ok2, no) => { const m = new Image(); m.onload = () => m.decode().then(() => ok2(m), no); m.onerror = no; m.src = u; }))).then(start, () => {});
+  return { go, loaded, set: (x, y, zz, t) => { ox = x; oy = y; z = zz; now = t || 0; paint(); } };
+})();
+/* the letters of the title are separate pieces of paper from the start, so nothing shifts when they stand up */
+const h1 = document.querySelector('.hero h1'); h1.setAttribute('aria-label', 'QS Festival 2026');
+{ const w = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT), T = []; while (w.nextNode()) T.push(w.currentNode); T.forEach(n => n.replaceWith(...[...n.data].map(c => { if (c === ' ') return ' '; const s = document.createElement('span'); s.className = 'lt'; s.setAttribute('aria-hidden', 'true'); s.textContent = c; return s; }))); }
+const Film = (() => {
+  const f = document.getElementById('film'), root = document.documentElement, $ = q => f.querySelector(q), H = document.querySelector('.hero'), SLOW = 'cubic-bezier(.76,0,.24,1)', OUT = 'cubic-bezier(.2,.8,.2,1)';
+  let on = false, run = 0, an = [], back0 = null;
+  const go = (e, k, o) => { const a = e.animate(k, { fill: 'both', ...o }); an.push(a); return a; };
+  const end = () => { if (!on) return; on = false; run++; try { sessionStorage.setItem('qf-kertas', '1'); } catch (e) {} an.forEach(a => a.cancel()); an = []; root.classList.remove('film'); f.hidden = true; if (back0) back0.focus({ preventScroll: true }); };
+  /* what the line waits for: the drawing with its depth, the sky, and the lettering */
+  const arrivals = () => { const L = [Deep.loaded, document.fonts.load('800 60px Orbitron'), new Promise(ok => { const m = new Image(); m.onload = m.onerror = ok; m.src = 'sky.webp'; })]; let n = 0; L.forEach(p => Promise.resolve(p).catch(() => {}).then(() => { n++; })); return () => n / L.length; };
+  const play = b => { if (on) return; on = true; const id = ++run; back0 = b || null; scrollTo(0, 0); root.classList.add('film', 'filmed'); f.hidden = false; lay.forEach(([e]) => { e.style.transform = 'none'; });
+    const got = arrivals(), ln = $('.ln'), cnt = $('.cnt'), t0 = performance.now(); let shown = 0, open = 0; ln.style.transform = 'scaleX(0)'; cnt.textContent = '0';
+    [...h1.querySelectorAll('.lt')].forEach((e, i) => go(e, [{ opacity: 0, transform: 'translateY(.4em)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 900, delay: 250 + i * 38, easing: OUT }));
+    go(H.querySelector('.when'), [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 950 });
+    const tick = n => { if (id !== run) return; const t = n - t0;
+      if (!open) { /* the line never runs ahead of what has really arrived, and never jumps; a stalled picture does not hold the page for ever */
+        const cap = t > 6000 ? 1 : Math.min(got(), t / 1500); shown += (Math.max(shown, cap) - shown) * .14; if (cap >= 1 && shown > .995) shown = 1; ln.style.transform = `scaleX(${shown.toFixed(4)})`; cnt.textContent = Math.round(shown * 100);
+        if (shown === 1 && t > 1900) { open = n; go($('.pa.t'), [{ transform: 'none' }, { transform: 'translateY(-101%)' }], { duration: 1100, easing: SLOW }); go($('.pa.b'), [{ transform: 'none' }, { transform: 'translateY(101%)' }], { duration: 1100, easing: SLOW });
+          [ln, cnt, $('.skip')].forEach(e => go(e, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 }));
+          /* behind the parting sheet the drawing and the sky settle back into place */
+          go(H.querySelector('.bld'), [{ scale: '1.07', translate: '0 3%' }, { scale: '1', translate: '0 0' }], { duration: 1900, easing: OUT }); go(H.querySelector('.sky'), [{ scale: '1.12' }, { scale: '1' }], { duration: 1900, easing: OUT });
+          go(document.querySelector('.bar'), [{ translate: '0 -110%' }, { translate: '0 0' }], { duration: 700, delay: 450, easing: OUT }); } }
+      else if (n - open > 1950) { end(); return; }
+      requestAnimationFrame(tick); };
+    requestAnimationFrame(tick); };
+  $('.skip').onclick = end; addEventListener('keydown', e => { if (on && e.key === 'Escape') end(); });
+  return { play, get on() { return on; } };
+})();
+document.querySelector('.again').onclick = e => Film.play(e.currentTarget);
+{ let seen = false; try { seen = sessionStorage.getItem('qf-kertas') === '1'; } catch (e) {} if (!seen && !calm && location.hash.length < 2) { document.documentElement.classList.add('film', 'filmed'); document.getElementById('film').hidden = false; (window.pageReady || Promise.resolve()).then(() => Film.play()); } }
+const lb = document.getElementById('lb'), im = lb.querySelector('img'), pics = [...main.querySelectorAll('.ph button')]; let at = 0;
+const show = n => { at = (n + all.length) % all.length; const p = all[at]; im.src = p.s; im.alt = `${p.name}, ${p.c}`; lb.querySelector('.cap b').textContent = p.name; lb.querySelector('.cap span').textContent = p.c; [1, -1].forEach(d => { new Image().src = all[(at + d + all.length) % all.length].s; }); };
+/* the photo grows from its thumbnail and goes back to the one last seen, where the browser can do it */
+const swap = (from, act, to) => { const a = from(); if (!document.startViewTransition || calm || !a) return act(); a.style.viewTransitionName = 'foto'; const v = document.startViewTransition(async () => { a.style.viewTransitionName = ''; act(); const b = to(); if (b) b.style.viewTransitionName = 'foto'; if (b === im && im.decode) await im.decode().catch(() => {}); }); v.ready.catch(() => {}); v.finished.finally(() => { const b = to(); if (b) b.style.viewTransitionName = ''; }).catch(() => {}); };
+const shut = () => { const b = pics[at].querySelector('img'); pics[at].scrollIntoView({ block: 'nearest', inline: 'nearest' }); swap(() => im, () => lb.close(), () => b); };
+main.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; const t = b.querySelector('img'); swap(() => t, () => { show(+b.dataset.k); lb.showModal(); }, () => im); });
+lb.querySelector('.x').onclick = shut; lb.addEventListener('cancel', e => { e.preventDefault(); shut(); });
 lb.querySelector('.pv').onclick = () => show(at - 1); lb.querySelector('.nx').onclick = () => show(at + 1);
-lb.addEventListener('click', e => { if (e.target.classList.contains('lb')) lb.close(); });
+lb.addEventListener('click', e => { if (e.target.tagName === 'FIGURE' && !moved) shut(); });
 addEventListener('keydown', e => { if (!lb.open) return; if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
-let sx = null; lb.addEventListener('pointerdown', e => { sx = e.clientX; }); lb.addEventListener('pointerup', e => { if (sx == null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 50) show(at + (d < 0 ? 1 : -1)); });
+let sx = null, moved = false; lb.addEventListener('pointerdown', e => { sx = e.clientX; moved = false; }); lb.addEventListener('pointerup', e => { if (sx == null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 45 && !e.target.closest('button')) { moved = true; show(at + (d < 0 ? 1 : -1)); } }); im.draggable = false;
 </script>
 
 </body>
