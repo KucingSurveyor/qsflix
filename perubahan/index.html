@@ -86,6 +86,8 @@ html.film{overflow:hidden}html.film .title .ch{animation-play-state:paused}
    The play button beside the title shows it again at any time */
 (() => {
   const f = document.getElementById('film'), root = document.documentElement; let seen = false, end = null, busy = false, mute = false, hear = false; try { seen = sessionStorage.getItem('pb-teaser') === '1'; } catch (e) {}
+  /* coming in from the QSflix home page, by its PERUBAHAN button, the film plays every time; a reload or the way back does not count */
+  try { const nav = performance.getEntriesByType('navigation')[0], from = new URL(document.referrer); if ((!nav || nav.type === 'navigate') && from.origin === location.origin && /^\/(index\.html)?$/.test(from.pathname)) seen = false; } catch (e) {}
   const lib = () => window.Intro ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'teaser/intro.js'; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.append(s); });
   const dom = () => document.getElementById('coin') ? Promise.resolve() : new Promise(ok => addEventListener('DOMContentLoaded', ok, { once: true }));
   /* the piano is on from the start. Where a browser refuses sound before the first touch, the film still starts at once, says so,
@@ -1059,8 +1061,8 @@ dialog.lb.org{width:min(980px,100%)}
 .lb.wide .wl .wp.src{opacity:0}
 .wspot{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.4vh,24px);
   padding:24px 18px;cursor:zoom-out;background:radial-gradient(ellipse 70% 55% at 50% 45%,rgba(70,16,26,.55),rgba(8,2,4,.9) 70%);
-  -webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);opacity:0;transition:opacity .45s ease,backdrop-filter .45s ease,-webkit-backdrop-filter .45s ease}
-.wspot.in{opacity:1;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .45s ease}
+.wspot.in{opacity:1}
 .wspot.out{opacity:0;transition-duration:.5s}
 .ws-it{perspective:1100px;transition:transform .62s cubic-bezier(.18,.9,.22,1.04);will-change:transform}
 .wspot.out .ws-it{transition:transform .5s cubic-bezier(.5,0,.75,0)}
@@ -2059,16 +2061,22 @@ document.addEventListener('visibilitychange', () => { FL.t0 = performance.now() 
   row.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); castUpd = upd;
   w.querySelectorAll('.csc').forEach(b => b.addEventListener('click', () => row.scrollBy({ left: (b.classList.contains('l') ? -1 : 1) * row.clientWidth * .7, behavior: still ? 'auto' : 'smooth' })));
 }
+/* the light on a card is set on the two layers that show it, never on the card, so the rest of the card is left alone */
+function shine(c, mx, my, sx) {
+  const f = c._face || (c._face = c.querySelector('.face')), h = c._sheen || (c._sheen = c.querySelector('.sheen'));
+  if (f) { if (mx != null) f.style.setProperty('--mx', mx); f.style.setProperty('--my', my); }
+  if (h) { h.style.setProperty('--my', my); h.style.setProperty('--sx', sx); }
+}
 /* desktop: the card follows the pointer; the nameplate floats in front, the two back cards fan out */
 function tiltOn(c) {
   const t = c.querySelector('.tilt');
   c.addEventListener('pointermove', e => {
     const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
     c.classList.add('live');
-    t.style.setProperty('--ry', ((x - .5) * 16).toFixed(2) + 'deg'); t.style.setProperty('--rx', ((.5 - y) * 14).toFixed(2) + 'deg');
-    t.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); t.style.setProperty('--my', (y * 100).toFixed(1) + '%'); t.style.setProperty('--sx', (x * 100).toFixed(1) + '%');
+    t.style.transform = `rotateX(${((.5 - y) * 14).toFixed(2)}deg) rotateY(${((x - .5) * 16).toFixed(2)}deg)`;
+    shine(c, (x * 100).toFixed(1) + '%', (y * 100).toFixed(1) + '%', (x * 100).toFixed(1) + '%');
   });
-  c.addEventListener('pointerleave', () => { c.classList.remove('live'); ['--rx', '--ry'].forEach(v => t.style.setProperty(v, '0deg')); });
+  c.addEventListener('pointerleave', () => { c.classList.remove('live'); t.style.transform = ''; });
 }
 /* phones and tablets: the cards lean and catch the light as they pass through the screen while scrolling */
 let ticking = false;
@@ -2079,8 +2087,8 @@ function onScroll() {
   if (fine || still) return;
   visible.forEach(c => {
     const r = c.getBoundingClientRect(), k = Math.max(-1, Math.min(1, ((r.top + r.height / 2) / vh) * 2 - 1)), t = c.firstElementChild;
-    t.style.setProperty('--rx', (k * 7).toFixed(2) + 'deg');
-    t.style.setProperty('--my', (40 + k * 40).toFixed(1) + '%'); t.style.setProperty('--sx', (50 + k * 45).toFixed(1) + '%');
+    t.style.transform = `rotateX(${(k * 7).toFixed(2)}deg)`;
+    shine(c, null, (40 + k * 40).toFixed(1) + '%', (50 + k * 45).toFixed(1) + '%');
   });
 }
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
