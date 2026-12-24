@@ -225,7 +225,7 @@ html.film{overflow:hidden}html.film .title .ch{animation-play-state:paused}
 .deck:hover .fan img:nth-child(2),.deck:focus-visible .fan img:nth-child(2){transform:translateX(-50%) rotate(20deg) translateX(36%)}
 .deck:hover .fan img:nth-child(3),.deck:focus-visible .fan img:nth-child(3){transform:translateX(-50%) translateY(-2%) scale(1.04)}
 .deck b{font:700 clamp(22px,2.6vw,30px)/1.05 var(--serif)}
-.deck small{display:block;margin-top:4px;color:var(--muted);font-size:14px}
+.deck small{display:block;margin-top:4px;color:var(--muted);font-size:14px} .deck b{display:block}
 .deck .go{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px;margin-top:10px;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid transparent;color:var(--ivory);font-weight:700;font-size:14px;letter-spacing:.02em;
   background:linear-gradient(180deg,#7c1626,#430a14) padding-box,linear-gradient(135deg,#f6e3a8,#8f6a2b 32%,#f7e9bf 52%,#80601f 74%,#e8cd85) border-box;
   box-shadow:inset 0 1px 0 rgba(255,220,200,.22),0 12px 26px rgba(70,8,18,.55);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
@@ -243,11 +243,11 @@ html.film{overflow:hidden}html.film .title .ch{animation-play-state:paused}
   <div class="decks">
     <button class="deck" type="button" data-s="2526" aria-pressed="true">
       <span class="fan" aria-hidden="true"><img src="img/2526-02.webp" alt="" width="400" height="500"><img src="img/2526-04.webp" alt="" width="400" height="500"><img src="img/2526-01.webp" alt="" width="400" height="500"></span>
-      <span><b>Sesi 2025/2026</b><small>19 ahli jawatankuasa dan 2 penasihat</small><span class="go">Lihat sesi ini</span></span>
+      <span><b>Sesi 2025/2026</b><span class="go">Lihat sesi ini</span></span>
     </button>
     <button class="deck" type="button" data-s="2425" aria-pressed="false">
       <span class="fan" aria-hidden="true"><img src="img/2425-02.webp" alt="" width="400" height="500"><img src="img/2425-03.webp" alt="" width="400" height="500"><img src="img/2425-01.webp" alt="" width="400" height="500"></span>
-      <span><b>Sesi 2024/2025</b><small>32 ahli jawatankuasa dan 2 penasihat</small><span class="go">Lihat sesi ini</span></span>
+      <span><b>Sesi 2024/2025</b><span class="go">Lihat sesi ini</span></span>
     </button>
   </div>
 </section><script>/*lak*/(() => {
@@ -477,7 +477,7 @@ html.film{overflow:hidden}html.film .title .ch{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.fl-sl.on .ph{animation:none}.fl-sl{transition:none}.fl-sem li{opacity:1;transform:none;transition:none}}
 </style>
 <main class="stage" id="pentas">
-  <div class="st-h"><h2 class="split" id="stTitle">Sesi 2025/2026</h2><p id="stSub">19 ahli jawatankuasa dan 2 penasihat</p></div>
+  <div class="st-h"><h2 class="split" id="stTitle">Sesi 2025/2026</h2><p id="stSub" hidden></p></div>
   <div class="castw"><button class="csc l" type="button" aria-label="Portfolio sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><nav class="chips" id="chips" aria-label="Lompat ke portfolio"></nav><button class="csc r" type="button" aria-label="Portfolio seterusnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div id="groups"></div>
 </main>
@@ -747,7 +747,7 @@ html.film{overflow:hidden}html.film .title .ch{animation-play-state:paused}
   <div class="fcred"><b>🛑✨PERSATUAN UKUR BAHAN [PERUBAHAN] SESI 2025/2026✨🛑</b>
     <span>Dikeluarkan oleh<br>Unit Multimedia, Persatuan Ukur Bahan [PERUBAHAN] Sesi 2025/2026<br>UiTM Cawangan Perak<br>Kampus Seri Iskandar</span>
     <q>BERSAMA MENUJU REVOLUSI, MENCIPTA SUATU PERUBAHAN</q></div>
-  <a href="https://qsflix.dpdns.org/">Kembali ke QSflix</a>
+  <a href="jawatan/">Majlis Tertinggi dan Exco</a>
 </footer>
 
 <style>
@@ -1265,7 +1265,7 @@ dialog.lb.pp{width:min(760px,100%)}
 {
 const S = {
   /* degree: members not born in 2006 (the birth years on their posters), who are degree students; their cards say so */
-  '2526': { title: 'Sesi 2025/2026', sub: '19 ahli jawatankuasa dan 2 penasihat', degree: ['06', '08', '15', '18'], people: [
+  '2526': { title: 'Sesi 2025/2026', degree: ['06', '08', '15', '18'], people: [
     ['00','Poster Pentadbiran','Ahli PERUBAHAN 2025/2026','Poster Pentadbiran',''],
     /* the advisors serve both sessions: an id with a session in it points at that session's poster */
     ['2425-34','Cik Shafikah','Penasihat','Penasihat',''],
@@ -1290,7 +1290,7 @@ const S = {
     ['17','Fatin Adriana','Keusahawanan','Keusahawanan','Tenten','26'],
     ['18','Aiman Haziq','Kebajikan & Kerohanian','Kebajikan & Kerohanian','Magic'],
     ['19','Sharifah Aliah Hasna','Kebajikan & Kerohanian','Kebajikan & Kerohanian','Sharifah','25']] },
-  '2425': { title: 'Sesi 2024/2025', sub: '32 ahli jawatankuasa dan 2 penasihat', people: [
+  '2425': { title: 'Sesi 2024/2025', people: [
     ['33','Poster Pentadbiran','Ahli PERUBAHAN 2024/2025','Poster Pentadbiran',''],
     ['34','Cik Shafikah','Penasihat','Penasihat',''],
     ['35','Sir Fairiz Miza','Penasihat','Penasihat',''],
@@ -1663,7 +1663,7 @@ function render(key) {
   const ses = S[cur];
   $$('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === cur)));
   const h = $('#stTitle'); h.textContent = ses.title; h.classList.remove('in'); splitEl(h); seen.observe(h);
-  $('#stSub').textContent = ses.sub;
+  { const sb = $('#stSub'); sb.textContent = ses.sub || ''; sb.hidden = !ses.sub; }
   const people = ses.people.map(p => ({ id: p[0], img: p[0].includes('-') ? `img/${p[0]}.webp` : `img/${cur}-${p[0]}.webp`, name: p[1], role: p[2], dept: p[3], nick: p[4], prev: p[5] || '', deg: (ses.degree || []).includes(p[0]) }));
   /* 2024/2025 groups by rank: every Exco comes before every Sekretariat, each still tagged with their biro */
   const groupOf = p => cur === '2425' && (p.role === 'Exco' || p.role === 'Sekretariat') ? p.role : p.dept;
