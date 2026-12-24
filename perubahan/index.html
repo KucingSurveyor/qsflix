@@ -1209,6 +1209,12 @@ dialog.lb.pp{width:min(760px,100%)}
 .pp-hit{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;transform:translateZ(calc(40px * var(--gd,0) + 1.2px)) scale(calc(1 - (40 * var(--gd,0) + 1.2) / 1000))}
 .lb-stage.on-p{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.pp-dim{transition:none}}
+/* on a phone the gallery behind the open poster is put away once the dark has come in: it can hardly be seen, yet every frame had to redraw all of it */
+.lite.viewing body>*:not(dialog),.coarse.viewing body>*:not(dialog){visibility:hidden;transition:visibility 0s .4s}
+/* turning on a phone: one flat picture in front, a quiet back; and the specks behind the crest exist only while the back is up */
+.lb.turning .lyrs{visibility:hidden!important}.lb.turning .lyrs *{visibility:hidden!important;animation-play-state:paused!important}.lb.turning .c3d>img{visibility:visible!important}.lb.turning .c3d{will-change:transform}
+.lb:not(.flipped) .cback .orb,.lb.turning .cback .orb{display:none}
+.lite .cback .orb em:nth-child(even),.coarse .cback .orb em:nth-child(even){display:none}
 </style>
 <dialog class="lb" id="lb" aria-labelledby="lbName">
     <div class="lb-in">
@@ -1738,8 +1744,44 @@ function deckHTML(d, k) {
 /* a small tap in the hand. Android has the Vibration API. iPhone has none: there the only web haptic is the tick of
    Safari's switch control, so a hidden one is flipped. It answers only to a touch, and Apple closed it to scripts in iOS 26.5,
    where this does nothing */
+/* touch of sound, the same harp and piano notes as the MT and Exco menu: a press, a card swiped away, a card turned over.
+   Browsers allow sound only after the first press, and nothing sounds while the opening film plays */
+const NOTE = [['h', 69], ['h', 72], ['h', 76], ['h', 79], ['h', 86], ['p', 60], ['p', 64], ['p', 68], ['p', 72]];
+let sfxAc = null, sfxOut = null, sfxNada = null, sfxAt = {};
+const sfxLoad = () => sfxNada || (sfxNada = new Promise((ok, no) => { if (window.PUB_NADA) return ok(); const x = document.createElement('script'); x.src = 'jawatan/nada.js'; x.onload = ok; x.onerror = no; document.head.append(x); }));
+function sfxWake() {
+  if (!sfxAc) {
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+    try { sfxAc = new A(); } catch (_) { return null; }
+    sfxOut = sfxAc.createBiquadFilter(); sfxOut.type = 'lowpass'; sfxOut.frequency.value = 1250; sfxOut.Q.value = .3; sfxOut.connect(sfxAc.destination);
+    sfxAc.buf = sfxLoad().then(() => { const b = atob(window.PUB_NADA), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Promise((ok, no) => sfxAc.decodeAudioData(u.buffer, ok, no)); });
+    sfxAc.buf.catch(() => { sfxNada = null; sfxAc = null; });
+  }
+  if (sfxAc && sfxAc.state !== 'running') sfxAc.resume();
+  return sfxAc;
+}
+function ring(kind, notes, vol, gap = .045) {
+  const ac = sfxAc; if (!ac) return; const asked = performance.now();
+  ac.buf.then(buf => { if (performance.now() - asked > 600) return;
+    notes.forEach((n, j) => { let k = 0, d = 99; NOTE.forEach((q, i) => { if (q[0] === kind && Math.abs(q[1] - n) < d) { d = Math.abs(q[1] - n); k = i; } });
+      const b = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + j * gap; b.buffer = buf; b.playbackRate.value = 2 ** ((n - NOTE[k][1]) / 12);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * (1 - .25 * j), t + (kind === 'h' ? .03 : .05)); b.connect(g); g.connect(sfxOut); b.start(t, k * 1.7, 1.62); }); }).catch(() => {});
+}
+function sfx(kind, dir = 1) {
+  if (document.documentElement.classList.contains('film') || !sfxAc) return;
+  const now = performance.now(); if (now - (sfxAt[kind] || 0) < 70) return; sfxAt[kind] = now;
+  if (kind === 'tap') { ring('p', [64, 67], .045, .09); ring('h', [76], .008); }
+  else if (kind === 'swipe') ring('h', dir < 0 ? [79, 76, 72] : [72, 76, 79], .022, .05);
+  else if (kind === 'land') ring('p', [60], .03);
+  else if (kind === 'tick') ring('p', [72], .02);
+  else if (kind === 'turn') { ring('h', dir < 0 ? [86, 79] : [79, 86], .02, .07); ring('p', [dir < 0 ? 60 : 64], .035); }
+}
+addEventListener('pointerdown', sfxWake, { capture: true, passive: true }); addEventListener('keydown', sfxWake, { capture: true });
+document.addEventListener('click', e => { if (e.target.closest('#film')) return; if (e.target.closest('button,[role="button"],.deck,summary,footer a')) { sfxWake(); haptic(5); } }, true);
+addEventListener('load', () => setTimeout(() => sfxLoad().catch(() => { sfxNada = null; }), 2500));
 let hapSw = null;
 function haptic(ms) {
+  sfx(ms === 12 ? 'swipe' : ms === 6 ? 'land' : ms === 5 ? 'tap' : ms === 10 ? 'turn' : 'tick', haptic.dir || 1); haptic.dir = 1;
   try {
     if (navigator.vibrate) { if (matchMedia('(pointer:coarse)').matches) navigator.vibrate(ms); return; }
     if (!LITE) return;
@@ -2128,7 +2170,7 @@ function paint() {
   /* the back's title writes itself each time the card is turned over */
   if (V.ry !== TAS.ry && capEl.classList.contains('on')) swing();
   const back = Math.abs(n) > 90;
-  if (back !== V.back) { V.back = back; lb.classList.toggle('flipped', back); if (!back) V.ink = true; else { if (orgOn) orgUnfocus(); if (ppOn) ppDrop(); } }
+  if (back !== V.back) { const was = V.back; V.back = back; if (was != null && lb.open && !TURN.quiet) { haptic.dir = back ? 1 : -1; haptic(10); } lb.classList.toggle('flipped', back); if (!back) V.ink = true; else { if (orgOn) orgUnfocus(); if (ppOn) ppDrop(); } }
 }
 function tick() {
   V.raf = 0;
@@ -2158,6 +2200,26 @@ function glide(to, ms = 650) {
     if (k < 1 && !V.drag) requestAnimationFrame(step); else { V.gliding = false; kick(); }
   };
   requestAnimationFrame(step);
+}
+
+/* turning by the button on a phone: the card is made of hundreds of moving pieces, too many to redraw while it turns. So it turns
+   as one flat picture (the poster it was made from, which looks the same lying flat), moved by the graphics chip alone, and the
+   pieces come back once it has landed */
+const TURN = { a: null, quiet: false }, lightTurn = LITE || matchMedia('(pointer:coarse)').matches;
+function turnTo(ry, ms) {
+  turnEnd(true); if (orgOn) orgUnfocus(); if (ppOn) ppDrop();
+  V.glideId = (V.glideId || 0) + 1; V.gliding = true; V.vx = V.vy = 0;
+  Object.assign(TURN, { rx: V.rx, from: V.ry, to: ry, z: V.z, ms, t0: performance.now() });
+  const at = (x, y) => `translateZ(${V.z.toFixed(1)}px) rotateX(${x.toFixed(2)}deg) rotateY(${y.toFixed(2)}deg)`;
+  lb.classList.add('turning'); sfx('turn', V.back ? -1 : 1);
+  const a = TURN.a = card3.animate([{ transform: at(V.rx, V.ry) }, { transform: at(0, ry) }], { duration: ms, easing: 'cubic-bezier(.33,1,.68,1)', fill: 'forwards' });
+  a.onfinish = () => { if (TURN.a === a) turnEnd(false); };
+}
+function turnEnd(cut) {
+  const a = TURN.a; if (!a) return; TURN.a = null;
+  const k = cut ? Math.min(1, (performance.now() - TURN.t0) / TURN.ms) : 1, e = 1 - Math.pow(1 - k, 3);
+  V.ry = TURN.from + (TURN.to - TURN.from) * e; V.rx = TURN.rx * (1 - e); V.gliding = false;
+  TURN.quiet = true; paint(); TURN.quiet = false; a.cancel(); lb.classList.remove('turning'); kick();
 }
 
 /* ---------- the poster in layers ----------
@@ -3057,12 +3119,14 @@ async function prepare(src) {
   preT = setTimeout(() => { if (my !== job) return; [at + 1, at - 1].forEach(j => layersFor(list[(j + list.length) % list.length].img).catch(() => {})); }, 4200);
 }
 function show(i, dir = 0) {
+  turnEnd(true);
   const old = $('#lbImg').getAttribute('src');
   at = (i + list.length) % list.length; const p = list[at];
   { const ed = $('#lbEd'); if (p.deck && p.deck.n > 1) { const first = at - p.deck.k;
       ed.innerHTML = Array.from({ length: p.deck.n }, (_, j) => { const q = list[first + j];
         return `<button type="button" data-to="${first + j}"${j === p.deck.k ? ' aria-current="true"' : ''}><b>KAD ${j + 1}</b><span>${esc(q.ed || '')}</span></button>`; }).join('');
       ed.hidden = false; } else { ed.hidden = true; ed.innerHTML = ''; } }
+  if (dir && old && lb.open) { haptic.dir = dir; haptic(12); }
   if (dir && old && lb.open && !still) tossOut(old, dir);
   const pic = $('#lbImg'); pic.alt = `Poster ${p.name}, ${p.role}`; lb.classList.remove('snap');
   /* an ID card shows its still picture, never the one with the printed heading (unless the making fails) */
@@ -3104,6 +3168,7 @@ function show(i, dir = 0) {
 }
 function closeLb() {
   if (!lb.open) return;
+  turnEnd(true);
   stopFx(); capOut(); orgUnfocus(); if (ppOn) ppDrop(); document.documentElement.classList.remove('viewing');
   if (still) { lb.close(); return; }
   deal.getAnimations().forEach(x => x.cancel());
@@ -3140,7 +3205,7 @@ lb.addEventListener('keydown', e => {
   stage.addEventListener('pointerdown', e => {
     /* the name tag on the 2025/2026 poster is not part of the card: its button is pressed, not dragged */
     if (e.target.closest && e.target.closest('.pp-tg')) return;
-    stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    turnEnd(true); stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     tap = pts.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now(), pp: lb.classList.contains('pp') ? ppXY(e) : null } : null;
     if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); }
     V.drag = true; V.glideId = (V.glideId || 0) + 1; V.gliding = false; V.vx = V.vy = 0; last = { x: e.clientX, y: e.clientY, t: performance.now() }; stage.classList.add('grab'); kick();
@@ -3200,7 +3265,7 @@ lb.addEventListener('keydown', e => {
     if (e.key === 'Enter' && lb.classList.contains('pp')) { e.preventDefault(); if (lb.classList.contains('ready')) { if (ppPin) ppDrop(); else ppStep(1); } return; }
     if (e.key === 'f' || e.key === 'Enter') { e.preventDefault(); glide({ rx: 0, ry: face(V.ry) + 180, z: V.z }, 700); }
   });
-  $('#lbFlip').addEventListener('click', e => { e.stopPropagation(); glide({ rx: 0, ry: face(V.ry) + 180, z: V.z }, 700); });
+  $('#lbFlip').addEventListener('click', e => { e.stopPropagation(); if (lightTurn && !still) { turnEnd(true); return turnTo(face(V.ry) + 180, 650); } glide({ rx: 0, ry: face(V.ry) + 180, z: V.z }, 700); });
 }
 
 /* sessions: the two deck buttons and the bar switch between them; the address keeps #sesi-2425 or #sesi-2526 */
