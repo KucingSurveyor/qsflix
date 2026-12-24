@@ -58,6 +58,7 @@ svg{display:block;overflow:visible}
 #coin{position:relative;width:46px;height:46px;margin-right:12px;flex:none;transform-style:preserve-3d;animation:coin 9s cubic-bezier(.6,0,.2,1) infinite}#coin img{position:absolute;inset:0;display:block;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden}#coin img+img{transform:rotateY(180deg)}
 @keyframes coin{0%,36%{transform:perspective(300px) rotateY(0)}50%,86%{transform:perspective(300px) rotateY(180deg)}100%{transform:perspective(300px) rotateY(360deg)}}
 #again{width:44px;height:44px;display:grid;place-items:center;margin-right:-12px}
+#gal{flex:none;width:44px;height:44px;margin-left:-12px;display:grid;place-items:center;color:#d8b56a;-webkit-tap-highlight-color:transparent}#gal:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
 #tabs{display:flex;gap:22px;margin-top:8px;box-shadow:inset 0 -1px #d8b56a4d}
 #tabs button{height:44px;font-size:16px;color:#d3bdb0;white-space:nowrap;border-bottom:2px solid transparent}
 #tabs [aria-selected=true]{color:#f5eee3;font-weight:600;border-color:#d8b56a}
@@ -82,7 +83,7 @@ svg{display:block;overflow:visible}
 @media(hover:hover){.row:hover b{color:#d8b56a}}
 .row[aria-current=true] b{color:#d8b56a}
 </style>
-  <header id="top"><div><span id="coin" aria-hidden="true"><img src="img/logo-kecil.webp" alt="" width="46" height="46"><img src="img/tema-kecil.webp" alt="" width="46" height="46"></span><h1 class="big">PERUBAHAN<small>Persatuan Ukur Bahan, 2025/2026</small></h1><button id="again" type="button" aria-label="Main semula teaser"><svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 2l14 9-14 9z" fill="#d8b56a"/></svg></button></div>
+  <header id="top"><div><a id="gal" href="../" aria-label="Kembali ke Galeri PERUBAHAN"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 13H5M12 5l-8 8 8 8"/></svg></a><span id="coin" aria-hidden="true"><img src="img/logo-kecil.webp" alt="" width="46" height="46"><img src="img/tema-kecil.webp" alt="" width="46" height="46"></span><h1 class="big">PERUBAHAN<small>Persatuan Ukur Bahan, 2025/2026</small></h1><button id="again" type="button" aria-label="Main semula teaser"><svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 2l14 9-14 9z" fill="#d8b56a"/></svg></button></div>
   <div id="tabs" role="tablist" aria-label="Kategori"><button role="tab" type="button">Majlis Tertinggi</button><button role="tab" type="button">Exco</button><button role="tab" type="button">Program</button></div></header>
   <main id="list"></main>
 </div>
@@ -199,8 +200,8 @@ const PR=[
  {s:S2,sub:1,name:'QS Moot Arbitration',icon:'scale',lead:'aka',ajk:['Kes|Menyediakan kes dan peraturan pertandingan','Hakim|Menjemput dan mengiringi panel hakim','Protokol|Menjaga masa dan aturan sesi','Teknikal|Menyediakan mikrofon dan rakaman']},
  {s:S2,sub:1,name:'QS Got Talent',icon:'rosette',lead:'suk',ajk:['Persembahan|Mengurus uji bakat dan giliran peserta','Teknikal|Mengendalikan muzik, mikrofon dan lampu','Protokol|Mengurus juri dan pengacara','Hadiah|Menyediakan hadiah dan sijil']},
  {s:S2,sub:1,name:'QS eSports Tournament',icon:'pad',lead:'suk',ajk:['Pertandingan|Menyusun jadual perlawanan PUBG dan ML','Teknikal|Menyediakan internet, skrin dan siaran','Pengadil|Mengesahkan keputusan dan peraturan','Pendaftaran|Mengumpul pasukan dan ID pemain']},
- {s:S2,name:'QS Fun Fair',icon:'tent',lead:'keu',ajk:['Gerai|Menyusun gerai makanan dan permainan','Kewangan|Mengurus kupon dan merekod jualan','Persiapan|Memasang khemah, meja dan hiasan','Publisiti|Menarik pengunjung melalui hebahan']},
- {s:S2,name:'QS TikTok Challenge',icon:'lens',lead:'pub',ajk:['Kandungan|Menetapkan tema, hashtag dan peraturan','Penjurian|Menilai video dan mengira markah','Multimedia|Menyediakan video contoh dan poster','Hadiah|Menyediakan hadiah pemenang']},
+ {s:S2,sub:1,name:'QS Fun Fair',icon:'tent',lead:'keu',ajk:['Gerai|Menyusun gerai makanan dan permainan','Kewangan|Mengurus kupon dan merekod jualan','Persiapan|Memasang khemah, meja dan hiasan','Publisiti|Menarik pengunjung melalui hebahan']},
+ {s:S2,sub:1,name:'QS TikTok Challenge',icon:'lens',lead:'pub',ajk:['Kandungan|Menetapkan tema, hashtag dan peraturan','Penjurian|Menilai video dan mengira markah','Multimedia|Menyediakan video contoh dan poster','Hadiah|Menyediakan hadiah pemenang']},
  {s:S2,name:'QS Majlis Anugerah Dekan',icon:'rosette',lead:'aka',ajk:'dekan'},
  {s:S2,name:'Annual General Meeting',icon:'pencil',lead:'mt',ajk:['Dokumen|Menyediakan agenda, minit dan laporan tahunan','Kewangan|Membentangkan penyata kewangan','Pendaftaran|Merekod kehadiran dan mengesahkan kuorum','Teknikal|Mengendalikan slaid dan mikrofon']},
  {s:S2,name:'QS Watikah Pelantikan CR/ACR',icon:'key',lead:'kep',ajk:['Watikah|Menyediakan sijil dan senarai pelantikan','Protokol|Menyusun giliran naik pentas','Teknikal|Mengendalikan audio dan paparan nama','Multimedia|Merakam gambar setiap pelantikan']},
