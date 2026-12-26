@@ -1744,44 +1744,78 @@ function deckHTML(d, k) {
 /* a small tap in the hand. Android has the Vibration API. iPhone has none: there the only web haptic is the tick of
    Safari's switch control, so a hidden one is flipped. It answers only to a touch, and Apple closed it to scripts in iOS 26.5,
    where this does nothing */
-/* touch of sound, the same harp and piano notes as the MT and Exco menu: a press, a card swiped away, a card turned over.
-   Browsers allow sound only after the first press, and nothing sounds while the opening film plays */
+/* the song of the cards. The name is spelled in notes the way Bach wrote his own: the letters run A to G over and over, and H is the
+   German B. So P E R U B A H A N reads B E D G B A B A G, five notes that always sound well together. Each swipe plays the next letter,
+   a swipe back takes it back. After nine letters comes the next verse, four in all, after the words round the 2025/2026 emblem:
+   Bersama (two voices), Menuju (steps that climb to the letter), Revolusi (it wheels an octave up), Perubahan (everything, with the
+   chords changed). 2024/2025 is remembered in E minor and turns to G major in its last verse; 2025/2026 is in G major.
+   The notes are the harp and piano of the MT and Exco menu. Browsers allow sound only after the first press; the opening film has its own */
 const NOTE = [['h', 69], ['h', 72], ['h', 76], ['h', 79], ['h', 86], ['p', 60], ['p', 64], ['p', 68], ['p', 72]];
-let sfxAc = null, sfxOut = null, sfxNada = null, sfxAt = {};
+const TUNE = [71, 76, 74, 67, 71, 69, 71, 69, 67], CH = { G: [55, 59, 62, 67], C: [48, 60, 64, 67], E: [52, 59, 64, 67], D: [50, 57, 62, 66], B: [47, 59, 62, 66] };
+const HARM = { 2526: ['GCGEGDEDG', 'ECBCEDCDG'], 2425: ['ECBECDEBE', 'GCGEGDEDG'] };
+let sfxAc = null, sfxOut = null, sfxNada = null, sfxAt = {}, song = -1, songOf = '', sung = null, taps = 0;
 const sfxLoad = () => sfxNada || (sfxNada = new Promise((ok, no) => { if (window.PUB_NADA) return ok(); const x = document.createElement('script'); x.src = 'jawatan/nada.js'; x.onload = ok; x.onerror = no; document.head.append(x); }));
 function sfxWake() {
   if (!sfxAc) {
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
     try { sfxAc = new A(); } catch (_) { return null; }
-    sfxOut = sfxAc.createBiquadFilter(); sfxOut.type = 'lowpass'; sfxOut.frequency.value = 1250; sfxOut.Q.value = .3; sfxOut.connect(sfxAc.destination);
-    sfxAc.buf = sfxLoad().then(() => { const b = atob(window.PUB_NADA), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Promise((ok, no) => sfxAc.decodeAudioData(u.buffer, ok, no)); });
-    sfxAc.buf.catch(() => { sfxNada = null; sfxAc = null; });
+    const ac = sfxAc, lp = ac.createBiquadFilter(), cp = ac.createDynamicsCompressor(), rv = ac.createConvolver(), wet = ac.createGain();
+    lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = .3; cp.threshold.value = -9; cp.ratio.value = 4; wet.gain.value = .5;
+    /* a small hall, made here: two seconds of noise dying away */
+    const n = Math.round(ac.sampleRate * 2), ir = ac.createBuffer(2, n, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { y += ((Math.random() * 2 - 1) - y) * .35; d[i] = y * Math.pow(1 - i / n, 3.2) * Math.min(1, i / 400); } }
+    rv.buffer = ir; lp.connect(cp); lp.connect(rv); rv.connect(wet); wet.connect(cp); cp.connect(ac.destination); const up = ac.createGain(); up.gain.value = 1.7; up.connect(lp); sfxOut = up;
+    ac.buf = sfxLoad().then(() => { const b = atob(window.PUB_NADA), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Promise((ok, no) => ac.decodeAudioData(u.buffer, ok, no)); });
+    ac.buf.catch(() => { sfxNada = null; sfxAc = null; });
   }
   if (sfxAc && sfxAc.state !== 'running') sfxAc.resume();
   return sfxAc;
 }
-function ring(kind, notes, vol, gap = .045) {
+/* notes: [harp or piano, pitch, loudness, when]. Every one a hair different in weight and time, as a hand would play it */
+function ring(notes, pan = 0, own = false) {
   const ac = sfxAc; if (!ac) return; const asked = performance.now();
+  const bus = ac.createGain(), sp = ac.createStereoPanner ? ac.createStereoPanner() : null; if (sp) { sp.pan.value = pan; bus.connect(sp); sp.connect(sfxOut); } else bus.connect(sfxOut);
+  if (own) sung = bus;
   ac.buf.then(buf => { if (performance.now() - asked > 600) return;
-    notes.forEach((n, j) => { let k = 0, d = 99; NOTE.forEach((q, i) => { if (q[0] === kind && Math.abs(q[1] - n) < d) { d = Math.abs(q[1] - n); k = i; } });
-      const b = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + j * gap; b.buffer = buf; b.playbackRate.value = 2 ** ((n - NOTE[k][1]) / 12);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * (1 - .25 * j), t + (kind === 'h' ? .03 : .05)); b.connect(g); g.connect(sfxOut); b.start(t, k * 1.7, 1.62); }); }).catch(() => {});
+    for (const [kind, n, vol, at] of notes) { let k = 0, d = 99; NOTE.forEach((q, i) => { if (q[0] === kind && Math.abs(q[1] - n) < d) { d = Math.abs(q[1] - n); k = i; } });
+      const b = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + at + (at ? Math.random() * .012 : 0); b.buffer = buf; b.playbackRate.value = 2 ** ((n - NOTE[k][1]) / 12);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * (.92 + Math.random() * .16), t + (kind === 'h' ? .012 : .008)); b.connect(g); g.connect(bus); b.start(t, k * 1.7, 1.62); } }).catch(() => {});
+}
+/* the whole name sung at the back of a card stops as soon as something else is touched */
+function hush() { if (!sung || !sfxAc) return; try { const t = sfxAc.currentTime; sung.gain.setValueAtTime(1, t); sung.gain.linearRampToValueAtTime(0, t + .18); } catch (_) {} sung = null; }
+function verse(dir, quick) {
+  const s = ((song % 36) + 36) % 36, j = s % 9, v = s / 9 | 0, m = TUNE[j], c = CH[HARM[songOf === '2425' ? 2425 : 2526][v === 3 ? 1 : 0][j]], under = [...c].reverse().find(x => x < m - 2) || c[1], sing = m < 69 ? .22 : .17, o = [];
+  if (quick) o.push(['p', m, sing, 0], ['h', m + 12, .035, 0]);
+  else if (dir < 0) o.push(['p', m, .15, 0], ['h', c[3], .045, .09], ['h', c[2], .04, .18], ['p', c[1], .05, .27]);
+  else if (v === 0) o.push(['p', m, sing, 0], ['p', under, .065, .02], ['h', m + 12, .04, .16]);
+  else if (v === 1) o.push(['p', c[1], .045, 0], ['p', c[2], .05, .06], ['p', c[3] < m ? c[3] : c[2], .055, .12], ['p', m, sing + .02, .18], ['h', m + 12, .035, .36]);
+  else if (v === 2) o.push(['h', m + 12, .1, 0], ['p', m, sing - .03, 0], ['h', c[3] + 12, .045, .12], ['h', c[2] + 12, .04, .24], ['h', m + 12, .05, .36]);
+  else o.push(['p', c[0], .085, 0], ['p', c[1], .04, .035], ['p', c[2], .04, .07], ['p', m, sing + .02, .1], ['h', m + 12, .06, .1], ['h', c[3] + 12, .04, .28], ['h', c[2] + 24, .03, .42]);
+  /* the last letter comes home; the last of all four verses runs up the whole harp */
+  if (dir > 0 && j === 8 && !quick) { [c[0], c[2], c[3], c[1] + 12, c[2] + 12].forEach((n, i) => o.push([i < 3 ? 'p' : 'h', n, .06, .3 + i * .07]));
+    if (v === 3) [67, 69, 71, 74, 76, 79, 81, 83, 86, 88, 91].forEach((n, i) => o.push(['h', n, .035 + i * .003, .7 + i * .055])); }
+  ring(o, (j - 4) * .11);
 }
 function sfx(kind, dir = 1) {
   if (document.documentElement.classList.contains('film') || !sfxAc) return;
-  const now = performance.now(); if (now - (sfxAt[kind] || 0) < 70) return; sfxAt[kind] = now;
-  if (kind === 'tap') { ring('p', [64, 67], .045, .09); ring('h', [76], .008); }
-  else if (kind === 'swipe') ring('h', dir < 0 ? [79, 76, 72] : [72, 76, 79], .022, .05);
-  else if (kind === 'land') ring('p', [60], .03);
-  else if (kind === 'tick') ring('p', [72], .02);
-  else if (kind === 'turn') { ring('h', dir < 0 ? [86, 79] : [79, 86], .02, .07); ring('p', [dir < 0 ? 60 : 64], .035); }
+  const now = performance.now(), since = now - (sfxAt[kind] || 0); if (since < 70) return; sfxAt[kind] = now;
+  if (songOf !== cur) { songOf = cur; song = -1; }
+  if (kind !== 'tick' && kind !== 'land') hush();
+  const s = ((Math.max(0, song) % 36) + 36) % 36, c = CH[HARM[songOf === '2425' ? 2425 : 2526][s > 26 ? 1 : 0][s % 9]];
+  if (kind === 'swipe') { song += dir < 0 ? -1 : 1; verse(dir, since < 260); }
+  else if (kind === 'tap') { const [a, b] = [[67, 74], [71, 74], [69, 76], [67, 71], [74, 79]][taps++ % 5]; ring([['p', a, .055, 0], ['p', b, .045, .08], ['h', b + 12 > 88 ? b : b + 12, .014, .08]]); }
+  else if (kind === 'land') ring([['p', c[0], .075, 0]]);
+  else if (kind === 'tick') ring([['h', 74, .03, 0]]);
+  else if (kind === 'turn') { const up = [c[1], c[2], c[3], c[1] + 12, c[2] + 12]; if (dir < 0) up.reverse(); ring(up.map((n, i) => [i % 2 ? 'h' : 'p', n, i % 2 ? .06 : .07, i * .075]), dir * .2);
+    /* turned over, the name is written on the back; its nine notes are heard as it is written */
+    if (dir > 0 && !lb.classList.contains('sign')) ring(TUNE.map((n, i) => ['h', n + 12, .05 + (i === 8 ? .02 : 0), .8 + i * .21]).concat([['p', 55, .06, 2.48], ['p', 62, .05, 2.52]]), 0, true); }
 }
 addEventListener('pointerdown', sfxWake, { capture: true, passive: true }); addEventListener('keydown', sfxWake, { capture: true });
-document.addEventListener('click', e => { if (e.target.closest('#film')) return; if (e.target.closest('button,[role="button"],.deck,summary,footer a')) { sfxWake(); haptic(5); } }, true);
+document.addEventListener('click', e => { if (e.target.closest('#film')) return; if (e.target.closest('button,[role="button"],.deck,summary,footer a')) { sfxWake(); haptic.mute = !!e.target.closest('#lbPrev,#lbNext,#lbFlip'); haptic(5); } }, true);
 addEventListener('load', () => setTimeout(() => sfxLoad().catch(() => { sfxNada = null; }), 2500));
 let hapSw = null;
 function haptic(ms) {
-  sfx(ms === 12 ? 'swipe' : ms === 6 ? 'land' : ms === 5 ? 'tap' : ms === 10 ? 'turn' : 'tick', haptic.dir || 1); haptic.dir = 1;
+  if (!haptic.mute) sfx(ms === 12 ? 'swipe' : ms === 6 ? 'land' : ms === 5 ? 'tap' : ms === 10 ? 'turn' : 'tick', haptic.dir || 1); haptic.dir = 1; haptic.mute = false;
   try {
     if (navigator.vibrate) { if (matchMedia('(pointer:coarse)').matches) navigator.vibrate(ms); return; }
     if (!LITE) return;
@@ -1805,7 +1839,7 @@ function deckOn(d) {
   const throwTop = (dir, v = 0, y = 0) => {
     const c = cs[order[0]], out = 112 + Math.min(30, Math.abs(v) * 14);
     if (dir < 0) order.push(order.shift()); else order.unshift(order.pop());
-    d.classList.add('land'); c.classList.add('fly'); c.style.translate = `${dir * out}% ${y - 3}px`; c.style.rotate = `${dir * 13}deg`; place(); haptic(12);
+    d.classList.add('land'); c.classList.add('fly'); c.style.translate = `${dir * out}% ${y - 3}px`; c.style.rotate = `${dir * 13}deg`; place(); haptic.dir = -dir; haptic(12);
     setTimeout(() => { c.classList.remove('fly'); c.style.translate = ''; c.style.rotate = ''; haptic(6); }, still ? 0 : 190);
     clearTimeout(landT); landT = setTimeout(() => d.classList.remove('land'), 760);
   };
@@ -3168,7 +3202,7 @@ function show(i, dir = 0) {
 }
 function closeLb() {
   if (!lb.open) return;
-  turnEnd(true);
+  turnEnd(true); hush();
   stopFx(); capOut(); orgUnfocus(); if (ppOn) ppDrop(); document.documentElement.classList.remove('viewing');
   if (still) { lb.close(); return; }
   deal.getAnimations().forEach(x => x.cancel());
